@@ -20,9 +20,27 @@ When the user says "deep research" but the deliverable is **files** (books, PDFs
 
 ## How to run
 
+For a new topic, prefer a **lean serialized runner** over the bundled script. The bundled `deep_research.py` parallelizes its search/fetch (5 queries per batch, 8 workers), which can trip TinyFish rate limits, has a 26×3 = 78-query / 100-page surface that is slow for a single turn, and never synthesizes the report itself — its `md_report` is always `None`, so the "Report synthesis skipped" warning is expected, the `.md` must be authored by the agent, and its `git add -A` commit block is dead code (the script returns before it). A lean runner that does one query → collect URLs → serialized fetch with 1s gaps works well and completes inside the latency budget.
+
 ```bash
+# quickstart (legacy, works but slow + rate-limit-prone):
 python3 skills/deep-research/deep_research.py "your query here"
 ```
+
+When writing a lean runner or adapting the bundled one, keep this shape:
+- Queries grouped by planned subtopic (not generic "overview/trends/future" templates — those over-cluster).
+- Dedupe URLs; classify each scraped page into its subtopic by the **query string that produced it**, not by keyword-matching the title/URL (keyword matching over-counts: an "AI" keyword matches almost everything).
+- Fetch with 1s gaps; cap ~40–45 pages; store raw data to `data/raw/<slug>/` (pages.json, pdfs.json, research.json); synthesize lightly to `data/synthesized/<slug>/` (deduped.json, themes.json, report_data.json); add an `index.json` entry.
+- Do NOT use `python3 -c` inline scripts for this — write the runner to a file and run it.
+
+## Git commit flow (skills repo)
+
+Work in the **skills repo** at `~/.hermes/git_clone_dir/skills` (remote `skills.git`), NOT `~/.nanobot/workspace` (personal_bot) — the latter tracks the symlinked `skills/` tree plus its own loose `deep-research/reports/*.html` files and is NOT where reports live.
+
+- Stage ONLY the new files: the report dir (`deep-research/reports/<slug>-<ts>/`), the raw data dir (`deep-research/data/raw/<slug>/`), the synthesized data dir (`deep-research/data/synthesized/<slug>/`), and the tracked `deep-research/data/index.json`.
+- Never `git add -A` or `git commit -a` — the repo routinely carries unrelated dirty changes (many modified/deleted skills). Stage only your paths; then `git commit -m "Add deep research report: <topic>"` and `git push origin HEAD`.
+- The `data/index.json` entry uses absolute paths under `/Users/manjunathkanavi/.nanobot/workspace/skills/...` — that is the same tree as `git_clone_dir/skills` via symlink; keep the path convention for consistency.
+- The authored `.html` report is written directly into the skills repo's report dir (not copied from a workspace root) — the lean runner does not write to the workspace root, so the plain flow is author-then-stage.
 
 ## Workflow
 
@@ -82,8 +100,8 @@ reports/
 
 ### Mandatory post-generation steps
 After generating both files:
-0. **Collect the slideshow.** The runner writes `data/raw/` + `data/synthesized/` to the skills-repo root, but the `.html` slideshow to a separate root (`~/.nanobot/workspace/personal_bot/deep-research/reports/`). The "Report synthesis skipped — script does not have LLM access" warning is *expected* (the script never synthesizes; the agent authors the `.md` from the synthesized data). Before committing, `cp` the `.html` from that root into `reports/<topic-slug>-<timestamp>/` next to the authored `.md`; when a newer run of the same topic supersedes it, remove the older copy from that root.
-1. **Commit and push** — run `git add`, `git commit -m "Add deep research report: <topic>"`, then `git push`.
+0. **The authored `.html` report is written directly into the skills repo's report dir** (see Git commit flow below). If instead you used the bundled runner, its `.html` slideshow lands in `~/.nanobot/workspace/personal_bot/deep-research/reports/` — `cp` it into `reports/<topic-slug>-<timestamp>/` next to the authored `.md`, and remove the loose copy when a newer run supersedes it. The "Report synthesis skipped" warning is expected either way — the script never synthesizes; the agent authors the `.md` from the synthesized data.
+1. **Commit and push** — stage ONLY the new report directory plus the new raw/synthesized data dirs plus `deep-research/data/index.json` (see Git commit flow). Never `git add -A` or `git commit -a`. Commit (`git commit -m "Add deep research report: <topic>"`) then `git push origin HEAD`, and confirm with `git status` + `git log --oneline -1` that only the new files were committed.
 2. **Delete old iterations** — remove previous report directories for the same topic (keep only the latest).
 3. **Verify** — confirm both `.md` and `.html` exist in the new directory and the push succeeded.
 
