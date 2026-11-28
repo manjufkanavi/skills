@@ -635,5 +635,45 @@
     "total_queries": 60,
     "rounds": 4,
     "timestamp": "2026-11-02T05:50:39.029109+00:00"
+  },
+  "karnataka-to-credit-rs-5000-drought-relief-to-eligible-farmers-by-dec-1": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/skills/deep-research/data/raw/karnataka-to-credit-rs-5000-drought-relief-to-eligible-farmers-by-dec-1",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/skills/deep-research/data/synthesized/karnataka-to-credit-rs-5000-drought-relief-to-eligible-farmers-by-dec-1",
+    "pages_count": 55,
+    "pdfs_count": 0,
+    "research_count": 11,
+    "total_queries": 56,
+    "rounds": 3,
+    "timestamp": "2026-11-27T07:40:08.647626+00:00"
+  },
+  "qa-testing-automation-with-ai": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/qa-testing-automation-with-ai",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/qa-testing-automation-with-ai",
+    "pages_count": 222,
+    "pdfs_count": 0,
+    "research_count": 12,
+    "total_queries": 78,
+    "rounds": 3,
+    "timestamp": "2026-11-27T15:36:20.597935+00:00"
+  },
+  "best-mcp-tools-for-reddit-and-discord": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/best-mcp-tools-for-reddit-and-discord",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/best-mcp-tools-for-reddit-and-discord",
+    "pages_count": 144,
+    "pdfs_count": 0,
+    "research_count": 12,
+    "total_queries": 78,
+    "rounds": 3,
+    "timestamp": "2026-11-28T05:54:18.621445+00:00"
+  },
+  "qa-engineer-llm-trends-2026": {
+    "raw_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/raw/qa-engineer-llm-trends-2026",
+    "synthesized_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/synthesized/qa-engineer-llm-trends-2026",
+    "pages_count": 108,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 22,
+    "rounds": 2,
+    "timestamp": "2026-11-28T19:54:15"
   }
 }
