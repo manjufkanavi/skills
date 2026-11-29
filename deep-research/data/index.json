@@ -675,5 +675,15 @@
     "total_queries": 22,
     "rounds": 2,
     "timestamp": "2026-11-28T19:54:15"
+  },
+  "india-terror-attacks-top-20": {
+    "raw_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/raw/india-terror-attacks-top-20",
+    "synthesized_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/synthesized/india-terror-attacks-top-20",
+    "pages_count": 5,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 5,
+    "rounds": 0,
+    "timestamp": "2026-11-29T16:12:00+05:30"
   }
 }
