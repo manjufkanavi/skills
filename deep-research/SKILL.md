@@ -22,6 +22,8 @@ When the user says "deep research" but the deliverable is **files** (books, PDFs
 
 For a new topic, prefer a **lean serialized runner** over the bundled script. The bundled `deep_research.py` parallelizes its search/fetch (5 queries per batch, 8 workers), which can trip TinyFish rate limits, has a 26×3 = 78-query / 100-page surface that is slow for a single turn, and never synthesizes the report itself — its `md_report` is always `None`, so the "Report synthesis skipped" warning is expected, the `.md` must be authored by the agent, and its `git add -A` commit block is dead code (the script returns before it). A lean runner that does one query → collect URLs → serialized fetch with 1s gaps works well and completes inside the latency budget.
 
+**Lean manual fallback.** When the TinyFish search/fetch tools are not loaded (or the task is a single compact data question — e.g. "top 20 attacks in India"), skip the runner entirely: work from `web_search` + `web_extract` (hermes_tools), use multiple query variants across years/locales for the same event so figures get cross-checked, and author `.md` + `.html` by hand. Still create the fresh `<slug>-<ts>/` report dir, one minimal `data/index.json` entry (absolute paths under `~/.nanobot/workspace/skills/...`), and stage-only + commit + push. Don't invent a collector where it isn't needed.
+
 ```bash
 # quickstart (legacy, works but slow + rate-limit-prone):
 python3 skills/deep-research/deep_research.py "your query here"
@@ -104,6 +106,7 @@ After generating both files:
 1. **Commit and push** — stage ONLY the new report directory plus the new raw/synthesized data dirs plus `deep-research/data/index.json` (see Git commit flow). Never `git add -A` or `git commit -a`. Commit (`git commit -m "Add deep research report: <topic>"`) then `git push origin HEAD`, and confirm with `git status` + `git log --oneline -1` that only the new files were committed.
 2. **Delete old iterations** — remove previous report directories for the same topic (keep only the latest).
 3. **Verify** — confirm both `.md` and `.html` exist in the new directory and the push succeeded.
+4. **Deliver over Telegram** — when the user asks for the report by Telegram, send the `.html` file as an attachment in the final message (absolute path with a `MEDIA:` line). Telegram renders no HTML in chat — the file itself is the artifact. Never end a turn with "sending now…" without actually sending it.
 
 ## Report Structure (Markdown)
 
@@ -115,6 +118,8 @@ Generic — adapt the headings to the topic, never ship another topic's structur
 5. Real-world applications
 6. Future outlook
 7. References (top 30 sources)
+
+When the user asks for an **HTML report** (rather than a slideshow presentation), author a polished single-page HTML report instead of a slide deck — same dark-theme constraints apply, but the structure is a continuous document (sections, tables, verdicts), not a slide sequence.
 
 ## Slideshow Features
 
@@ -173,7 +178,7 @@ Both files go into a new `<topic-slug>-<timestamp>` directory under `skills/deep
 - Exec sandbox is restricted to workspace directory only.
 - **Run non-trivial Python from a file, not inline `python3 -c`** — shell mangling of f-strings/nested quotes wastes turns. Write the script to a file and run `python3 path.py`.
 
-See `references/runner-adaptation.md` for adapting the bundled runners to rate limits and arbitrary topics.
+See `references/runner-adaptation.md` for adapting the bundled runners to rate limits and arbitrary topics. For land/real-estate location research (BBMP micro-markets, land-₹/sqft sorting, appreciation verdicts), see `references/real-estate-land-research.md`.
 
 ## Bundled runners: legacy status
 
