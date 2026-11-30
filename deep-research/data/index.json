@@ -695,5 +695,14 @@
     "total_queries": 4,
     "rounds": 1,
     "timestamp": "2026-11-30T15:00:59+00:00"
+  },
+  "bangalore-tumkur-land-zones": {
+    "report_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/reports/bangalore-tumkur-land-zones-20261130-162245",
+    "pages_count": 0,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 25,
+    "rounds": 1,
+    "timestamp": "2026-11-30T16:24:15.682044"
   }
 }
