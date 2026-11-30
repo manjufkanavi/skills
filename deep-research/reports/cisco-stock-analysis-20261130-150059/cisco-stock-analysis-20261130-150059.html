@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cisco (CSCO) — 5-Year Deep Research</title>
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --gold:#d4af37; --blue:#58a6ff; --text:#e6edf3; --muted:#8b949e; --green:#3fb950; --red:#f85149; }
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:"Georgia",serif; overflow:hidden; }
+  .slide { display:none; flex-direction:column; justify-content:center; height:100vh; padding:8vh 10vw; animation:fade 0.6s ease; }
+  .slide.active { display:flex; }
+  @keyframes fade { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:none;} }
+  h1 { font-size:clamp(2rem,6vw,4rem); color:var(--gold); margin-bottom:1rem; line-height:1.15; }
+  h2 { font-size:clamp(1.4rem,3.5vw,2.4rem); color:var(--blue); margin-bottom:1.5rem; }
+  p, li { font-size:clamp(0.9rem,1.6vw,1.2rem); line-height:1.7; color:var(--text); }
+  .kpi { font-size:clamp(2.2rem,7vw,4.5rem); font-weight:700; color:var(--green); margin:0.5rem 0; line-height:1; }
+  .kpi.gold { color:var(--gold); } .kpi.blue { color:var(--blue); }
+  .label { color:var(--muted); text-transform:uppercase; letter-spacing:0.15em; font-size:0.75rem; margin-top:0.3rem; }
+  .card { background:var(--card); border:1px solid #21262d; border-radius:12px; padding:1.2rem 1.5rem; margin:0.6rem 0; }
+  table { width:100%; border-collapse:collapse; font-size:clamp(0.7rem,1.3vw,1rem); }
+  th { color:var(--gold); text-align:left; padding:0.5rem; border-bottom:2px solid #30363d; }
+  td { padding:0.45rem 0.5rem; border-bottom:1px solid #21262d; }
+  tr:hover td { background:var(--card); }
+  .verdict { font-size:clamp(1.5rem,4vw,3rem); font-weight:800; letter-spacing:0.05em; }
+  .buy { color:var(--green); }
+  .nav { position:fixed; bottom:1.2rem; left:50%; transform:translateX(-50%); display:flex; gap:1.2rem; z-index:10; }
+  .nav button { background:#21262d; color:var(--text); border:1px solid #30363d; border-radius:50%; width:44px; height:44px; font-size:1.1rem; cursor:pointer; }
+  .nav button:hover { background:#30363d; }
+  .progress { position:fixed; top:1.2rem; left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:10; }
+  .dot { width:10px; height:10px; border-radius:50%; background:#30363d; cursor:pointer; transition:background 0.3s; }
+  .dot.active { background:var(--gold); }
+  .counter { position:fixed; top:1.2rem; right:1.5rem; color:var(--muted); font-size:0.9rem; z-index:10; }
+  .warn { color:#d29922; font-size:0.85rem; margin-top:1rem; }
+  .small { color:var(--muted); font-size:0.8rem; font-family:monospace; margin-top:1.2rem; }
+</style>
+</head>
+<body>
+
+<div class="progress"></div>
+<div class="counter" id="counter">1 / 8</div>
+
+<section class="slide active">
+  <div class="label">Deep Research · Cisco Systems (CSCO) · Nov 30, 2026</div>
+  <h1>Cisco</h1>
+  <div class="kpi gold">$97</div>
+  <div class="label">Spot price · NASDAQ: CSCO · Nov 2026</div>
+  <p>Senior analyst deep-dive: FY2026 actuals, analyst consensus, 5-year scenario projections, and a clear buy/sell/hold verdict.</p>
+  <div class="small">Not personalized financial advice. Scenario-based research only.</div>
+</section>
+
+<section class="slide">
+  <h2>FY2026 Snapshot <span class="small">(ended Jul 2026)</span></h2>
+  <div class="kpi">$63.3B<span class="label">Revenue (+11.8%)</span></div>
+  <div class="kpi gold">$3.33<span class="label">GAAP EPS (+30.6%)</span></div>
+  <div class="kpi blue">$4.33<span class="label">Non-GAAP EPS (+14%)</span></div>
+  <div class="card">Operating margin GAAP 24.3% (+3.5pts) · Gross 64.5% · OCF $14.2B · Q4 rev $17.25B (+17.6%) · Q4 orders +35% YoY</div>
+</section>
+
+<section class="slide">
+  <h2>FY2027 Guidance <span class="small">(raised Nov 12, 2026)</span></h2>
+  <div class="kpi">$74.8–75.8B<span class="label">Revenue (+18–19%)</span></div>
+  <div class="kpi gold">$5.47–5.53<span class="label">Non-GAAP EPS (+27%)</span></div>
+  <div class="card">Hyperscaler AI-infrastructure revenue guided at <strong>$9B</strong> (2× FY2026) · Q1 FY27 record $18.5B (+24%) · 66%+ of Q1 product growth from AI · +$1B Neocloud/sovereign/enterprise AI orders</div>
+</section>
+
+<section class="slide">
+  <h2>Business Model & Composition</h2>
+  <table>
+    <tr><th>Segment</th><th>Mix</th><th>Trend</th></tr>
+    <tr><td>Networking</td><td>~50% of product</td><td>+43% Q1 FY27</td></tr>
+    <tr><td>Services</td><td>$15.0B (24%)</td><td>Flat / +1%</td></tr>
+    <tr><td>Security</td><td>~20%</td><td>+7% YoY</td></tr>
+    <tr><td>Collaboration</td><td>—</td><td>+8% YoY</td></tr>
+    <tr><td>Observability</td><td>—</td><td>+2% YoY</td></tr>
+  </table>
+  <div class="card">Geography: Americas ~60% · EMEA ~14% · APJC ~26%</div>
+  <div class="card">Hyperscaler AI infrastructure in FY2026: <strong>$9.3B orders</strong> (~6% of rev, was &lt;2%). AI = ~12% of FY2027 revenue target.</div>
+</section>
+
+<section class="slide">
+  <h2>Analyst Consensus (Nov 2026)</h2>
+  <div class="kpi">$129<span class="label">Avg 12-mo target (+32% vs $97)</span></div>
+  <div class="card"><strong>19 Buy / Strong Buy · 9 Hold · 0 Sell</strong> — "Buy" consensus</div>
+  <table>
+    <tr><th>Firm</th><th>Action</th><th>Target</th></tr>
+    <tr><td>HSBC</td><td>Buy</td><td>$133</td></tr>
+    <tr><td>Evercore ISI</td><td>Outperform</td><td>$130</td></tr>
+    <tr><td>Rosenblatt</td><td>Buy</td><td>$140</td></tr>
+    <tr><td>UBS</td><td>Buy</td><td>$138</td></tr>
+    <tr><td>Morgan Stanley</td><td>Equal-Weight (downgrade)</td><td>$120</td></tr>
+    <tr><td>JP Morgan</td><td>Overweight</td><td>$96</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>5-Year Scenario Projections</h2>
+  <table>
+    <tr><th>FY</th><th>Revenue</th><th>EPS (NG)</th><th>Base</th><th>Conservative</th><th>Bull</th></tr>
+    <tr><td>FY2027</td><td>$74.8–75.8B</td><td>$5.47–5.53</td><td>$105–115</td><td>$95</td><td>$120</td></tr>
+    <tr><td>FY2028</td><td>~$85–90B</td><td>~$6.30</td><td>~$125–135</td><td>~$110</td><td>~$150</td></tr>
+    <tr><td>FY2029</td><td>~$93–98B</td><td>~$7.10–7.30</td><td>~$145–160</td><td>~$125</td><td>~$180</td></tr>
+    <tr><td>FY2030</td><td>~$100–107B</td><td>~$7.80–8.10</td><td>~$165–180</td><td>~$140</td><td>~$205</td></tr>
+    <tr><td>FY2031</td><td>~$108–115B</td><td>~$8.50–8.80</td><td>~$185–200</td><td>~$155</td><td>~$225</td></tr>
+  </table>
+  <p class="small">Base: ~10% rev growth + 12% EPS growth (decelerating), 26–28× forward EPS. Conservative: AI orders roll off post-FY2028. Bull: supercycle extends through FY2030.</p>
+</section>
+
+<section class="slide">
+  <h2>Risks</h2>
+  <ul>
+    <li><strong>Valuation:</strong> ~29× FY27 non-GAAP EPS — high bar already; sharp pullback if AI spending slows</li>
+    <li><strong>Concentration:</strong> Hyperscalers ~6% of FY26 revenue (was &lt;2%); FY27 target ~12% — AI demand is the swing factor</li>
+    <li><strong>Restructuring:</strong> $511M in Q4 FY26 (30× prior yr) — margin drag</li>
+    <li><strong>Insider selling:</strong> $105.8M across 1.30M shares in 12 months</li>
+    <li><strong>Order-book reliance:</strong> $9.3B AI orders FY26 — if delivered revenue underperforms, shares react sharply</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Verdict</h2>
+  <div class="verdict buy">BUY</div>
+  <p>Moderate conviction. Accumulate/add on weakness. Base ≈ <strong>$185–200</strong> (FY2031). Conservative floor ≈ <strong>$155</strong>. Bull cap ≈ <strong>$225</strong>.</p>
+  <div class="card">Entry ~$97 (vs $129 analyst consensus, +33% upside). Buy in tranches; add on pullbacks toward $85–90. Trim when FY27 AI-order delivery materially misses or margins decelerate >3pts.</div>
+  <p class="warn">NOT a buy-and-hold. AI supercycle = the swing factor. Monitor FY27 guidance vs. delivery every quarter.</p>
+</section>
+
+<div class="nav">
+  <button onclick="prev()">←</button>
+  <button onclick="next()">→</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsContainer = document.querySelector('.progress');
+  const counter = document.getElementById('counter');
+  let cur = 0;
+  slides.forEach((_, i) => { const d = document.createElement('div'); d.className='dot'; d.addEventListener('click',()=>go(i)); dotsContainer.appendChild(d); });
+  const dots = document.querySelectorAll('.dot');
+  function update() { slides.forEach((s,i)=>s.classList.toggle('active',i===cur)); dots.forEach((d,i)=>d.classList.toggle('active',i===cur)); counter.textContent = `${cur+1} / ${slides.length}`; }
+  function next() { cur = Math.min(cur+1, slides.length-1); update(); }
+  function prev() { cur = Math.max(cur-1, 0); update(); }
+  function go(i) { cur = i; update(); }
+  document.addEventListener('keydown', e => { if(e.key==='ArrowRight'||e.key===' ')next(); if(e.key==='ArrowLeft')prev(); if(e.key==='Home')go(0); if(e.key==='End')go(slides.length-1); });
+  update();
+</script>
+</body>
+</html>
