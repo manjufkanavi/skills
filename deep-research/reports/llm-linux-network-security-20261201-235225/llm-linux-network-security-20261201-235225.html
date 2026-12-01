@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM × Linux × Network Security — Futuristic B2B Cloud Security Ideas</title>
+<style>
+  :root{
+    --bg:#0a0e14; --bg2:#111824; --card:#161e2e; --card2:#1c2536;
+    --ink:#e6edf7; --muted:#8b98ad; --line:#242f42;
+    --acc:#34d399; --acc2:#60a5fa; --acc3:#f472b6; --warn:#fbbf24; --bad:#fb7185;
+    --gold:#facc15;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.65;letter-spacing:.1px}
+  a{color:var(--acc2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  section{max-width:1120px;margin:0 auto;padding:2.2rem 1.4rem}
+  .cover{min-height:92vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4rem 1.4rem;position:relative;background:
+    radial-gradient(900px 500px at 50% -10%, rgba(52,211,153,.18), transparent 60%),
+    radial-gradient(700px 500px at 85% 110%, rgba(96,165,250,.16), transparent 60%),
+    radial-gradient(700px 500px at 10% 115%, rgba(244,114,182,.12), transparent 60%);}
+  .cover .kicker{letter-spacing:.45em;text-transform:uppercase;color:var(--acc);font-size:.7rem;font-weight:700}
+  .cover h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.08;margin:1.2rem 0 .4rem;font-weight:800;background:linear-gradient(120deg,#e6edf7 30%,#34d399 60%,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent;max-width:20ch}
+  .cover .sub{color:var(--muted);font-size:1.02rem;max-width:62ch}
+  .cover .meta{margin-top:2rem;display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center}
+  .pill{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:.35rem .8rem;font-size:.78rem;color:var(--muted)}
+  .pill b{color:var(--ink)}
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem;margin:1.4rem 0 0}
+  .toc h3{margin:.1rem 0 .6rem;color:var(--acc);font-size:.78rem;letter-spacing:.2em;text-transform:uppercase}
+  .toc a{display:flex;justify-content:space-between;gap:1rem;padding:.42rem .4rem;border-bottom:1px dashed var(--line);color:var(--ink)}
+  .toc a:last-child{border-bottom:none}
+  .toc a:hover{color:var(--acc);text-decoration:none}
+  .toc a .n{color:var(--muted);font-variant-numeric:tabular-nums}
+  h2{font-size:1.7rem;margin:0 0 .3rem;letter-spacing:-.01em}
+  h2 .tag{font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;color:var(--acc);display:block;margin-bottom:.4rem}
+  h3.sec{font-size:1.15rem;margin:1.8rem 0 .5rem;color:var(--acc2)}
+  .lead{color:var(--muted);font-size:1rem;margin:.4rem 0 1.2rem;max-width:75ch}
+  .grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.25rem;position:relative;overflow:hidden}
+  .card .glow{position:absolute;inset:0;background:radial-gradient(500px 160px at 20% -10%,rgba(52,211,153,.12),transparent 60%);pointer-events:none}
+  .card h3{margin:0 0 .4rem;font-size:1.15rem;position:relative}
+  .card p{margin:.35rem 0;color:#c8d2e2;font-size:.92rem}
+  .badge{display:inline-block;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;padding:.2rem .5rem;border-radius:6px;font-weight:700}
+  .b-live{background:rgba(52,211,153,.14);color:var(--acc);border:1px solid rgba(52,211,153,.3)}
+  .b-gap{background:rgba(244,114,182,.13);color:var(--acc3);border:1px solid rgba(244,114,182,.3)}
+  .b-ai{background:rgba(96,165,250,.14);color:var(--acc2);border:1px solid rgba(96,165,250,.3)}
+  .b-win{background:rgba(250,204,21,.14);color:var(--gold);border:1px solid rgba(250,204,21,.35)}
+  .tag-row{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0 .8rem}
+  .idea-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+  .rank-num{font-size:2.2rem;font-weight:800;color:var(--bg);background:linear-gradient(160deg,var(--acc),var(--acc2));min-width:2.9rem;text-align:center;border-radius:12px;padding:.35rem .45rem;line-height:1}
+  .moat{display:inline-flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--gold);background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.28);padding:.25rem .6rem;border-radius:8px;margin-top:.35rem}
+  .outcome{display:flex;gap:.55rem;align-items:flex-start;background:rgba(52,211,153,.07);border:1px dashed rgba(52,211,153,.3);border-radius:10px;padding:.6rem .75rem;margin-top:.6rem}
+  .outcome span{font-size:.85rem;color:#d6f5e6}
+  .risk{background:rgba(251,113,133,.07);border:1px dashed rgba(251,113,133,.3);border-radius:10px;padding:.6rem .75rem;margin-top:.6rem}
+  .risk b{color:var(--bad)}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;margin:0 0 1rem}
+  th{text-align:left;background:var(--card2);color:#9fe8c6;font-weight:600;padding:.5rem .6rem;border:1px solid var(--line);white-space:nowrap}
+  td{padding:.45rem .6rem;border:1px solid var(--line);color:#cdd6e6;vertical-align:top}
+  tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+  .small{font-size:.8rem;color:var(--muted)}
+  .score{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:700}
+  .bar{height:.4rem;border-radius:4px;background:#1b2434;overflow:hidden;min-width:90px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+  .toc a em{font-style:normal;color:var(--muted);font-size:.75rem;text-align:right}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:1.5rem auto;max-width:1120px}
+  footer{color:var(--muted);font-size:.78rem;text-align:center;padding:2rem 1.4rem;border-top:1px solid var(--line)}
+  .refs ol{padding-left:1.4rem;columns:2;column-gap:2rem}
+  .refs li{margin:.35rem 0;color:#b9c4d6;font-size:.78rem;line-height:1.45;break-inside:avoid}
+  .refs a{color:var(--acc2);word-break:break-all}
+  @media (max-width:720px){
+    .toc a{flex-direction:column;gap:.2rem}
+    .toc a em{text-align:left}
+    .refs ol{columns:1}
+    .cover h1{font-size:2.1rem}
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Deep Research · 2026</div>
+  <h1>LLM × Linux × Network Security</h1>
+  <div class="sub">Futuristic, defensible software-product ideas for B2B cloud companies — built on deep knowledge of the Linux kernel, network protocols and large-language models, and not yet in the market.</div>
+  <div class="meta">
+    <span class="pill"><b>6</b> product concepts</span>
+    <span class="pill"><b>18</b> open-source tools surveyed</span>
+    <span class="pill"><b>91</b> web pages grounded</span>
+    <span class="pill"><b>Dec 2026</b></span>
+  </div>
+</div>
+
+<section>
+  <h2><span class="tag">Executive summary</span>At a glance</h2>
+  <p class="lead">The open-source security stack has quietly split into three zones: <b>deep kernel/protocol instrumentation</b> (eBPF, Cilium, Tetragon), <b>LLM reasoning</b> (prompt-only LLMs for security), and <b>agentic SOC / offensive frameworks</b> (AiSOC, Argus, Vigil, PentestAGI). No product yet fuses all three. Below is the evidence base, the six ideas that fill the gap — ranked — and exactly what a defensible moat looks like.</p>
+
+  <div class="card" style="margin-top:1rem">
+    <div class="glow"></div>
+    <span class="badge b-win">Top picks</span>
+    <h3 style="margin-top:.5rem">1 · Kernel-boundary LLM security oracle</h3>
+    <p class="small">eBPF probes capture syscall + network telemetry at the kernel boundary; an LLM classifies it into verdicts and remediations a root-level attacker cannot disable. — <b>$0 moat risk; 3-year window to defensibility.</b></p>
+    <h3 style="margin-top:1rem">2 · Behavioral BGP / routing-protocol LLM</h3>
+    <p class="small">Route-hijack and misconfiguration detection using LLM semantic embeddings of AS behavior (BGPShield-style proofs exist; the product does not). — <b>high-margin for ASN/CDN/cloud-network customers.</b></p>
+    <h3 style="margin-top:1rem">3 · Agent Control Plane (AgBOM governance)</h3>
+    <p class="small">Runtime governance for autonomous AI agents — who is acting, which tools/models/data they touch. OWASP shipped the standard in Sep 2026; no product implements it. — <b>first-mover window before demand matures.</b></p>
+  </div>
+
+  <div class="toc">
+    <h3>Table of contents</h3>
+    <a href="#evidence"><span>Evidence base</span><em>what the market looks like today</em></a>
+    <a href="#market"><span>Market context</span><em>B2B cloud security, 2026</em></a>
+    <a href="#landscape"><span>Open-source landscape</span><em>LLM · Linux · Network</em></a>
+    <a href="#ideas"><span>6 product ideas</span><em>ranked by defensibility</em></a>
+    <a href="#rank"><span>Ranking matrix</span><em>scores</em></a>
+    <a href="#refs"><span>References</span><em>sources</em></a>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="evidence">
+  <h2><span class="tag">Evidence</span>What the evidence says</h2>
+  <p class="lead">Grounding: 10 searches × 9–10 results each → 99 deduped URLs → 91 fetched and read (Dec 2026). Full text retained; raw data under <code>deep-research/data/raw/llm-linux-network-security/</code>.</p>
+  <div class="grid">
+    <div class="card"><h3>eBPF is winning the kernel boundary</h3><p class="small">Kernel-level probes beat user-space agents because a compromised process can no longer kill its own watchdog. Falco/Tetragon give visibility that persists under attack; security CPU drops 60–80%.</p><span class="badge b-live">Live + proven</span></div>
+    <div class="card"><h3>LLMs understand network semantics now</h3><p class="small">BGPShield: 100% verified-anomaly detection at &lt;5% false-discovery, re-embedding unseen ASes in ~1s vs BEAM's ~65h retrain. BGP shield + behavioral AS portraits = real moat.</p><span class="badge b-ai">Research proven</span></div>
+    <div class="card"><h3>Agentic security is here</h3><p class="small">OWASP 2026 Top 10 + a new Agent Control Standard with a machine-readable AgBOM. FBI flagged ARTEX autonomous pentest framework; Claude Mythos runs at 21/41 ExploitBench ACEs vs 0 for everyone else.</p><span class="badge b-gap">Standard shipped, no product</span></div>
+  </div>
+</section>
+
+<section id="market">
+  <h2><span class="tag">Market</span>B2B cloud security, 2026</h2>
+  <p class="lead">The market is large and compounding, and the buyers are enterprise/mid-market teams who are drowning in AI-generated alerts.</p>
+  <div class="grid">
+    <div class="card"><h3>$23.74B</h3><p class="small">Global cloud security market, 2026 (Research and Markets).</p></div>
+    <div class="card"><h3>$52.3B by 2030</h3><p class="small">CAGR ≈ 21.8% (MarketsandMarkets / Research and Markets). Second forecast: $77.5B by 2026; $34.4B in 2026 → $59.34B by 2031 (11.5% CAGR).</p></div>
+    <div class="card"><h3>859,532</h3><p class="small">FBI internet-crime complaints, Apr 2025 — losses &gt;$16B, +33% in two years.</p></div>
+    <div class="card"><h3>AI SOC emerging</h3><p class="small">SentinelOne, SentinelOne-adjacent vendors and 11+ affordable AI SOC platforms are aimed at small/mid teams; open-source options (AiSOC, Argus, Vigil, SecurityClaw) are in early days.</p></div>
+  </div>
+  <p class="small" style="margin-top:.8rem">Drivers: multi-cloud/hybrid adoption, AI-driven threat intelligence, cloud-native devsecops, rising compliance requirements, zero-trust migration, AI agent productionization. The buyers we care about: <b>SaaS &amp; cloud platforms running AI agents</b>, <b>large Linux estates (on-prem + hybrid)</b>, <b>network/CDN/DNS providers</b>, and <b>B2B cloud companies needing assurance that their infrastructure is not shipping AI agents unsupervised</b>.</p>
+</section>
+
+<section id="landscape">
+  <h2><span class="tag">Landscape</span>Open-source software underpinning every idea</h2>
+  <h3 class="sec">Linux &amp; kernel security</h3>
+  <table>
+    <thead><tr><th>Tool</th><th>What it does</th><th>Gap</th></tr></thead>
+    <tbody>
+      <tr><td>Falco / Tetragon (Cilium)</td><td>eBPF/syscall-level detection &amp; enforcement</td><td>No LLM reasoning layer — raw rules</td></tr>
+      <tr><td>Hubble / Cilium</td><td>Kubernetes network + security observability</td><td>No anomaly reasoning or auto-remediation</td></tr>
+      <tr><td>OWASP KubeFIM</td><td>Kernel-captured file/process events → K8s-aware events</td><td>No LLM classification/verdict</td></tr>
+      <tr><td>Lynis / linux-security-audit / SecBench</td><td>CIS-benchmark Linux auditing</td><td>File-level, not live-config; no LLM</td></tr>
+      <tr><td>pavois / aartool / sdaudit / BOB</td><td>Compliance &amp; hardening audits</td><td>Alerts, not reasoning-driven remediation proof</td></tr>
+      <tr><td>shirudo</td><td>eBPF security platform (signed BPF loaders)</td><td>Niche, kernel-level only, no LLM</td></tr>
+    </tbody>
+  </table>
+  <h3 class="sec">Network &amp; protocol security</h3>
+  <table>
+    <thead><tr><th>Tool / source</th><th>What it does</th><th>Gap</th></tr></thead>
+    <tbody>
+      <tr><td>BGPShield (arXiv 2511.14467)</td><td>LLM embeddings of AS behavior; 100% verified detection</td><td>Research, not product</td></tr>
+      <tr><td>flows-to-words (arXiv 2510.17883)</td><td>Prompt-only LLM network anomaly detection</td><td>Research; no product</td></tr>
+      <tr><td>OpenZiti / OpenNHP / Octelium</td><td>Cryptographic identity-aware zero-trust networking</td><td>Static visibility, not learned behavior</td></tr>
+      <tr><td>Nmap / Wireshark / Snort</td><td>Classic packet/IDS tooling</td><td>Manual; no LLM semantics</td></tr>
+      <tr><td>Hubble (Cilium)</td><td>eBPF network service observability</td><td>No anomaly intelligence</td></tr>
+    </tbody>
+  </table>
+  <h3 class="sec">LLM &amp; agentic security</h3>
+  <table>
+    <thead><tr><th>Tool / source</th><th>What it does</th><th>Gap</th></tr></thead>
+    <tbody>
+      <tr><td>PentestAGI / Kira / CyberStrike / xalgorix / Dark Moon</td><td>Autonomous LLM pentest agents</td><td>Offensive-only; not integrated into defense</td></tr>
+      <tr><td>Argus / Vigil / AiSOC / SecurityClaw</td><td>Agentic SOC — ingest, investigate, respond</td><td>SIEM-centric; not kernel/protocol-native</td></tr>
+      <tr><td>OWASP GenAI Top 10 + Agent Control Standard (ACS)</td><td>2026 standard for runtime agent governance</td><td>Standard exists; <b>no product implements it</b></td></tr>
+      <tr><td>eBPF for LLM agent tracing (A3S Observer, Medium)</td><td>Kernel-level agent observability</td><td>Telemetry only; no verdict/enforcement layer</td></tr>
+      <tr><td>Check Point / SentinelOne (2026 lists)</td><td>Commercial LLM-security vendor roundups</td><td>Marketing-lead, not open implementation</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="ideas">
+  <h2><span class="tag">Ideas</span>Six futuristic products with a moat</h2>
+  <p class="lead">Ranked by defensibility of the moat. Each idea explicitly says what already exists and what is missing. <b>None of these is in the market as a shipping product</b> (Dec 2026).</p>
+
+  <h3 class="sec">Idea 1 — Atlas: Kernel-Boundary LLM Security Oracle</h3>
+  <div class="card">
+    <div class="glow"></div>
+    <div class="idea-head"><div><div class="tag-row"><span class="badge b-ai">LLM</span><span class="badge b-live">Linux eBPF</span></div><h3>Reasoning that can't be killed by root</h3></div><div class="rank-num">1</div></div>
+    <p>An eBPF agent that captures syscalls, file accesses and outbound network events at the kernel boundary, ships only the high-value events to a small fine-tuned LLM (local or managed), and returns a human-readable verdict + safe remediation proposal. Root at the container can't disable it — it can only be disabled by the host kernel.</p>
+    <p class="small"><b>Why it doesn't exist:</b> Falco/Tetragon/Hubble detect; none reasons. Argus/Vigil reason but only over SIEM/OTel telemetry, not the syscall boundary. No commercial/open product fuses kernel-level ground truth with LLM reasoning.</p>
+    <div class="moat">🪖 Moat: proprietary eBPF probe library + a fine-tuning corpus from thousands of fleets → precision the research prototypes can't yet deliver.</div>
+    <div class="outcome"><b>🏆 Outcome:</b> verdicts a SOC analyst can act on in &lt;15 min; remediation diffs they can approve or reject.</div>
+    <div class="risk"><b>⚠ Risk:</b> kernel-version drift and false-positive fatigue → target 3–5% FPR with a "quiet-mode" learning phase.</div>
+  </div>
+
+  <h3 class="sec">Idea 2 — RouteGuard: Behavioral BGP / Routing-Protocol LLM</h3>
+  <div class="card">
+    <div class="glow"></div>
+    <div class="idea-head"><div><div class="tag-row"><span class="badge b-ai">LLM</span><span class="badge b-live">Network protocol</span></div><h3>Route hijacks caught by a protocol that <i>understands</i> routes</h3></div><div class="rank-num">2</div></div>
+    <p>Ingest BGP/RPKI/DNS telemetry, build a behavioral portrait of each Autonomous System (topology + policy rationale + scale), embed it via LLM, and score the AS in real time. Anomaly signal = deviation from its own learned portrait.</p>
+    <p class="small"><b>Why it doesn't exist:</b> BGPShield (2025) proved 100% detection at &lt;5% FDR and 1s re-embedding vs 65h retrain for BEAM — but it's an academic prototype, not a product. No BGP/routing security vendor ships LLM semantics.</p>
+    <div class="moat">🪖 Moat: massive routing-data corpus + fine-tuned AS-behavior embedder + 25-year trust in routing-correctness; high-seat price for ASN/CDN/cloud-network customers.</div>
+    <div class="outcome"><b>🏆 Outcome:</b> early prefix-hijack / misconfiguration detection with an auditable chain of evidence.</div>
+    <div class="risk"><b>⚠ Risk:</b> linguistic AS portraits can misclassify functionally-distant but similar-in-function ASes; mitigation = dual-trace (topo + behavioral) detection.</div>
+  </div>
+
+  <h3 class="sec">Idea 3 — AgBOM Control Plane: Runtime governance for AI agents</h3>
+  <div class="card">
+    <div class="glow"></div>
+    <div class="idea-head"><div><div class="tag-row"><span class="badge b-ai">LLM</span><span class="badge b-gap">New standard, no product</span></div><h3>Know your fleet of agents — and stop them when they're out of role</h3></div><div class="rank-num">3</div></div>
+    <p>Adopt OWASP's Agent Control Standard (Sep 2026): declarative hooks, policy enforcement points and an Agent Bill of Materials (AgBOM). Observe what each agent called, with which tools, as whom, against which data — then enforce scope at runtime and replay the whole trace.</p>
+    <p class="small"><b>Why it doesn't exist:</b> OWASP ACS is a <b>standard</b>, not a product. Vigil's AI-agent defense is in-build; Argus/AiSOC/SecurityClaw target general SOC ops. No product ships AgBOM enforcement yet.</p>
+    <div class="moat">🪖 Moat: first-mover on AgBOM + LangGraph/CrewAI/AutoGen/OTel-GenAI plugin ecosystem + early B2B enterprise customers needing AI-agent audit trails.</div>
+    <div class="outcome"><b>🏆 Outcome:</b> per-agent verdicts — "is this agent acting outside its role?" + a replayable evidence trail for regulators.</div>
+    <div class="risk"><b>⚠ Risk:</b> standard churn; need to ship before enterprise buyers form their procurement checklist.</div>
+  </div>
+
+  <h3 class="sec">Idea 4 — SysAudit: LLM-powered Linux hardening &amp; compliance auditor</h3>
+  <div class="card">
+    <div class="glow"></div>
+    <div class="idea-head"><div><div class="tag-row"><span class="badge b-live">Linux</span><span class="badge b-ai">LLM</span></div><h3>Audit what your services <i>actually</i> run</h3></div><div class="rank-num">4</div></div>
+    <p>Audit live-config (sshd -T, sysctl, systemctl, auditctl) not just files. The LLM reasons over the findings against CIS/STIG/ANSSI/NIST/PCI-DSS standards, proposes the exact config change, applies it, and produces proof that only the intended change happened.</p>
+    <p class="small"><b>Why it doesn't exist:</b> pavois/aartool/sdaudit/BOB detect + map; none reasons with an LLM. No product ships "LLM auditor with proof of remediation."</p>
+    <div class="moat">🪖 Moat: a precision knowledge base over ~30 standards + a reproducible "proof of change" primitive — both hard to replicate.</div>
+    <div class="outcome"><b>🏆 Outcome:</b> enterprise Linux fleets at audit-ready without touching production files.</div>
+    <div class="risk"><b>⚠ Risk:</b> in-flight changes mean live systems can drift; audit must be replayable and versioned.</div>
+  </div>
+
+  <h3 class="sec">Idea 5 — FlowLens: LLM-powered network intrusion &amp; anomaly detector</h3>
+  <div class="card">
+    <div class="glow"></div>
+    <div class="idea-head"><div><div class="tag-row"><span class="badge b-ai">LLM</span><span class="badge b-live">Network protocol</span></div><h3>Flows-to-words, calibrated for line rate</h3></div><div class="rank-num">5</div></div>
+    <p>Convert each network flow to a compact textual record (asymmetry, burst-rate, TTL anomalies, rare services/states), constrain the LLM output to grammar-validated JSON, calibrate the threshold on a development slice, and run it at line rate on a small fine-tuned model.</p>
+    <p class="small"><b>Why it doesn't exist:</b> flows-to-words is a research framework with no production product or reference architecture. No vendor ships LLM-powered IDS/UEBA for B2B cloud at line rate.</p>
+    <div class="moat">🪖 Moat: proprietary flow-corpus + prompt/grammar tuning + calibrated performance at line rate — the engineering effort that's hard to replicate.</div>
+    <div class="outcome"><b>🏆 Outcome:</b> human-readable classification + confidence, no gradient training, tunable operating point.</div>
+    <div class="risk"><b>⚠ Risk:</b> LLM can't beat boosted gradient-boosted trees on tabular AUCs; the moat is in readability and tuning, not accuracy leaderboard.</div>
+  </div>
+
+  <h3 class="sec">Idea 6 — Sentry: AI-Verified Continuous Assurance</h3>
+  <div class="card">
+    <div class="glow"></div>
+    <div class="idea-head"><div><div class="tag-row"><span class="badge b-ai">LLM</span><span class="badge b-gap">Dual-use</span></div><h3>Find the vulnerability before the attacker — prove it</h3></div><div class="rank-num">6</div></div>
+    <p>An autonomous adversarial LLM harness that runs exploit-validated assurance against a B2B cloud stack, then an independent verifier re-exploits every finding before it's reported. Every action is logged and replayable, with human approval gated on sensitive steps.</p>
+    <p class="small"><b>Why it doesn't exist:</b> PentestAGI/Kira/CyberStrike/Dark Moon/ARTEX exist but are web/workstation pentest tools. No product delivers "continuous exploit-verified assurance" for production B2B cloud infrastructure with a defensible evidence chain.</p>
+    <div class="moat">🪖 Moat: the only product that proves "we found this first" to a customer with replayable evidence + regulated governance.</div>
+    <div class="outcome"><b>🏆 Outcome:</b> customers get a "replayable attestation" — every finding verified before the audit.</div>
+    <div class="risk"><b>⚠ Risk:</b> dual-use licensing, ethics/regulatory obligations, and enterprise-trust PR — the hardest moat to defend in the open.</div>
+  </div>
+</section>
+
+<section id="rank">
+  <h2><span class="tag">Ranking</span>Defensibility matrix</h2>
+  <p class="lead">Scores: 1 (weak) → 5 (strong). Weighted by market size, moat strength, defensibility, and risk (inverse).</p>
+  <table>
+    <thead><tr><th>Idea</th><th>Market</th><th>Moat</th><th>Defensible</th><th>Feasible</th><th>Overall</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Kernel-boundary LLM oracle</td><td class="score">5</td><td class="score">5</td><td class="score">5</td><td class="score">4</td><td class="score">4.75</td></tr>
+      <tr><td>2 · Behavioral routing LLM</td><td class="score">4</td><td class="score">5</td><td class="score">5</td><td class="score">4</td><td class="score">4.50</td></tr>
+      <tr><td>3 · Agent Control Plane</td><td class="score">5</td><td class="score">4</td><td class="score">4</td><td class="score">5</td><td class="score">4.50</td></tr>
+      <tr><td>4 · LLM Linux auditor</td><td class="score">4</td><td class="score">4</td><td class="score">4</td><td class="score">5</td><td class="score">4.25</td></tr>
+      <tr><td>5 · LLM network-anomaly detector</td><td class="score">4</td><td class="score">4</td><td class="score">3</td><td class="score">4</td><td class="score">3.75</td></tr>
+      <tr><td>6 · AI-verified assurance</td><td class="score">4</td><td class="score">3</td><td class="score">3</td><td class="score">3</td><td class="score">3.25</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Recommended build order: <b>3 → 1 → 2</b>. Idea 3 is cheapest to start with and rides the standard's adoption curve; idea 1 is the long-term moat; idea 2 is the highest-margin niche. Idea 6 is the hardest: great concept, hard to ship responsibly.</p>
+</section>
+
+<section id="refs">
+  <h2><span class="tag">Sources</span>References (top sources)</h2>
+  <div class="refs">
+    <ol>
+      <li><a href="https://arxiv.org/abs/2511.14467v1">BGPShield: Enhancing BGP Security by Understanding BGP's Language with LLMs (arXiv 2511.14467)</a></li>
+      <li><a href="https://arxiv.org/html/2510.17883v2">From Flows to Words: Zero/Few-Shot LLMs Detect Network Intrusions (arXiv 2510.17883)</a></li>
+      <li><a href="https://arxiv.org/abs/2608.22812">The Surprising Effectiveness of LLMs in BGP Security (arXiv 2608.22812)</a></li>
+      <li><a href="https://arxiv.org/pdf/2507.04752">LLMs for Network Intrusion Detection Systems (arXiv 2507.04752)</a></li>
+      <li><a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-owasp-genai-top10-2026-agent-control-stand/">OWASP 2026 GenAI Top 10 + Agent Control Standard (Cloud Security Alliance, Sep 2026)</a></li>
+      <li><a href="https://link.springer.com/article/10.1007/s10462-026-11563-0">LLM Agents Security Duality: Self-Security Survey (Springer, 2026)</a></li>
+      <li><a href="https://microsoft.com/en-us/security/blog/2026/05/14/defense-in-depth-autonomous-ai-agents">Microsoft Security Blog — Defense in Depth for Autonomous AI Agents</a></li>
+      <li><a href="https://www.decryptiondigest.com/blog/autonomous-ai-agents-offensive-security-2026">Autonomous AI Security Agents 2026: Glasswing &amp; Mythos (Decryption)</a></li>
+      <li><a href="https://www.ic3.gov/CSA/2026/261113.pdf">FBI FLASH — ARTEX Autonomous Penetration Testing Framework (ic3.gov, Nov 2026)</a></li>
+      <li><a href="https://infoq.com/articles/ebpf-for-security-observability">InfoQ — Kernel-Level Ground Truth: eBPF Replacing User-Space Agents (May 2026)</a></li>
+      <li><a href="https://github.com/cilium/hubble">Cilium Hubble — Network, Service &amp; Security Observability</a></li>
+      <li><a href="https://github.com/A3S-Lab/Observer">A3S-Lab Observer — eBPF observability for AI agents</a></li>
+      <li><a href="https://github.com/shirudo-dev/shirudo">shirudo — eBPF security platform for Linux</a></li>
+      <li><a href="https://owasp.github.io/www-project-kubefim">OWASP KubeFIM — Linux file/process events → Kubernetes</a></li>
+      <li><a href="https://github.com/cyberaar/aartool">aartool — Linux host audit + attack-chain planning</a></li>
+      <li><a href="https://github.com/stephrobert/pavois">pavois — Linux compliance &amp; hardening over CIS/InSpec</a></li>
+      <li><a href="https://github.com/thomasunise/argus">Argus — Open-source Agentic Security Operations</a></li>
+      <li><a href="https://vigilsoc.org">Vigil — Open Source AI SOC</a></li>
+      <li><a href="https://github.com/SecurityClaw/SecurityClaw">SecurityClaw — Autonomous SOC Agentic Framework</a></li>
+      <li><a href="https://github.com/chaitanyagarware/AiSOC">AiSOC — Open-source AI Security Operations Center</a></li>
+      <li><a href="https://github.com/SzymonPaczos/PentestAGI">PentestAGI — Autonomous LLM Pentest Agent</a></li>
+      <li><a href="https://github.com/Kur00o/Kira">Kira — Autonomous Pentesting Agent</a></li>
+      <li><a href="https://github.com/xalgorix/xalgorix">xalgorix — AI pentester that exploit-verifies findings</a></li>
+      <li><a href="https://github.com/octelium/octelium">Octelium — Next-gen FOSS unified zero-trust secure access</a></li>
+      <li><a href="https://netfoundry.io/openziti">NetFoundry OpenZiti — Zero Trust Networking</a></li>
+      <li><a href="https://github.com/opennhp/opennhp">OpenNHP — Cryptographic zero-trust networking</a></li>
+      <li><a href="https://www.researchandmarkets.com/reports/5767540/cloud-security-market-report">Cloud Security Market Report (Research and Markets)</a></li>
+      <li><a href="https://www.sentinelone.com/cybersecurity-101/data-and-ai/ai-soc-platforms/">10 Best AI SOC Platforms for 2026 (SentinelOne)</a></li>
+      <li><a href="https://www.nist.gov/publications/guidelines-api-protection-cloud-native-systems-march-2026-update">NIST SP 800-228 — API Protection for Cloud-Native Systems (2026)</a></li>
+      <li><a href="https://api7.ai/top-11-api-gateways-platforms-compared">Top 11 API Gateways (2026)</a></li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <p>LLM × Linux × Network Security — Futuristic B2B Cloud Security Ideas · Deep Research · December 2026</p>
+  <p class="small">Self-contained HTML report. Raw scraped data: deep-research/data/raw/llm-linux-network-security/ · Methodology: TinyFish search → 99 URLs → 91 pages fetched</p>
+</footer>
+
+</body>
+</html>

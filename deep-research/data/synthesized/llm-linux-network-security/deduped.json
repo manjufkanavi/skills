@@ -1,0 +1,11 @@
+{
+  "themes": [
+    "Kernel-boundary ground truth (eBPF)",
+    "LLM reasoning + network semantics",
+    "Agentic AI security",
+    "Linux hardening & compliance",
+    "AI SOC & offensive agents",
+    "Market & zero-trust ambition"
+  ],
+  "pages": 91
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "theme": "Kernel-boundary ground truth (eBPF)",
+    "evidence": [
+      "Kernel-level ground truth: eBPF replacing user-space agents (InfoQ 2026)",
+      "Hubble/Cilium observability",
+      "A3S Observer for AI agents",
+      "shirudo eBPF security platform",
+      "OWASP KubeFIM"
+    ]
+  },
+  {
+    "theme": "LLM reasoning + network semantics",
+    "evidence": [
+      "BGPShield: 100% verified anomaly detection, <5% FDR",
+      "flows-to-words: zero/few-shot network intrusion detection",
+      "LLM for IDS foundational survey (arXiv 2507.04752)",
+      "LLMs in BGP security (arXiv 2608.22812)"
+    ]
+  },
+  {
+    "theme": "Agentic AI security",
+    "evidence": [
+      "OWASP 2026 LLM Top 10 + Agent Control Standard",
+      "Autonomous AI security agents (Mythos/Glasswing)",
+      "FBI ARTEX FLASH (Nov 2026)",
+      "LLM agents security duality survey"
+    ]
+  },
+  {
+    "theme": "Linux hardening & compliance",
+    "evidence": [
+      "Lynis / SecBench / sdaudit",
+      "pavois (live-config audit)",
+      "aartool (attack-chain audit)",
+      "BOB (hardening auditor)"
+    ]
+  },
+  {
+    "theme": "AI SOC & offensive agents",
+    "evidence": [
+      "Argus, Vigil, AiSOC, SecurityClaw",
+      "PentestAGI, Kira, CyberStrike, xalgorix, DarkMoon",
+      "10 best AI SOC platforms 2026"
+    ]
+  },
+  {
+    "theme": "Market & zero-trust ambition",
+    "evidence": [
+      "Cloud security market $23.74B 2026 \u2192 $52.3B 2030",
+      "OpenZiti / Octelium / OpenNHP / Boundary-style zero trust",
+      "NIST SP 800-228 (2026)",
+      "Top 11 API gateways 2026"
+    ]
+  }
+]
