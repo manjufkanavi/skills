@@ -96,6 +96,7 @@ When the user asks for the "top N open source X tools": TinyFish for discovery, 
 ## Known Issues
 
 - **API key truncation:** The platform strips the middle of any key containing `sk-tin...`. Use `$TINYFISH_API_KEY` from the environment. See `references/tinyfish-key-truncation.md` for the full truncation workaround guide.
+- **`TINYFISH_API_KEY` is only in the shell/terminal context.** Inside `execute_code` the variable is empty and every call returns HTTP 401 — write the runner to a file and invoke it via `terminal()`. Serialize requests (1s gaps); on HTTP 403 wait ~60s. Never echo the key or its prefix to the chat or a terminal log.
 
 ## Bulk Corpus Curation
 
