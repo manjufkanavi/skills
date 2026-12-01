@@ -1,0 +1,38 @@
+{
+  "themes": [
+    {
+      "name": "small-edge",
+      "evidence": [
+        "Inkling 2 Mini",
+        "Raon-1 nano",
+        "Mellum2.1 Instruct",
+        "Ternary Bonsai 2.5",
+        "Nemotron 3.5 Bolt E4B",
+        "Olala mini 7A1B"
+      ]
+    },
+    {
+      "name": "mid-large",
+      "evidence": [
+        "Munin 2.0",
+        "Ling-3.2-air",
+        "Hy4 flash",
+        "DaisyRose-27B",
+        "Drex Max v1",
+        "WeMM-Ecom"
+      ]
+    },
+    {
+      "name": "infrastructure",
+      "evidence": [
+        "llama.cpp v1.0.0",
+        "b12406 Inkling 2 support",
+        "HF Inference Providers via OpenRouter"
+      ]
+    }
+  ],
+  "report_data": {
+    "topic": "Local LLM releases - November 2026",
+    "pages_count": 16
+  }
+}

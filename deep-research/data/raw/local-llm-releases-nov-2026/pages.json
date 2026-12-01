@@ -1,0 +1,82 @@
+[
+  {
+    "title": "Introducing Inkling 2 Mini - Thinking Machines Lab",
+    "url": "https://thinkingmachines.ai/news/inkling-2-mini/",
+    "date": "2026-11-20"
+  },
+  {
+    "title": "Welcome Inkling 2 Mini - Hugging Face blog",
+    "url": "https://huggingface.co/blog/inkling2mini",
+    "date": "2026-11-20"
+  },
+  {
+    "title": "Nemotron 3.5 Bolt E4B 4GB (arXiv 2611.20771)",
+    "url": "https://arxiv.org/abs/2611.20771v1",
+    "date": "2026-11"
+  },
+  {
+    "title": "Mellum2.1 Instruct - JetBrains blog",
+    "url": "https://blog.jetbrains.com/ai/2026/11/mellum2-1-instruct-is-out-bringing-faster-answers-for-coding-agents/",
+    "date": "2026-11-25"
+  },
+  {
+    "title": "Nace AI Open-Sources Drex Max v1 - MarkTechPost",
+    "url": "https://www.marktechpost.com/2026/11/01/nace-ai-open-sources-drex-max-v1-local-inference/",
+    "date": "2026-11-01"
+  },
+  {
+    "title": "Munin 2.0 release note - Danish Foundation Models",
+    "url": "https://www.foundationmodels.dk/news/2026/11/18/munin-20-release-note.html",
+    "date": "2026-11-18"
+  },
+  {
+    "title": "This Week in Local AI: llama.cpp v1.0, Olala mini, Hy4 flash - Toolhalla",
+    "url": "https://toolhalla.ai/blog/this-week-in-local-ai-2026-11-20",
+    "date": "2026-11-20"
+  },
+  {
+    "title": "llama.cpp v1.0.0 release - GitHub",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/v1.0.0",
+    "date": "2026-11-13"
+  },
+  {
+    "title": "Run Ling-3.2-air locally - Corewire",
+    "url": "https://corewire.ai/blog/ling-3-2-air-local",
+    "date": "2026-11-24"
+  },
+  {
+    "title": "KRAFTON Raon-1 nano - Hugging Face",
+    "url": "https://huggingface.co/KRAFTON/Raon-1-nano",
+    "date": "2026-11-11"
+  },
+  {
+    "title": "Ternary Bonsai 2.5 27B - CuriousLM",
+    "url": "https://curiouslm.com/blog/ternary-bonsai-2-5-27b-local-agentic-coding-5-9-gb",
+    "date": "2026-11-24"
+  },
+  {
+    "title": "Bonsai 2.5 27B agentic coding gap - NYU Shanghai",
+    "url": "https://rits.shanghai.nyu.edu/ai/prismmls-bonsai-2-5-27b-closes-most-of-its-agentic-coding-gap",
+    "date": "2026-11-25"
+  },
+  {
+    "title": "WeMM-Ecom open-weights Mac - Modelfit",
+    "url": "https://modelfit.io/blog/wemm-ecom-open-weights-mac",
+    "date": "2026-11-24"
+  },
+  {
+    "title": "Ternary Bonsai 2.5 27B GGUF - Hugging Face",
+    "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+    "date": "2026-11-24"
+  },
+  {
+    "title": "Best Open-Source LLMs November 2026 - Geotoolbox",
+    "url": "https://geotoolbox.ai/blog/best-open-source-llms",
+    "date": "2026-11"
+  },
+  {
+    "title": "Best Open-Source LLMs November 2026 - ThunderCompute",
+    "url": "https://www.thundercompute.com/blog/best-open-source-llms",
+    "date": "2026-11"
+  }
+]

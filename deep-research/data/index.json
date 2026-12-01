@@ -704,5 +704,15 @@
     "total_queries": 25,
     "rounds": 1,
     "timestamp": "2026-11-30T16:24:15.682044"
+  },
+  "local-llm-releases-nov-2026": {
+    "raw_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/raw/local-llm-releases-nov-2026",
+    "synthesized_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/synthesized/local-llm-releases-nov-2026",
+    "pages_count": 16,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 8,
+    "rounds": 1,
+    "timestamp": "2026-12-01T19:59:52+05:30"
   }
 }

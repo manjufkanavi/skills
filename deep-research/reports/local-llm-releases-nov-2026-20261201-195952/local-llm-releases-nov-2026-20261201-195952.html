@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local LLM Releases — November 2026</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --bg2:#111726; --card:#151c2e; --card2:#1a2338;
+    --line:#26304a; --text:#e8ecf4; --muted:#9aa7bd; --faint:#6b7890;
+    --acc:#5eead4; --acc2:#818cf8; --warn:#fbbf24; --green:#4ade80; --red:#f87171;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:radial-gradient(1200px 700px at 15% -10%, #1a2440 0%, transparent 60%), radial-gradient(1000px 600px at 95% 0%, #251b3a 0%, transparent 55%), var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  header.hero{padding:56px 0 36px;border-bottom:1px solid var(--line)}
+  .badge{display:inline-block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#0b0f1a;background:linear-gradient(90deg,var(--acc),#a7f3d0);padding:6px 14px;border-radius:999px;font-weight:700;margin-bottom:18px}
+  h1{font-size:clamp(30px,5.6vw,52px);line-height:1.08;letter-spacing:-.02em;font-weight:800}
+  h1 .grad{background:linear-gradient(90deg,var(--acc) 0%,var(--acc2) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:17px;max-width:760px;margin-top:16px}
+  .meta{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--faint)}
+  .meta span{border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:rgba(255,255,255,.02)}
+  .meta b{color:var(--text);font-weight:600}
+
+  section{padding:34px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:clamp(22px,3.4vw,30px);letter-spacing:-.01em;margin-bottom:6px;font-weight:800}
+  h2 .kicker{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700;margin-bottom:8px}
+  .lead{color:var(--muted);font-size:15.5px;margin-bottom:22px;max-width:900px}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+  .stat{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .stat .n{font-size:26px;font-weight:800;letter-spacing:-.02em;color:#fff}
+  .stat .n em{font-style:normal;color:var(--acc)}
+  .stat .l{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+  table.atglance{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  table.atglance th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);padding:8px 10px;border-bottom:1px solid var(--line)}
+  table.atglance td{padding:9px 10px;border-bottom:1px solid rgba(38,48,74,.55);vertical-align:top}
+  table.atglance tr:hover td{background:rgba(129,140,248,.06)}
+  .pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .pill.apache{color:#86efac;border-color:#166534;background:rgba(34,197,94,.08)}
+  .pill.mit{color:#7dd3fc;border-color:#0c4a6e;background:rgba(14,165,233,.08)}
+  .pill.nemotron{color:#fcd34d;border-color:#713f12;background:rgba(234,179,8,.08)}
+  .pill.hy{color:#f0abfc;border-color:#701a75;background:rgba(217,70,239,.08)}
+  .pill.custom{color:#a5b4fc;border-color:#3730a3;background:rgba(99,102,241,.1)}
+
+  .model{background:linear-gradient(170deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:14px 0;transition:transform .25s ease,border-color .25s ease}
+  .model:hover{border-color:#3b4770;transform:translateY(-2px)}
+  .model h3{font-size:19px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .model h3 .maker{font-size:12.5px;font-weight:600;color:var(--acc2);text-transform:uppercase;letter-spacing:.08em}
+  .model .date{font-size:12.5px;color:var(--faint);margin-left:auto;white-space:nowrap}
+  .model p{color:#c3cbdb;margin-top:10px;font-size:14.5px}
+  .model dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+  .model dl div{background:rgba(255,255,255,.03);border:1px solid rgba(38,48,74,.7);border-radius:10px;padding:9px 11px}
+  .model dt{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+  .model dd{font-size:14px;font-weight:600;color:#fff;margin-top:3px;word-break:break-word}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;margin:2px 4px 2px 0;border:1px solid}
+  .tag.good{color:#86efac;border-color:#166534;background:rgba(34,197,94,.09)}
+  .tag.mid{color:#fcd34d;border-color:#713f12;background:rgba(234,179,8,.09)}
+  .tag.bad{color:#fca5a5;border-color:#7f1d1d;background:rgba(239,68,68,.09)}
+
+  .verdicts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .verdict{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .verdict h4{font-size:13px;color:var(--acc);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+  .verdict ul{list-style:none}
+  .verdict li{padding:4px 0;color:#c3cbdb;font-size:14px;border-bottom:1px dashed rgba(38,48,74,.6)}
+  .verdict li:last-child{border-bottom:none}
+  .verdict li b{color:#fff;font-weight:600}
+
+  .warnbox{background:linear-gradient(160deg,rgba(234,179,8,.09),rgba(234,179,8,.03));border:1px solid #713f12;border-radius:14px;padding:16px 18px;margin-top:18px;font-size:14px;color:#fde68a}
+  .warnbox b{color:#fef3c7}
+
+  footer{padding:36px 0 56px;color:var(--faint);font-size:12.5px}
+  footer p{margin-bottom:10px}
+  .refs{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;font-size:13px}
+  .refs a{color:var(--muted)}
+  @media (max-width:760px){
+    .stat-grid{grid-template-columns:repeat(2,1fr)}
+    .verdicts{grid-template-columns:1fr}
+    .refs{grid-template-columns:1fr}
+    table.atglance{font-size:11.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="badge">Deep Research · November 2026</span>
+  <h1>Local LLM Releases<br><span class="grad">in the Last Month</span></h1>
+  <p class="sub">Every open-weight model released this month that runs on your own hardware — laptops, prosumer Macs, and proper servers. Benchmarks are vendor-reported; file sizes are read directly from Hugging Face.</p>
+  <div class="meta">
+    <span>📅 <b>Dec 1, 2026</b></span>
+    <span>📦 <b>12 model releases</b> + llama.cpp v1.0.0</span>
+    <span>🎯 Signal: <b>small, fast, deployable</b></span>
+  </div>
+</header>
+
+<section id="summary">
+  <h2><span class="kicker">Executive summary</span>November shipped small &amp; deployable</h2>
+  <p class="lead">The headline release is <strong>Inkling 2 Mini</strong> (Thinking Machines Lab, Nov 20) — a 26.4B-total / 3.4B-active looped MoE that runs on a laptop at ~20 GB and leads every open-weight model under 100B total params. Around it: a wave of edge/small models (KRAFTON, NVIDIA, JetBrains, OVHcloud, PrismML) and large releases that need real machines (inclusionAI, Tencent, Danish Foundation Models). The supporting toolchain shipped too: <strong>llama.cpp v1.0.0</strong> (Nov 13), with Nov-15 builds adding Inkling 2 support.</p>
+  <div class="stat-grid">
+    <div class="stat"><div class="n"><em>12</em></div><div class="l">open-weight model releases tracked</div></div>
+    <div class="stat"><div class="n"><em>5.9 GB</em></div><div class="l">smallest useful GGUF (Bonsai 2.5, fork build)</div></div>
+    <div class="stat"><div class="n"><em>~2 GB</em></div><div class="l">smallest on-device 4-bit (Raon-1 nano MLX)</div></div>
+    <div class="stat"><div class="n"><em>80 GB</em></div><div class="l">Munin 2.0 NVFP4 — fits one 96 GB Blackwell</div></div>
+  </div>
+</section>
+
+<section id="glance">
+  <h2><span class="kicker">At a glance</span>The dozen releases, side by side</h2>
+  <table class="atglance">
+    <thead><tr><th>Model</th><th>Maker</th><th>Total / active</th><th>License</th><th>Smallest artifact</th><th>Date</th></tr></thead>
+    <tbody>
+      <tr><td>Inkling 2 Mini</td><td>Thinking Machines Lab</td><td>26.4B / 3.4B</td><td><span class="pill custom">custom</span></td><td>~20 GB NVFP4</td><td>Nov 20</td></tr>
+      <tr><td>Mellum2.1 Instruct</td><td>JetBrains</td><td>12B / 2.5B</td><td><span class="pill apache">Apache 2.0</span></td><td>GGUF + MTP head</td><td>Nov 25</td></tr>
+      <tr><td>Ternary Bonsai 2.5 27B</td><td>PrismML</td><td>27B dense</td><td><span class="pill apache">Apache 2.0</span></td><td>5.93 GB PTQ1_0</td><td>Nov 24</td></tr>
+      <tr><td>Ling-3.2-air</td><td>inclusionAI</td><td>124B / 5.5B</td><td><span class="pill mit">MIT</span></td><td>IQ2_M 47.05 GB</td><td>Nov 23</td></tr>
+      <tr><td>Munin 2.0</td><td>Danish Foundation Models</td><td>120B / 12B</td><td><span class="pill nemotron">Nemotron Open</span></td><td>80 GB NVFP4</td><td>Nov 18</td></tr>
+      <tr><td>Drex Max v1</td><td>Nace AI</td><td>27B dense</td><td><span class="pill apache">Apache 2.0</span></td><td>14.45 GB affine Q4</td><td>Nov 1</td></tr>
+      <tr><td>Olala mini 7A1B</td><td>OVHcloud</td><td>6.8B / ~1B</td><td><span class="pill apache">Apache 2.0</span></td><td>Q5_K_M 5.58 GiB</td><td>Nov 19</td></tr>
+      <tr><td>DaisyRose-27B</td><td>RadixArk</td><td>27B</td><td><span class="pill apache">Apache 2.0</span></td><td>Q3_K_M 12.41 GiB</td><td>Nov 18</td></tr>
+      <tr><td>Hy4 flash</td><td>Tencent</td><td>220B / 12B</td><td><span class="pill hy">Tencent Hy</span></td><td>IQ2_AH 125.73 GiB</td><td>Nov 17–18</td></tr>
+      <tr><td>Raon-1 nano</td><td>KRAFTON AI</td><td>3.1B / 1.5B eff.</td><td><span class="pill apache">Apache 2.0</span></td><td>4-bit MLX ~1.98 GB</td><td>Nov 11</td></tr>
+      <tr><td>WeMM-Ecom</td><td>Tencent</td><td>0.8B–35B / ~3B</td><td><span class="pill apache">Apache 2.0</span></td><td>Q4_K_M 0.53 GB</td><td>Nov 18/23</td></tr>
+      <tr><td>Nemotron 3.5 Bolt E4B 4GB</td><td>NVIDIA</td><td>~4B</td><td><span class="pill nemotron">Nemotron Open</span></td><td>~4 GB GGUF</td><td>Nov 2026</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="models">
+  <h2><span class="kicker">Model by model</span>The deep dive</h2>
+
+  <div class="model">
+    <h3>Inkling 2 Mini <span class="maker">Thinking Machines Lab</span><span class="date">Nov 20</span></h3>
+    <p>The standout local release. A looped transformer: the middle layers re-run 3× per token, letting it apply more reasoning with fewer generated tokens — especially for agentic coding. MoE with 26.4B total / 3.4B active parameters. ~20 GB footprint; NVFP4-native (last four layers MXFP8). 1M-token context with image + text input.</p>
+    <dl>
+      <div><dt>Benchmarks</dt><dd>DeepSWE v1.1 48.2% · Vals Index v2.2 46.5% <em>(self)</em></dd></div>
+      <div><dt>GGUF</dt><dd>IQ4_NL (32 GB RAM) · Q8_0 near-lossless</dd></div>
+      <div><dt>Runtimes</dt><dd>Llama App · SGLang · vLLM · Ollama · Unsloth · NVIDIA Dynamo</dd></div>
+      <div><dt>License</dt><dd>Open weights (custom)</dd></div>
+    </dl>
+    <div><span class="tag good">strongest small release</span><span class="tag mid">looped arch — first open weights</span></div>
+    <p style="margin-top:10px;font-size:13.5px;color:var(--muted)">llama.cpp b12406 (Nov 15) added support. A variable-loop research variant ships alongside for monitorability experiments.</p>
+  </div>
+
+  <div class="model">
+    <h3>Mellum2.1 Instruct <span class="maker">JetBrains</span><span class="date">Nov 25</span></h3>
+    <p>Non-reasoning sibling of Mellum2.1 Thinking — same 12B MoE (2.5B active) architecture and training, but answers straight away without chain-of-thought. ~45% fewer tokens overall, 73% fewer without tool calls. SWE-bench Verified 40.4 (Thinking: 47.0); LiveCodeBench v6 53.7 (82.0); BFCL v4 46.5 (62.3); AIME 61.1 (83.3). ~1.4× faster than Qwen3.5-9B single request, ~1.8× under load.</p>
+    <dl>
+      <div><dt>Hardware</dt><dd>GGUF + MTP head (1.8× generation)</dd></div>
+      <div><dt>License</dt><dd>Apache 2.0</dd></div>
+      <div><dt>Best for</dt><dd>Sub-agents, tool loops, chat — moderate tasks</dd></div>
+    </dl>
+    <div><span class="tag good">fastest coding-agent sibling</span></div>
+  </div>
+
+  <div class="model">
+    <h3>Ternary Bonsai 2.5 27B <span class="maker">PrismML</span><span class="date">Nov 24</span></h3>
+    <p>Ternary compression of Qwen3.8-27B — most weights stored as −1/0/+1 with a 16-bit scale per 128-weight group, ~1.76 bits/weight: 5.93 GB PTQ1_0 vs 53.8 GB FP16. Agentic coding avg 54.2 <em>(self-reported)</em> — up from 37.9 for Bonsai 2, against 60.5 for the full model (~90% retained). A 2-bit MLX build (~2–3 GB) reproduces llama.cpp closely on Apple silicon.</p>
+    <dl>
+      <div><dt>PTQ1_0 / PQ2_0</dt><dd>PrismML fork only (upstream review pending)</dd></div>
+      <div><dt>Q2_0</dt><dd>Stock llama.cpp ≥ b11556 (older builds silently produce garbage)</dd></div>
+      <div><dt>Decoding</dt><dd>H200 194–296 tok/s · RTX 4090 111–204 · Core Ultra 11.1–23.1</dd></div>
+      <div><dt>License</dt><dd>Apache 2.0</dd></div>
+    </dl>
+    <div><span class="tag good">smallest agentic-coding GGUF</span><span class="tag mid">fork needed for smallest formats</span></div>
+  </div>
+
+  <div class="model">
+    <h3>Ling-3.2-air <span class="maker">inclusionAI</span><span class="date">Nov 23</span></h3>
+    <p>MIT-licensed 124B MoE (5.5B active) with vision — one of the few 100B+ releases that fits real desktop hardware at reduced precision. Community imatrix GGUFs: Q4_K_M 80.4 GB, Q3_K_M 61.5 GB, IQ2_M 47.05 GB. Loads in mainline llama.cpp including the vision encoder; MTP layer via <code>--spec-type draft-mtp</code>.</p>
+    <dl>
+      <div><dt>RAM for Q4_K_M</dt><dd>~96–128 GB</dd></div>
+      <div><dt>MLX</dt><dd>Community only (~73 GB, 4-bit, text-only)</dd></div>
+      <div><dt>Ollama</dt><dd>Not yet in registry</dd></div>
+      <div><dt>License</dt><dd>MIT</dd></div>
+    </dl>
+    <div><span class="tag mid">needs serious RAM</span><span class="tag good">mainline llama.cpp</span></div>
+  </div>
+
+  <div class="model">
+    <h3>Munin 2.0 <span class="maker">Danish Foundation Models</span><span class="date">Nov 18</span></h3>
+    <p>The "most capable fully open model ever made in Denmark": 120B (12B active) for Danish + English, built for agentic software engineering, post-trained from NVIDIA's Nemotron 3 Super Base in under 5 days (2.5d SFT on 128 LUMI GPUs + 2d RL on 128 Gefion GPUs). RL moved SWE-bench Verified 58→66 and Terminal-Bench 48→64 — on par with NVIDIA's Qwen3.5-122B-A10B (66.4).</p>
+    <dl>
+      <div><dt>BF16</dt><dd>247 GB</dd></div>
+      <div><dt>NVFP4</dt><dd>80 GB — single 96 GB RTX PRO 6000 Blackwell</dd></div>
+      <div><dt>License</dt><dd>NVIDIA Nemotron Open (commercial OK)</dd></div>
+      <div><dt>Safety</dt><dd>3rd of 16 on harmful-action avoidance</dd></div>
+    </dl>
+    <div><span class="tag good">best NVFP4-on-Blackwell release</span></div>
+  </div>
+
+  <div class="model">
+    <h3>Drex Max v1 <span class="maker">Nace AI</span><span class="date">Nov 1</span></h3>
+    <p>A dense 27B <strong>decision</strong> model, not a generative one: returns a probability per option in a single forward pass — built for routing, classification, and policy checks on your own machine. 64 layers (48 Gated DeltaNet linear-attention + 16 full-attention every 4th, non-causal), 262K-token window (16,384 default), up to 255 options.</p>
+    <dl>
+      <div><dt>Runtimes</dt><dd>Python · llama.cpp fork · Ollama fork · Kapitsa · MLX</dd></div>
+      <div><dt>Memory</dt><dd>Q8_0 27.25 GB (48 GB Mac) · affine Q4 14.45 GB (24 GB+)</dd></div>
+      <div><dt>Decision Idx 0.4</dt><dd>67.52 <em>(self)</em> · v2.0: 61.25</dd></div>
+      <div><dt>Vision</dt><dd>73.92 across 11 benchmarks</dd></div>
+    </dl>
+    <div><span class="tag mid">niche but excellent fit for local routing</span></div>
+  </div>
+
+  <div class="model">
+    <h3>Olala mini 7A1B <span class="maker">OVHcloud</span><span class="date">Nov 19</span></h3>
+    <p>OVHcloud's first LLM family: 6.8B MoE with ~1B active parameters, hybrid 29 Mamba-3 + 7 attention layers. 32K context (128K coming). GGUF 5.58–12.66 GiB — <strong>no 4-bit build</strong> (Q4_K_M was built, found measurably worse, and withdrawn).</p>
+    <dl>
+      <div><dt>Runtimes</dt><dd>OVHAI llama.cpp fork only</dd></div>
+      <div><dt>Speed</dt><dd>~160 tok/s RTX A4500 (8 GB) · ~50 tok/s CPU</dd></div>
+      <div><dt>License</dt><dd>Apache 2.0</dd></div>
+    </dl>
+    <div><span class="tag bad">fork-only — upstream llama.cpp / Ollama / LM Studio don't load it</span></div>
+  </div>
+
+  <div class="model">
+    <h3>DaisyRose-27B <span class="maker">RadixArk</span><span class="date">Nov 18</span></h3>
+    <p>First release from RadixArk: an RL-only fine-tune of Qwen3.8-27B — no supervised fine-tuning or distillation. Drop-in for Qwen3.8-27B. Community GGUFs: IQ4_XS 14.32 GiB, Q3_K_M 12.41 GiB, Q4_K_M 16.14 GiB, Q8_0 27.05 GiB. Terminal Bench 4.1 pass@1 5.6 → 12.0 <em>(self-reported, 8-run avg)</em>.</p>
+    <dl>
+      <div><dt>Formats</dt><dd>BF16 · FP8 · NVFP4</dd></div>
+      <div><dt>License</dt><dd>Apache 2.0</dd></div>
+      <div><dt>16 GB machines</dt><dd>Start IQ4_XS or Q3_K_M</dd></div>
+    </dl>
+    <div><span class="tag mid">community GGUF — verify before production</span></div>
+  </div>
+
+  <div class="model">
+    <h3>Hy4 flash <span class="maker">Tencent</span><span class="date">Nov 17–18</span></h3>
+    <p>220B total (64B Engram) / 12B active, text + image, 1M context. Production serving: vLLM / SGLang. The catch: the license is <strong>not Apache</strong> — it's derived from Apache 2.0 with extra terms for large Model-as-a-Service businesses. Separate license needed above $50M revenue or 100M MAU; internal use exempt.</p>
+    <dl>
+      <div><dt>Smallest GGUF</dt><dd>IQ2_AH 125.73 GiB</dd></div>
+      <div><dt>llama.cpp</dt><dd>PR #32517 unmerged</dd></div>
+      <div><dt>License</dt><dd>Tencent Hy (restricted)</dd></div>
+    </dl>
+    <div><span class="tag bad">licensing + tooling caveats</span></div>
+  </div>
+
+  <div class="model">
+    <h3>Raon-1 nano <span class="maker">KRAFTON AI</span><span class="date">Nov 11</span></h3>
+    <p>First SLM trained from scratch by KRAFTON AI — pruned and distilled from Raon-1 mini preview (MoE-to-Dense, NeurIPS 2026 oral). 3.1B total (1.5B effective + 1.5B per-layer embedding table), 18 linear + 6 full-attention, 262K context. Korean + English, tool calling.</p>
+    <dl>
+      <div><dt>Formats</dt><dd>GGUF · 4-bit MLX GPTQ · LiteRT-LM bundle</dd></div>
+      <div><dt>Memory</dt><dd>~1.98 GB at 4-bit</dd></div>
+      <div><dt>License</dt><dd>Apache 2.0</dd></div>
+    </dl>
+    <div><span class="tag good">on-device pick</span></div>
+  </div>
+
+  <div class="model">
+    <h3>WeMM-Ecom <span class="maker">Tencent</span><span class="date">Nov 18/23</span></h3>
+    <p>Tencent's e-commerce vision-language family, fine-tuned from Qwen3.5 bases: 0.8B / 2B / 4B / 9B dense + 35B-A3B MoE (~3B active). Text, image, multi-image and video input with hybrid thinking. Official GGUFs shipped Nov 23: 9B Q4_K_M 5.68 GB (fits 16 GB Mac), 35B-A3B ~21 GB.</p>
+    <dl>
+      <div><dt>Runtimes</dt><dd>llama.cpp (pinned rev a8f8294) · Transformers ≥ 5.2.0</dd></div>
+      <div><dt>MLX / Ollama</dt><dd>Not yet</dd></div>
+      <div><dt>License</dt><dd>Apache 2.0</dd></div>
+    </dl>
+    <div><span class="tag good">best e-commerce VLM yet</span></div>
+  </div>
+
+  <div class="model">
+    <h3>Nemotron 3.5 Bolt E4B 4GB <span class="maker">NVIDIA</span><span class="date">Nov 2026</span></h3>
+    <p>NVIDIA's fast conversational-agent sibling of Gemma-4-E4B-it: ~4 GB Q4_K_M GGUF (+ BF16 HF checkpoint). <em>(self-reported)</em> best average across 21 benchmarks with fewest output tokens in both reasoning and non-reasoning modes. A DFlash drafter gives 2.74× per-user decode speed vs no speculative decoding (concurrency 1), and 1.21× throughput vs Gemma-4-E4B-it with MTP at batch 1.</p>
+    <dl>
+      <div><dt>Formats</dt><dd>Q4_K_M GGUF · BF16 HF · DFlash drafter</dd></div>
+      <div><dt>Deployment</dt><dd>NVIDIA NIM (local) · llama.cpp</dd></div>
+      <div><dt>License</dt><dd>NVIDIA Nemotron Open</dd></div>
+    </dl>
+    <div><span class="tag good">best ~4 GB conversational agent</span></div>
+  </div>
+</section>
+
+<section id="infra">
+  <h2><span class="kicker">Infrastructure</span>llama.cpp v1.0.0</h2>
+  <p class="lead">The ecosystem's load-bearing library reached a new versioning era: <strong>llama.cpp and ggml moved to semantic versioning</strong> (Nov 13). Breaking public API (deprecated API removed), NextN/speculative API promoted to <code>llama.h</code>, OCP FP8 KV caches, host-memory MoE expert cache, external PLE shard loading, new architectures (Kimi-K3.1-Pro, Ripple, xing4_0), drama-3 TTS, MageVL-Cowork + Kimi-K3.1 vision, hardened <code>llama-server</code> (SSRF, CORS, DNS rebinding, MCP tool cancellation), <code>/v1/audio/speech</code> endpoint, redesigned web UI. b12406 (Nov 15) added Inkling 2 support.</p>
+  <div class="warnbox"><b>Heads-up:</b> Hugging Face inference providers now route through OpenRouter's router (Nov 16) — your own provider key for language models is gone there. For local runs this is irrelevant, but don't confuse it with the local ecosystem.</div>
+</section>
+
+<section id="verdicts">
+  <h2><span class="kicker">Verdicts</span>Who should run what</h2>
+  <div class="verdicts">
+    <div class="verdict"><h4>16 GB MacBook Air</h4><ul>
+      <li><b>Olala 6-bit (5.87 GiB)</b> — ~70 tok/s for any task that tolerates fork-only support</li>
+      <li><b>WeMM-Ecom-9B Q4_K_M</b> — 5.68 GB, image+text</li>
+      <li><b>Raon-1 nano 4-bit</b> — ~1.98 GB for pure on-device/edge</li>
+    </ul></div>
+    <div class="verdict"><h4>32 GB machine</h4><ul>
+      <li><b>Inkling 2 Mini IQ4_NL</b> — the safest "small + strong" pick</li>
+      <li><b>Mellum2.1 Instruct</b> — coding-agent workhorse</li>
+      <li><b>Ternary Bonsai 2.5 Q2_0</b> — max quality per GB (llama.cpp ≥ b11556)</li>
+    </ul></div>
+    <div class="verdict"><h4>48 GB Mac</h4><ul>
+      <li><b>Inkling 2 Mini Q8_0</b> — near-lossless</li>
+      <li><b>Drex Max affine Q4</b> — decision/routing, 14.45 GB</li>
+      <li><b>DaisyRose-27B Q4_K_M</b> — short context only (16.14 GB)</li>
+    </ul></div>
+    <div class="verdict"><h4>96–128 GB / Blackwell</h4><ul>
+      <li><b>Munin 2.0 NVFP4</b> — 80 GB, single 96 GB Blackwell</li>
+      <li><b>Ling-3.2-air Q4_K_M</b> — 80 GB, vision included</li>
+      <li><b>Inkling 2 Mini BF16/NVFP4</b> — strongest open-weight small</li>
+    </ul></div>
+  </div>
+  <div class="warnbox"><b>Skip / wait for:</b> Hy4 flash in llama.cpp (PR #32517 unmerged); Olala in upstream tooling (fork-only); WeMM-Ecom in MLX/Ollama (not yet); DaisyRose beyond 16 GB headroom (community GGUF).</div>
+</section>
+
+<section id="caveats">
+  <h2><span class="kicker">Caveats</span>How to read this</h2>
+  <p class="lead">All vendor-quoted benchmarks are self-reported; file sizes are read directly from the Hugging Face API (<em>GiB = bytes / 1024³</em>). Licenses vary — Apache 2.0 for most, MIT for Ling-3.2-air, NVIDIA Nemotron Open for Munin 2.0, custom for Inkling 2 Mini, Tencent Hy for Hy4 flash + WeMM-Ecom-derived weights. Community GGUF builds (DaisyRose, Ling-3.2-air MLX, Ling Q4/IQ2) are unverified third-party. "Last month" ≈ October 1 – December 1, 2026.</p>
+</section>
+
+<footer>
+  <p><strong>Sources</strong></p>
+  <div class="refs">
+    <a href="https://thinkingmachines.ai/news/inkling-2-mini/">Thinking Machines Lab — Inkling 2 Mini (Nov 20)</a>
+    <a href="https://huggingface.co/blog/inkling2mini">Hugging Face blog — Inkling 2 Mini</a>
+    <a href="https://arxiv.org/abs/2611.20771v1">NVIDIA — Nemotron 3.5 Bolt E4B 4GB (arXiv 2611.20771)</a>
+    <a href="https://blog.jetbrains.com/ai/2026/11/mellum2-1-instruct-is-out-bringing-faster-answers-for-coding-agents/">JetBrains — Mellum2.1 Instruct (Nov 25)</a>
+    <a href="https://www.marktechpost.com/2026/11/01/nace-ai-open-sources-drex-max-v1-local-inference/">MarkTechPost — Nace AI Drex Max v1 (Nov 1)</a>
+    <a href="https://www.foundationmodels.dk/news/2026/11/18/munin-20-release-note.html">Danish Foundation Models — Munin 2.0 (Nov 18)</a>
+    <a href="https://toolhalla.ai/blog/this-week-in-local-ai-2026-11-20">Toolhalla — This Week in Local AI (Nov 20)</a>
+    <a href="https://github.com/ggml-org/llama.cpp/releases/tag/v1.0.0">llama.cpp v1.0.0 release (Nov 13)</a>
+    <a href="https://corewire.ai/blog/ling-3-2-air-local">Corewire — Ling-3.2-air local guide</a>
+    <a href="https://huggingface.co/KRAFTON/Raon-1-nano">KRAFTON AI — Raon-1 nano</a>
+    <a href="https://curiouslm.com/blog/ternary-bonsai-2-5-27b-local-agentic-coding-5-9-gb">CuriousLM — Ternary Bonsai 2.5 27B</a>
+    <a href="https://rits.shanghai.nyu.edu/ai/prismmls-bonsai-2-5-27b-closes-most-of-its-agentic-coding-gap">NYU Shanghai — Bonsai 2.5 27B (Nov 25)</a>
+    <a href="https://modelfit.io/blog/wemm-ecom-open-weights-mac">Modelfit — WeMM-Ecom (Nov 24)</a>
+    <a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF">PrismML — Ternary Bonsai 2.5 27B GGUF</a>
+    <a href="https://geotoolbox.ai/blog/best-open-source-llms">Geotoolbox — Best open-source LLMs (Nov 2026)</a>
+    <a href="https://www.thundercompute.com/blog/best-open-source-llms">ThunderCompute — Best open-source LLMs (Nov 2026)</a>
+  </div>
+  <p style="margin-top:26px">Generated by Hermes deep-research skill · compiled from public sources · file sizes verified against the Hugging Face API</p>
+</footer>
+
+</div>
+</body>
+</html>
