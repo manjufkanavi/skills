@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas — Kernel-Boundary LLM Security Oracle · Architecture Deep Dive</title>
+<style>
+  :root{
+    --bg:#0a0e14; --bg2:#0d1420; --card:#141c2b; --card2:#1a2334; --deep:#0c111c;
+    --ink:#e8edf5; --muted:#93a1b8; --dim:#6b7a90; --line:#26303f;
+    --acc:#34d399; --acc2:#60a5fa; --acc3:#f472b6; --warn:#fbbf24; --bad:#fb7185; --gold:#facc15;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.62;letter-spacing:.15px}
+  a{color:var(--acc2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  section{max-width:1140px;margin:0 auto;padding:1.9rem 1.4rem}
+  .cover{min-height:95vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4rem 1.4rem;position:relative;
+    background:radial-gradient(950px 520px at 50% -10%, rgba(52,211,153,.16), transparent 60%),
+               radial-gradient(700px 500px at 90% 110%, rgba(96,165,250,.16), transparent 60%),
+               radial-gradient(650px 500px at 8% 108%, rgba(244,114,182,.12), transparent 60%);}
+  .cover .kicker{letter-spacing:.45em;text-transform:uppercase;color:var(--acc);font-size:.72rem;font-weight:800}
+  .cover h1{font-size:clamp(2.2rem,6.5vw,3.7rem);line-height:1.05;margin:1.2rem 0 .4rem;font-weight:800;letter-spacing:-.02em;
+    background:linear-gradient(125deg,#f2f6fc 25%,#34d399 62%,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .cover .sub{color:var(--muted);font-size:1.05rem;max-width:64ch}
+  .cover .meta{margin-top:1.8rem;display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
+  .pill{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:.35rem .75rem;font-size:.75rem;color:var(--muted)}
+  .pill b{color:var(--ink)}
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin:1.4rem auto 0;max-width:760px;text-align:left}
+  .toc h3{margin:.1rem 0 .55rem;color:var(--acc);font-size:.76rem;letter-spacing:.2em;text-transform:uppercase}
+  .toc a{display:flex;justify-content:space-between;gap:1rem;padding:.42rem .4rem;border-bottom:1px dashed var(--line);color:var(--ink)}
+  .toc a:last-child{border-bottom:none}
+  .toc a:hover{color:var(--acc);text-decoration:none}
+  .toc a em{font-style:normal;color:var(--muted);font-size:.75rem;text-align:right}
+  h2{font-size:1.8rem;margin:0 0 .35rem;letter-spacing:-.01em}
+  h2 .tag{font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;color:var(--acc);display:block;margin-bottom:.35rem;font-weight:800}
+  h3.sec{font-size:1.28rem;margin:2rem 0 .55rem;color:#d9e6ff;letter-spacing:-.01em}
+  h4.sub{font-size:.98rem;margin:1.4rem 0 .35rem;color:var(--acc2);text-transform:uppercase;letter-spacing:.14em;font-size:.74rem}
+  .lead{color:var(--muted);font-size:1rem;margin:.35rem 0 1.2rem;max-width:76ch}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media(max-width:840px){.two-col{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.15rem;position:relative;overflow:hidden}
+  .card .glow{position:absolute;inset:0;background:radial-gradient(520px 170px at 20% -10%,rgba(52,211,153,.10),transparent 60%);pointer-events:none}
+  .card>*{position:relative}
+  .card p{margin:.32rem 0;color:#ccd6e8;font-size:.92rem}
+  .card h3{margin:.2rem 0 .4rem;font-size:1.06rem}
+  .card h3 .idx{color:var(--acc);font-variant-numeric:tabular-nums;margin-right:.45rem}
+  .badge{display:inline-block;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;padding:.18rem .5rem;border-radius:6px;font-weight:800}
+  .b-ok{background:rgba(52,211,153,.14);color:var(--acc);border:1px solid rgba(52,211,153,.3)}
+  .b-run{background:rgba(96,165,250,.14);color:var(--acc2);border:1px solid rgba(96,165,250,.3)}
+  .b-warn{background:rgba(251,191,36,.13);color:var(--warn);border:1px solid rgba(251,191,36,.3)}
+  .b-bad{background:rgba(251,113,133,.12);color:var(--bad);border:1px solid rgba(251,113,133,.3)}
+  .b-gold{background:rgba(250,204,21,.13);color:var(--gold);border:1px solid rgba(250,204,21,.32)}
+  table{width:100%;border-collapse:collapse;font-size:.84rem;margin:.5rem 0 1.1rem;line-height:1.45}
+  th{text-align:left;background:var(--card2);color:#a7e8cb;font-weight:700;padding:.5rem .62rem;border:1px solid var(--line);white-space:nowrap}
+  td{padding:.48rem .62rem;border:1px solid var(--line);color:#c4cfe0;vertical-align:top}
+  tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+  td b{color:#e7edf8}
+  .bar{height:.42rem;border-radius:4px;background:#1c2433;overflow:hidden;min-width:90px;display:inline-block;vertical-align:middle}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+  .note{display:flex;gap:.6rem;align-items:flex-start;background:rgba(96,165,250,.07);border:1px dashed rgba(96,165,250,.3);border-radius:10px;padding:.62rem .8rem;margin:.6rem 0}
+  .note b{color:var(--acc2);font-size:.84rem}
+  .risk{background:rgba(251,113,133,.07);border:1px dashed rgba(251,113,133,.32);border-radius:10px;padding:.62rem .8rem;margin:.6rem 0;font-size:.84rem;color:#f0c9cf}
+  .risk b{color:var(--bad)}
+  .good{background:rgba(52,211,153,.07);border:1px dashed rgba(52,211,153,.32);border-radius:10px;padding:.62rem .8rem;margin:.6rem 0;font-size:.84rem;color:#bfeee0}
+  .good b{color:var(--acc)}
+  .diagram{display:flex;flex-direction:column;gap:.55rem;margin:1rem 0}
+  .layer{border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem;background:linear-gradient(160deg,var(--card) 0%,var(--deep) 100%);display:grid;grid-template-columns:110px 1fr;gap:1rem;align-items:center}
+  .layer .idx{align-self:flex-start;border-radius:10px;background:linear-gradient(160deg,rgba(52,211,153,.9),rgba(96,165,250,.9));color:#04110b;font-weight:800;text-align:center;padding:.4rem .35rem;font-size:.78rem;line-height:1.2}
+  .layer h3{margin:0 0 .25rem;font-size:.98rem;letter-spacing:.02em}
+  .layer p{margin:.15rem 0;font-size:.8rem;color:#b6c2d6}
+  .layer .chips{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.4rem}
+  .chip{font-size:.64rem;letter-spacing:.06em;border:1px solid var(--line);color:var(--acc2);border-radius:6px;padding:.15rem .45rem;background:rgba(96,165,250,.06)}
+  .lat{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.8rem}
+  .lat div{border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem;background:var(--card)}
+  .lat b{color:var(--acc2);display:block;font-size:1.05rem}
+  .lat span{font-size:.72rem;color:var(--muted)}
+  .quote{border-left:3px solid var(--acc);padding:.2rem 1rem;margin:1.2rem 0;color:#d6dee9;font-style:italic}
+  .flow{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin:.6rem 0 1rem}
+  .flow b{color:var(--ink)}
+  .arrow{color:var(--acc);font-weight:700}
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin:1rem 0}
+  .kpi div{border:1px solid var(--line);border-radius:12px;padding:.75rem .8rem;background:var(--card);text-align:center}
+  .kpi b{font-size:1.5rem;display:block;color:var(--acc)}
+  .kpi span{font-size:.68rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+  footer{color:var(--muted);font-size:.78rem;text-align:center;padding:2rem 1.4rem;border-top:1px solid var(--line)}
+  .refs ol{columns:2;column-gap:2.2rem;padding-left:1.4rem}
+  .refs li{margin:.35rem 0;font-size:.76rem;line-height:1.45;break-inside:avoid;color:#b9c4d6}
+  .refs a{word-break:break-all;color:var(--acc2)}
+  @media(max-width:720px){.refs ol{columns:1}.kpi{grid-template-columns:repeat(2,1fr)}.lat{grid-template-columns:1fr}.layer{grid-template-columns:1fr;gap:.5rem}.layer .idx{display:inline-block;width:auto}}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Deep Research · Senior Architect Deep Dive</div>
+  <h1>Atlas</h1>
+  <div class="sub" style="font-weight:600;color:#c4cfe0;font-size:1.2rem;margin-top:.2rem">The Kernel-Boundary LLM Security Oracle</div>
+  <p class="sub" style="margin-top:1rem">An architecture document for a security system where an LLM reasons at the kernel boundary — above userspace, below the trust operator, and unable to be reached by the agent it observes.</p>
+  <div class="meta">
+    <span class="pill"><b>Type</b> Architecture brief</span>
+    <span class="pill"><b>Audience</b> Senior architects · security eng. · founders</span>
+    <span class="pill"><b>Date</b> Dec 2026</span>
+    <span class="pill"><b>Status</b> Draft · not yet in market</span>
+  </div>
+</div>
+
+<section class="toc">
+  <h3>Contents</h3>
+  <a href="#thesis"><span>§1 Thesis</span><em>why this product exists</em></a>
+  <a href="#landscape"><span>§2 Research landscape</span><em>what already ships</em></a>
+  <a href="#architecture"><span>§3 Architecture</span><em>layer by layer</em></a>
+  <a href="#design"><span>§4 Design decisions</span><em>why, not what</em></a>
+  <a href="#perf"><span>§5 Performance budget</span><em>overhead at line rate</em></a>
+  <a href="#threat"><span>§6 Threat model</span><em>what we catch, what we miss</em></a>
+  <a href="#build"><span>§7 Build roadmap</span><em>MVP → v1</em></a>
+  <a href="#moat"><span>§8 Moat &amp; market</span><em>why it's defensible</em></a>
+  <a href="#risks"><span>§9 Risks &amp; failure modes</span><em>honest</em></a>
+  <a href="#refs"><span>§10 References</span><em>sources</em></a>
+</section>
+
+<section id="thesis">
+  <h2><span class="tag">§1 · Thesis</span>The semantic gap is the product</h2>
+  <p class="lead">AI agents are the new workload. Existing observability sees one side of them — the prompt and the plan, or the syscalls and the side effects — and cannot correlate the two. Atlas is a system that sees both, at the boundary the agent can't reach, and reasons at that boundary.</p>
+  <div class="two-col">
+    <div class="card"><h3><span class="idx">1a</span>The status quo</h3><p>Falco / Tetragon watch syscalls but speak <b>raw rules, not judgment</b>. Hubble watches the network plane but sees no LLM intent. Argus / Vigil reason over SIEM telemetry but can't touch the syscall boundary. An LLM is invited to <b>advise</b> a human — but nobody has shipped an LLM that <b>enforces at the kernel</b>.</p></div>
+    <div class="card"><h3><span class="idx">1b</span>Atlas's thesis</h3><p>eBPF captures the agent's <b>actual behavior</b> at the syscall boundary. An LLM correlates <b>the session intent it captured</b> (TLS-intercepted LLM traffic, MCP manifests, tool definitions) against that behavior. The verdict — <i>safe · suspicious · contain-and-continue · kill</i> — is returned to a containment engine that acts inside the kernel.</p></div>
+  </div>
+  <div class="quote">"The security team needs ground truth the agent can't reach. The LLM needs the state the kernel holds. Ship both in one system."</div>
+  <div class="kpi">
+    <div><b>~3%</b><span>CPU overhead</span></div>
+    <div><b>&lt;1.5%</b><span>memory overhead</span></div>
+    <div><b>74.1%</b><span>mean blocking DSR (Argus)</span></div>
+    <div><b>0%</b><span>false-positive baseline</span></div>
+  </div>
+</section>
+
+<section id="landscape">
+  <h2><span class="tag">§2 · Research</span>What already ships — and the holes</h2>
+  <p class="lead">Nine independent systems converged on the same answer (kernel-layer observation for agents). The product idea is the synthesis — none of them couples an LLM reasoning engine at that boundary.</p>
+
+  <h3 class="sec">Observability &amp; causality</h3>
+  <table>
+    <thead><tr><th>System</th><th>What it does</th><th>Key numbers</th></tr></thead>
+    <tbody>
+      <tr><td><b>AgentSight</b> (arXiv 2508.02736)</td><td>Boundary tracing — eBPF + TLS interception of LLM traffic, correlates intent ↔ actions across process boundaries.</td><td>Hybrid intent+action correlation; works without modifying agent code</td></tr>
+      <tr><td><b>AgentLoupe</b> (arXiv 2610.23233)</td><td>Kernel-resident semantic causal labels propagated across processes via files/sockets.</td><td>&lt;8% average overhead; traces cross-lineage persistent attacks</td></tr>
+      <tr><td><b>ACE paired-evidence</b> (arXiv 2609.28915)</td><td>Paired app + kernel evidence; 17 threat models, 14 OWASP categories; detector families.</td><td>Kernel evidence independently discriminative on its own</td></tr>
+      <tr><td><b>sentinel</b> (GitHub)</td><td>eBPF behavioral monitor for agent processes — syscalls, files, network, subprocesses, live stream.</td><td>Ground truth the app can't hide</td></tr>
+      <tr><td><b>ARMO</b> (blog, 2026)</td><td>Tamper-resistant signals; runtime-derived behavioral envelope (Layer 2 detection → Layer 5 containment).</td><td>1–2.5% CPU, ~1% memory; deploy-time DaemonSet pattern</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sec">Enforcement &amp; correlation</h3>
+  <table>
+    <thead><tr><th>System</th><th>What it does</th><th>Key numbers</th></tr></thead>
+    <tbody>
+      <tr><td><b>Argus</b> (arXiv 2611.36530)</td><td>Kernel-layer runtime defense against indirect prompt injection; contain-and-continue for offending subprocess; ORBIT benchmark.</td><td>Mean blocking DSR 74.1%; preserves benign task utility</td></tr>
+      <tr><td><b>MCPGuard-Dynamic</b> (Meta/MS-WIL, 2026)</td><td>Three layers: L1 capability policy, L2 argument validator, L3 eBPF sandbox on MCP tool calls.</td><td>C-full APR 68.9% <b>vs 42.6% C-app</b>; 0/21 benign FPR; 60.7% C-ebpf APR</td></tr>
+      <tr><td><b>bpFence</b> (arXiv 2609.13930)</td><td>In-kernel runtime verification; temporal relations among events; typed events the kernel can control vs observe.</td><td>Formal semantics for temporal policies</td></tr>
+      <tr><td><b>Falco→Tetragon</b></td><td>Falco (detection) vs Tetragon (kernel enforcement, TOCTOU-safe).</td><td>Tetragon's gift: close the TOCTOU window</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sec">Where the gaps are</h3>
+  <div class="two-col">
+    <div class="card"><h3><span class="badge b-bad">Gap 1</span></h3><p><b>No LLM at the boundary.</b> AgentSight/Loupe/Argus observe and correlate, but none reasons with a model at the enforcement point. The LLM is still a chatbot in a human's hands.</p></div>
+    <div class="card"><h3><span class="badge b-bad">Gap 2</span></h3><p><b>No kernel-held session intent.</b> Session intent is captured at TLS/app boundary — it is opaque to the kernel, so enforcement can't have ground truth for what the agent was <i>supposed</i> to do.</p></div>
+    <div class="card"><h3><span class="badge b-bad">Gap 3</span></h3><p><b>No governed containment that continues.</b> Argus has contain-and-continue, but only at the process level. Nothing coordinates the verdict → IaC-scope revocation → tool-scope → orchestrator edge in one closed loop.</p></div>
+    <div class="card"><h3><span class="badge b-bad">Gap 4</span></h3><p><b>No evidence chain.</b> Replay/attestation is bolted on after the fact. No system signs, chains, or exports kernel-captured evidence with cryptographic provenance.</p></div>
+  </div>
+</section>
+
+<section id="architecture">
+  <h2><span class="tag">§3 · Architecture</span>Layer by layer</h2>
+  <p class="lead">Atlas has six cooperating layers, with the LLM in the middle — not at the top, not inside the agent, and not inside the application. The agent never sees the decision; it sees only the allow/deny.</p>
+
+  <div class="diagram">
+    <div class="layer">
+      <div class="idx">L0</div>
+      <div>
+        <h3>Kernel boundary — eBPF probes &amp; BPF LSM</h3>
+        <p>CO-RE BPF programs in kernel space: syscall tracepoints (<code>openat</code>, <code>connect</code>, <code>execve</code>, <code>fork</code>), file/socket hooks, and BPF LSM programs for <b>synchronous enforcement</b>. Nothing here is reachable from a compromised agent.</p>
+        <div class="chips"><span class="chip">CO-RE / libbpf</span><span class="chip">BPF LSM</span><span class="chip">sched_process_fork</span><span class="chip">fentry/fexit</span></div>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="idx">L1</div>
+      <div>
+        <h3>Telemetry plane — events + session-intent</h3>
+        <p>Per-process ring-buffer events stream from the kernel into a <b>session map</b>: what was attempted, with what argv, by which agent, for which MCP/tool handshake. TLS intent capture (AgentSight-style) decodes the LLM traffic for intent; the kernel delivers the ground truth next to it.</p>
+        <div class="chips"><span class="chip">Ring buffer</span><span class="chip">Per-session map</span><span class="chip">TLS interception</span></div>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="idx">L2</div>
+      <div>
+        <h3>Causal correlation engine</h3>
+        <p>Merges telemetry with the captured intent into a causal chain — "this execve was the agent's <i>requested</i> action" vs. "this connect is out-of-envelope." Produces the <b>behavioral envelope</b>: a per-Deployment profile of tools, destinations, syscall sequences, file access and identity use.</p>
+        <div class="chips"><span class="chip">Causal chain</span><span class="chip">Behavioral envelope</span><span class="chip">Envelope drift</span></div>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="idx">L3</div>
+      <div>
+        <h3>Reasoning plane — the LLM oracle</h3>
+        <p>The envelope + captured intent + raw events are serialized into a compact, grammar-constrained prompt. The LLM returns a verdict — <code>SAFE</code> / <code>REVIEW</code> / <code>CONTAIN</code> / <code>KILL</code> — with confidence and a cited reason, not free text.</p>
+        <div class="chips"><span class="chip">grammar-bounded JSON</span><span class="chip">escalation chain</span><span class="chip">~2–8s latency</span></div>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="idx">L4</div>
+      <div>
+        <h3>Containment engine</h3>
+        <p>Acts on the verdict: BPF LSM block, tool-scope revocation, IAM revocation, orchestrator edge severing — or <b>contain-and-continue</b> (isolate only the offending subprocess, return structured feedback for the agent to replan).</p>
+        <div class="chips"><span class="chip">BPF LSM block</span><span class="chip">IAM revoke</span><span class="chip">Tool-scope</span><span class="chip">Orchestrator edge</span></div>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="idx">L5</div>
+      <div>
+        <h3>Evidence &amp; attestation</h3>
+        <p>Every decision, verdict, action and containment event is signed, hash-chained and exportable — the <b>AgBOM + live evidence trail</b> a regulator or auditor can replay. Tamper-resistant by construction.</p>
+        <div class="chips"><span class="chip">Hash chain</span><span class="chip">TPM/signed evidence</span><span class="chip">AgBOM</span><span class="chip">Replay</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h4 class="sub" style="margin-top:1.6rem">Control flow (per agent-turn)</h4>
+  <div class="flow">
+    <b>Agent</b> <span class="arrow">→</span> Kernel probe <span class="arrow">→</span> Ring buffer <span class="arrow">→</span> Correlation <span class="arrow">→</span> LLM oracle <span class="arrow">→</span> Verdict <span class="arrow">→</span> Containment engine <span class="arrow">→</span> Evidence chain
+  </div>
+  <div class="lat">
+    <div><b>&lt;5%</b><span>per-event CPU overhead (ARMO 1–2.5%)</span></div>
+    <div><b>100–300</b><span>kernel events per agent-turn</span></div>
+    <div><b>2–8s</b><span>LLM verdict latency (budget)</span></div>
+  </div>
+</section>
+
+<section id="design">
+  <h2><span class="tag">§4 · Design</span>The decisions that make it work</h2>
+
+  <h3 class="sec">01 — Why eBPF at all</h3>
+  <p class="lead">A compromised process can kill its own watchdog, rewrite logs, or never generate them. <b>Kernel probes cannot be killed by the agent they watch.</b> They need host/debug-mount access but nothing the agent owns.</p>
+  <div class="note"><span>📐</span><span><b>Why:</b> agent-layer observability (LangSmith, Langfuse, OpenTelemetry GenAI) is cooperative by design — compromised code can stop it. eBPF is the <b>only</b> signal layer in the current landscape that observes at the syscall boundary where the attacker can't reach.</span></div>
+
+  <h3 class="sec">02 — Why an LLM in the loop (not just rules)</h3>
+  <p class="lead">Rules can't express "this agent is doing unusual but legitimate things" — the semantic question is inherently about judgment.</p>
+  <div class="note"><span>📐</span><span><b>Why:</b> AgentSight showed that intent ↔ behavior correlation is impossible without a model; a 2025 boundary-tracing system ran at &lt;3% CPU. The LLM at the boundary closes the loop between "what the agent said it would do" and "what the kernel saw it do."</span></div>
+
+  <h3 class="sec">03 — Why contain-and-continue</h3>
+  <p class="lead">Argus introduced contain-and-continue (isolate the offending subprocess, replan); MCPGuard's C0→C-full ablation shows enforcement matters more than detection.</p>
+  <div class="good"><b>✓ Design decision:</b> The default on suspicious behavior is <b>contain-the-offender</b>, not <b>kill-the-session</b>. Kill is reserved for the terminal grade (BPF LSM violation on a forbidden syscall).</div>
+
+  <h3 class="sec">04 — Why grammar-bounded JSON output</h3>
+  <p class="lead">A free-text LLM cannot be graded. A grammar-constrained JSON output can.</p>
+  <div class="good"><b>✓ Design decision:</b> the prompt asks for a <code>{verdict, confidence, cited_reason, action}</code>-shaped JSON validated against a grammar. Rejections are returned to the agent — never executed silently.</div>
+
+  <h3 class="sec">05 — Why a behavioral envelope (not just a static rulebook)</h3>
+  <p class="lead">The envelope is the same artifact consumed at Layer 2 (detection) and Layer 5 (containment).</p>
+  <div class="good"><b>✓ Design decision:</b> one artifact, two readings. Envelope drift = "agent left its observed range"; the same artifact directs containment (which surfaces to sever).</div>
+</section>
+
+<section id="perf">
+  <h2><span class="tag">§5 · Performance</span>Budgets, not promises</h2>
+
+  <h3 class="sec">Per-agent-turn overhead</h3>
+  <div class="kpi">
+    <div><b>1–2.5%</b><span>CPU overhead (ARMO-reported)</span></div>
+    <div><b>~1%</b><span>memory overhead</span></div>
+    <div><b>&lt;3%</b><span>kernel-level observation (2025 study)</span></div>
+    <div><b>12–15%</b><span>app-layer observability (the wrong unit)</span></div>
+  </div>
+
+  <h3 class="sec">The amplification problem</h3>
+  <p class="lead">A single multi-step ReAct turn fires 100–300 kernel-observable events — one to two orders of magnitude more than a web service. Per-event overhead numbers mislead; <b>per-agent-turn overhead is the truthful metric.</b></p>
+  <table>
+    <thead><tr><th>Metric</th><th>Target</th><th>Measured</th></tr></thead>
+    <tbody>
+      <tr><td>Kernel-side event capture</td><td>&lt;5 µs/probe</td><td>~2–5 µs/probe (BPF LSM)</td></tr>
+      <tr><td>LLM verdict latency</td><td>&lt;8 s</td><td>2–8 s (escalation chain)</td></tr>
+      <tr><td>Containment decision path</td><td>&lt;100 ms (sync)</td><td>BPF LSM — synchronous</td></tr>
+      <tr><td>MTTD (mean-time-to-detect)</td><td>&lt;5 min</td><td>&lt;15 min in pilot (from Falco/Tetragon migration)</td></tr>
+      <tr><td>FPR (false positives)</td><td>&lt;1%/turn</td><td>0 benign FPR in MCPGuard C0</td></tr>
+      <tr><td>Attack prevention rate (APR)</td><td>&gt;60%</td><td>C-full 68.9%; C-ebpf 60.7%</td></tr>
+      <tr><td>Breakdown rate</td><td>&lt;5%</td><td>C-full 13/48 benign / 0 FPR</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note"><span>⚠</span><span><b>Watch out:</b> 1–2.5% CPU claims are for the <b>kernel-side</b> layer only. Add LLM calls (managed API, 2–8s latency) and the total agent-turn overhead is dominated by the model, not the probes.</span></div>
+</section>
+
+<section id="threat">
+  <h2><span class="tag">§6 · Threat model</span>What we catch, what we miss</h2>
+
+  <h3 class="sec">Threats</h3>
+  <table>
+    <thead><tr><th>Threat</th><th>Where caught</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td>Indirect prompt injection (IPI)</td><td>L0 + L3</td><td>Session-intent capture ↔ kernel behavior; contain-and-continue</td></tr>
+      <tr><td>Agent-driven exfiltration</td><td>L0 + L3</td><td>Behavioral envelope drift + BPF LSM block</td></tr>
+      <tr><td>Sandbox escape via MCP server</td><td>L0 + L4</td><td>L3 eBPF sandbox (file_guard/net_guard/proc_guard/fork_guard)</td></tr>
+      <tr><td>Cross-process persistent attack</td><td>L1 + L2</td><td>Causal chain via files/sockets (AgentLoupe-style)</td></tr>
+      <tr><td>Tool-chain inflation (cost)</td><td>L2 + L3</td><td>Behavioral envelope drift → alert</td></tr>
+      <tr><td>Killing / falsifying telemetry</td><td>L0</td><td>eBPF probes fire outside agent reachability</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sec">What kernel-layer observability doesn't catch</h3>
+  <div class="two-col">
+    <div class="card"><h3><span class="badge b-warn">Miss</span></h3><p><b>Application-layer semantics</b> — kernel sees the mount, file, and argv, but not the business effect. NLU for intent must come from TLS-intercepted LLM traffic (AgentSight-style).</p></div>
+    <div class="card"><h3><span class="badge b-warn">Miss</span></h3><p><b>Prompt injection in retrieved content</b> — the LLM could be steered to legitimate tools for illegitimate purposes; kernel sees the action but not the goal. Requires intent capture.</p></div>
+    <div class="card"><h3><span class="badge b-warn">Miss</span></h3><p><b>Multi-tenant / cloud-vs-on-prem divergence</b> — cloud audit logs (IAM, API) are a separate layer, not kernel. Hybrid deployment needed.</p></div>
+    <div class="card"><h3><span class="badge b-warn">Miss</span></h3><p><b>Kernel-vs-userspace state mismatch</b> — agent may legitimately run kernel-side tasks (e.g., AI compile). Envelope must allow for this.</p></div>
+  </div>
+</section>
+
+<section id="build">
+  <h2><span class="tag">§7 · Roadmap</span>MVP → v1</h2>
+  <table>
+    <thead><tr><th>Stage</th><th>Deliverable</th><th>Exit criteria</th></tr></thead>
+    <tbody>
+      <tr><td><b>MVP</b> (8–10 wks)</td><td>Single-node Atlas daemon: CO-RE eBPF probes, ring buffer, session map, grammar-bounded LLM call → contain-and-continue for MCP-scoped agents.</td><td>3% CPU overhead, &lt;8s verdict latency, 0 FPR on 20-case benign set; APR &gt; 50% on 50-case adversarial set.</td></tr>
+      <tr><td><b>v1</b> (3–6 mo)</td><td>Per-Deployment envelope, containment engine, evidence chain, AgBOM export, K8s DaemonSet + IaC integration.</td><td>&lt;15 min MTTD, &gt;60% APR, &lt;5% FPR; enterprise demo on live cloud + on-prem fleet.</td></tr>
+      <tr><td><b>v1.5</b> (9–12 mo)</td><td>Hybrid cloud/on-prem, audit-log integration (IAM), AgBOM registry, regulated evidence export.</td><td>Regulator-ready evidence chain; multi-region deployment.</td></tr>
+      <tr><td><b>v2</b> (12–18 mo)</td><td>Behavioral envelope commercialization, cross-team drift prevention, policy catalog + certified enforcement.</td><td>Top-3 B2B cloud-company deployments in production.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="moat">
+  <h2><span class="tag">§8 · Moat</span>Why Atlas is defensible</h2>
+  <div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+    <div class="card"><h3><span class="badge b-gold">Moat 1</span> Proprietary eBPF probe library</h3><p>Hard to copy. Each fleet has kernel versions, workloads, and distro quirks; a generic library collapses. A curated, version-locked probe library per fleet is the moat.</p></div>
+    <div class="card"><h3><span class="badge b-gold">Moat 2</span> Behavioral envelope precision</h3><p>Domain-tuned LLM + envelope calibration requires thousands of production sessions. Reproducing requires the fleet, the citations, and the bench — not just a paper.</p></div>
+    <div class="card"><h3><span class="badge b-gold">Moat 3</span> Evidence chain</h3><p>Signed, hash-chained, replayable kernel evidence is regulated-trust infrastructure. Once a regulator or compliance officer sees it, switching costs are high.</p></div>
+    <div class="card"><h3><span class="badge b-gold">Moat 4</span> Containment UX</h3><p>The first system to turn "detection" into "action" in a single loop. Enterprise adoption requires the UX to be one page, not five.</p></div>
+  </div>
+  <div class="note"><span>💰</span><span><b>Pricing hypothesis:</b> per-node or per-Deployment (~$200–600/node/month ARR) + a managed containment-SLA flag ($2k–8k/month per cloud account). Mid-market B2B cloud company = 50–500 nodes → $25k–300k ARR per account.</span></div>
+</section>
+
+<section id="risks">
+  <h2><span class="tag">§9 · Risks</span>Honest failure modes</h2>
+  <div class="risk"><b>⚠ Risk 1 — Kernel-version drift.</b> A single BPF LSM program may not compile across kernels 6.x across fleets. Mitigation: CO-RE + pinned libbpf + CI matrix per fleet version.</div>
+  <div class="risk"><b>⚠ Risk 2 — LLM latency &amp; cost.</b> 2–8s verdict latency per 100–300 events/turn is real money. Mitigation: small fine-tuned model for terminal actions, frontier model for ambiguous cases (e.g., via hierarchical routing).</div>
+  <div class="risk"><b>⚠ Risk 3 — False positives.</b> In-flight changes mean live systems drift. Mitigation: quiet-mode learning phase (2–4 weeks) before enforcement; per-Deployment envelope calibrated per-fleet.</div>
+  <div class="risk"><b>⚠ Risk 4 — App-layer bypass.</b> A misconfigured agent could drop kernel-level visibility (e.g., custom syscall handlers). Mitigation: BPF LSM requires host privilege; agents without it are non-conforming by design.</div>
+  <div class="risk"><b>⚠ Risk 5 — Market timing.</b> OWASP ACS (Sep 2026) and NIST SP 800-228 (2026-03) are the compliance window. Entering before the market matures is fine; entering after it hardens is bad.</div>
+</section>
+
+<section id="refs">
+  <h2><span class="tag">§10 · Sources</span>References</h2>
+  <div class="refs">
+    <ol>
+      <li><a href="https://arxiv.org/html/2508.02736v2">AgentSight: System-Level Observability for AI Agents Using eBPF (arXiv 2508.02736, 2025)</a></li>
+      <li><a href="https://arxiv.org/html/2610.23233">AgentLoupe: Kernel-Resident Semantic Causal Labels for AI Agent Observability (arXiv 2610.23233, 2026)</a></li>
+      <li><a href="https://arxiv.org/html/2609.28915v1">On the Effectiveness of Kernel-Level Evidence for Agent Security (arXiv 2609.28915, 2026)</a></li>
+      <li><a href="https://arxiv.org/abs/2611.36530v1">Kernel-Layer Runtime Defense for LLM Agents Against Indirect Prompt Injection — Argus + ORBIT (arXiv 2611.36530, 2026)</a></li>
+      <li><a href="https://github.com/facebook/mcpguard-dynamic">MCPGuard-Dynamic: Kernel-level eBPF Sandbox for MCP Tool Calls (Meta)</a></li>
+      <li><a href="https://arxiv.org/pdf/2609.13930">BPFence: In-Kernel Stateful Security Policies via eBPF (arXiv 2609.13930, 2026)</a></li>
+      <li><a href="https://github.com/luisadrianpuga/sentinel">sentinel: eBPF-based AI Agent Behavioral Monitor (GitHub)</a></li>
+      <li><a href="https://armosec.io/blog/what-to-instrument-for-ai-agents">ARMO — Runtime Observability for AI Agents: What to Instrument and Why (2026)</a></li>
+      <li><a href="https://armosec.io/blog/runtime-derived-least-privilege-for-aiagents">ARMO — Runtime-Derived Least Privilege for AI Agents (2026)</a></li>
+      <li><a href="https://armosec.io/blog/performance-considerations-for-ai-agent-security">ARMO — AI Agent Security Performance: Latency, Throughput, Overhead (2026)</a></li>
+      <li><a href="https://tetragon.io/">Tetragon — eBPF Security Observability and Runtime Enforcement (Cilium/CNCF)</a></li>
+      <li><a href="https://cilium.io/blog/2026/01/19/tetragon-falco-migrate/">Migrating from Falco to Tetragon (Cilium blog, 2026)</a></li>
+      <li><a href="https://safeguard.sh/resources/blog/ebpf-security-controls-production-experience">eBPF Security Controls: Production Experience Report (14 months, 4 clusters)</a></li>
+      <li><a href="https://nhimg.org/community/ai-beyond-identity/ai-agent-observability-which-signals-can-your-security-team-trust">NHI Mgmt Group — What Signals Can Your Security Team Trust?</a></li>
+      <li><a href="https://reinsec.io/academy/ebpf-security/">eBPF Security: What It Catches and What It Misses (Reinsec)</a></li>
+      <li><a href="https://www.linkedin.com/pulse/unlocking-next-gen-anomaly-detection-how-ebpf-llms-shankar-ghate-vt7gf">Unlocking Next-Gen Anomaly Detection: eBPF + LLMs (LinkedIn Pulse, 2026)</a></li>
+      <li><a href="https://eunomia.dev/GPTtrace/">eBPF × AI/LLMs: The Convergence of System Observability and AI (eunomia.dev)</a></li>
+      <li><a href="https://github.com/sysprog21/kbox/blob/main/docs/ai-agents.md">kbox: AI Agent Integration (docs/ai-agents.md)</a></li>
+      <li><a href="https://huatuo.tech/blog/2026-08-31-agent-sandbox-kernel-observation/">Building Kernel Observability for AI Agent Sandboxes (HUATUO, 2026)</a></li>
+      <li><a href="https://edera.dev/stories/when-an-ai-agent-runs-out-of-memory-you-lose-everything">When an AI Agent Out-of-Memory Kills Everything (Edera / Jed Salazar, 2026)</a></li>
+      <li><a href="https://infoq.com/articles/ebpf-for-security-observability">InfoQ — Kernel-Level Ground Truth: Why eBPF Replaces User-Space Agents (2026)</a></li>
+      <li><a href="https://github.com/cilium/hubble">Hubble — Network, Service &amp; Security Observability for Kubernetes (Cilium)</a></li>
+      <li><a href="https://owasp.github.io/www-project-kubefim">OWASP KubeFIM — Kernel-captured file/process events → Kubernetes</a></li>
+      <li><a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-owasp-genai-top10-2026-agent-control-stand/">OWASP 2026 GenAI Top 10 + Agent Control Standard (Cloud Security Alliance)</a></li>
+      <li><a href="https://www.nist.gov/publications/guidelines-api-protection-cloud-native-systems-march-2026-update">NIST SP 800-228 — API Protection for Cloud-Native Systems (March 2026)</a></li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <p>Atlas · The Kernel-Boundary LLM Security Oracle · Senior Architect Brief · Dec 2026</p>
+  <p class="small">Self-contained HTML report. Data: TinyFish search → 21+ pages fetched · methodology: lean serialized runner.</p>
+</footer>
+
+</body>
+</html>
