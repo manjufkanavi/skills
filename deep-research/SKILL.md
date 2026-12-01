@@ -23,6 +23,7 @@ When the user says "deep research" but the deliverable is **files** (books, PDFs
 For a new topic, prefer a **lean serialized runner** over the bundled script. The bundled `deep_research.py` parallelizes its search/fetch (5 queries per batch, 8 workers), which can trip TinyFish rate limits, has a 26×3 = 78-query / 100-page surface that is slow for a single turn, and never synthesizes the report itself — its `md_report` is always `None`, so the "Report synthesis skipped" warning is expected, the `.md` must be authored by the agent, and its `git add -A` commit block is dead code (the script returns before it). A lean runner that does one query → collect URLs → serialized fetch with 1s gaps works well and completes inside the latency budget.
 
 **Lean manual fallback.** When the TinyFish search/fetch tools are not loaded (or the task is a single compact data question — e.g. "top 20 attacks in India"), skip the runner entirely: work from `web_search` + `web_extract` (hermes_tools), use multiple query variants across years/locales for the same event so figures get cross-checked, and author `.md` + `.html` by hand. Still create the fresh `<slug>-<ts>/` report dir, one minimal `data/index.json` entry (absolute paths under `~/.nanobot/workspace/skills/...`), and stage-only + commit + push. The entry's `raw_path`/`synthesized_path` must point at directories that really exist — create them with a minimal payload (`data/raw/<slug>/pages.json` with a title/url list; `data/synthesized/<slug>/themes.json` with theme clusters), since downstream consumers (e.g. the learning-forge pipeline) re-derive from these paths. Don't invent a collector where it isn't needed.
+- Before committing either JSON file, parse and validate it: every URL in `pages.json` must be well-formed (no stray leading spaces, no typos). A silently malformed URL passes JSON validation but corrupts every downstream consumer that re-derives from `raw_path`.
 
 ```bash
 # quickstart (legacy, works but slow + rate-limit-prone):
@@ -119,7 +120,7 @@ Generic — adapt the headings to the topic, never ship another topic's structur
 6. Future outlook
 7. References (top 30 sources)
 
-When the user asks for an **HTML report** (rather than a slideshow presentation), author a polished single-page HTML report instead of a slide deck — same dark-theme constraints apply, but the structure is a continuous document (sections, tables, verdicts), not a slide sequence.
+When the user asks for an **HTML report** (rather than a slideshow presentation), author a polished single-page HTML report instead of a slide deck — same dark-theme constraints apply, but the structure is a continuous document (sections, tables, verdicts), not a slide sequence. The HTML must be a **self-contained single file** — no external CSS/JS/fonts, no external images — because Telegram cannot render it in chat and will deliver it as a document attachment; it must open standalone with no network.
 
 ## Slideshow Features
 
