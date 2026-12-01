@@ -1,0 +1,8 @@
+{
+  "themes": [
+    {"name": "White-label web hosting", "urls": ["https://zalvis.com/blog/agency-hosting-revenue.html", "https://buildwithrab.com/blog/white-label-reseller-wordpress-hosting-agencies"]},
+    {"name": "Passive income networks", "urls": ["https://linuxpunx.com/2025/12/13/self-hosted-projects-that-earn-make-money-from-your-home-lab/", "https://blog.c18d.com/how-i-monetize-my-self-hosted-unraid-server-for-passive-income/"]},
+    {"name": "Game server hosting", "urls": ["https://rocketnode.com/blog/how-to-monetize-your-game-server", "https://onlinemm.org/lifestyle/dedicated-servers-for-games"]},
+    {"name": "Hosting economics & pricing", "urls": ["https://massivegrid.com/blog/ubuntu-vps-for-agencies/", "https://editorialge.com/monetize-your-vps", "https://ithy.com/article/passive-income-vps-hzjdbs7p"]}
+  ]
+}
