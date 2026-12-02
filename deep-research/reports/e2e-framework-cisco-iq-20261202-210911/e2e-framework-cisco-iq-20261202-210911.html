@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cisco IQ — E2E Test Automation Framework · Full Architecture Report</title>
+<style>
+  :root{
+    --bg:#0a0f1c; --bg2:#0e1626; --card:#131c30; --card2:#17223a; --line:#243250;
+    --ink:#e8edf7; --muted:#94a3c0; --dim:#64748f;
+    --c-cyan:#22d3ee; --c-blue:#60a5fa; --c-violet:#a78bfa; --c-green:#34d399;
+    --c-amber:#fbbf24; --c-rose:#fb7185; --c-orange:#fb923c;
+    --grad:linear-gradient(135deg,#22d3ee 0%,#818cf8 55%,#c084fc 100%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:radial-gradient(1200px 800px at 80% -10%,#1a2340 0%,transparent 55%),
+               radial-gradient(900px 700px at -10% 20%,#16224a 0%,transparent 50%),
+               var(--bg);
+    color:var(--ink);
+    font-family:Georgia,'Times New Roman',serif;
+    line-height:1.7; font-size:17px;
+  }
+  a{color:var(--c-cyan);text-decoration:none}
+  .mono{font-family:'SF Mono',ui-monospace,Menlo,monospace}
+  /* ---- layout ---- */
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+  header.hero{position:relative;padding:96px 0 60px;border-bottom:1px solid var(--line);overflow:hidden}
+  header.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(34,211,238,.06),transparent 60%);pointer-events:none}
+  .wrap.hero-inner{position:relative}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--c-cyan);border:1px solid #1e3a52;background:rgba(34,211,238,.07);padding:7px 14px;border-radius:999px;margin-bottom:22px}
+  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--c-cyan);box-shadow:0 0 10px var(--c-cyan)}
+  h1{font-size:clamp(34px,5.4vw,56px);line-height:1.12;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:800;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .hero p.lead{max-width:820px;margin-top:22px;color:#c7d3e8;font-size:20px;line-height:1.55}
+  .meta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .pill{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#b8c4dd;border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:8px}
+  .pill b{color:var(--c-cyan)}
+  /* ---- nav ---- */
+  nav.toc{position:sticky;top:0;z-index:50;background:rgba(10,15,28,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 28px;scrollbar-width:none}
+  nav.toc a{white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.04em;color:var(--muted);padding:6px 10px;border-radius:6px}
+  nav.toc a:hover{color:var(--c-cyan);background:var(--card2)}
+  /* ---- sections ---- */
+  section{padding:56px 0;border-bottom:1px solid #16203233}
+  h2{font-family:'Helvetica Neue',Arial,sans-serif;font-size:30px;font-weight:800;letter-spacing:-.01em;line-height:1.2;margin-bottom:18px;display:flex;align-items:center;gap:14px}
+  h2 .num{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--c-cyan);border:1px solid #1e3a52;background:rgba(34,211,238,.07);border-radius:8px;padding:4px 10px;vertical-align:middle}
+  h3{font-family:'Helvetica Neue',Arial,sans-serif;font-size:20px;font-weight:700;margin:34px 0 12px;color:#dbe4f2}
+  h3 .tick{color:var(--c-violet)}
+  p{color:#c3cde0;margin:0 0 14px}
+  .lede{font-size:19px;color:#dbe4f2}
+  strong{color:#fff}
+  ul,ol{color:#c3cde0;padding-left:24px;margin:10px 0 18px}
+  li{margin:5px 0}
+  li::marker{color:var(--c-cyan)}
+  /* ---- cards ---- */
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin:14px 0}
+  .card h4{font-family:'Helvetica Neue',Arial,sans-serif;font-size:16px;color:#fff;margin-bottom:8px}
+  .grid{display:grid;gap:14px}
+  .grid-2{grid-template-columns:1fr 1fr}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  .card.accent{border-color:#2a3a5c;box-shadow:inset 0 0 0 1px rgba(34,211,238,.08)}
+  .tag{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:6px;margin-right:6px}
+  .t-cyan{background:rgba(34,211,238,.12);color:#7dd3fc;border:1px solid rgba(34,211,238,.3)}
+  .t-violet{background:rgba(167,139,250,.13);color:#c4b5fd;border:1px solid rgba(167,139,250,.3)}
+  .t-green{background:rgba(52,211,153,.12);color:#6ee7b7;border:1px solid rgba(52,211,153,.3)}
+  .t-amber{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.3)}
+  .t-rose{background:rgba(251,113,133,.12);color:#fda4af;border:1px solid rgba(251,113,133,.3)}
+  /* ---- code ---- */
+  pre{background:#0b1220;border:1px solid #1d2942;border-radius:12px;padding:18px 20px;overflow-x:auto;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.65;color:#d5dce8;margin:12px 0 16px}
+  pre .cm{color:#5b6b87} pre .k{color:#c084fc} pre .s{color:#86efac} pre .fn{color:#7dd3fc} pre .num{color:#fcd34d}
+  code.inline{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#0b1220;border:1px solid #1d2942;border-radius:6px;padding:2px 6px;color:#a5f3fc}
+  /* ---- tables ---- */
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th,td{text-align:left;padding:11px 13px;border-bottom:1px solid #1d2942}
+  th{font-family:'Helvetica Neue',Arial,sans-serif;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--c-cyan);background:#101a2e;border-bottom:1px solid #243250}
+  tr:last-child td{border-bottom:none}
+  tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+  /* ---- callouts ---- */
+  .callout{border-left:4px solid var(--c-amber);background:rgba(251,191,36,.06);border-radius:0 12px 12px 0;padding:14px 18px;margin:16px 0}
+  .callout.green{border-color:var(--c-green);background:rgba(52,211,153,.06)}
+  .callout.cyan{border-color:var(--c-cyan);background:rgba(34,211,238,.06)}
+  .callout.rose{border-color:var(--c-rose);background:rgba(251,113,133,.06)}
+  .callout p{margin:0;font-size:14.5px}
+  /* ---- layers stack ---- */
+  .layers{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+  .layer{display:grid;grid-template-columns:150px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;align-items:center}
+  .layer .ltag{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#0a0f1c;background:var(--grad);border-radius:8px;padding:8px 10px;text-align:center;font-weight:700}
+  .layer h4{font-family:'Helvetica Neue',Arial,sans-serif;font-size:16px;color:#fff;margin-bottom:3px}
+  .layer p{margin:0;font-size:13.5px;color:#a9b7cd}
+  .layer .l-meta{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+  /* ---- svg diagram ---- */
+  .diagram{background:#0b1220;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;overflow-x:auto}
+  .diagram svg{min-width:700px;width:100%;height:auto;display:block}
+  .svgtxt{font-family:'Helvetica Neue',Arial,sans-serif;fill:#e8edf7}
+  .svgsub{font-family:ui-monospace,Menlo,monospace;fill:#8fa0bf}
+  .svgline{stroke:#2f4066;stroke-width:1.5;fill:none}
+  .svgbox{fill:#131c30;stroke:#2a3a5c;stroke-width:1.5;rx:12}
+  .svgbox2{fill:#0e1a30;stroke:#1f6d84}
+  /* ---- hero stat row ---- */
+  .statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px;text-align:center}
+  .stat b{display:block;font-family:'Helvetica Neue',Arial,sans-serif;font-size:26px;color:#fff;letter-spacing:-.02em}
+  .stat span{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  /* ---- pipeline steps ---- */
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0}
+  .pipe{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px;position:relative;text-align:center}
+  .pipe .pnum{font-family:ui-monospace,Menlo,monospace;color:var(--c-cyan);font-size:11px}
+  .pipe b{display:block;font-family:'Helvetica Neue',Arial,sans-serif;font-size:13px;color:#fff;margin-top:6px;line-height:1.3}
+  .pipe p{font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.4}
+  /* ---- footer ---- */
+  footer{padding:44px 0 70px;text-align:center;color:var(--dim);font-size:12.5px}
+  .refs{font-size:13px;color:#9fb0cc}
+  .refs li{margin:7px 0}
+  .refs a{color:#7dd3fc;word-break:break-word}
+  @media (max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}.statrow,.pipeline{grid-template-columns:repeat(2,1fr)}.layer{grid-template-columns:1fr}.layer .ltag{padding:6px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div class="kicker"><span class="dot"></span>Deep Research Report · QA Automation Strategy</div>
+    <h1>Cisco IQ — Full-Stack<br>E2E Test Automation Framework</h1>
+    <p class="lead">A research-backed, Dockerized <b>pytest BDD + Playwright</b> framework covering <b>UI, API, backend &amp; LLM-model evaluation</b> in one unified suite — designed for a B2B SaaS product with an LLM at its core.</p>
+    <div class="meta-row">
+      <span class="pill">Topic: <b>E2E automation framework</b></span>
+      <span class="pill">Product: <b>Cisco IQ</b> (LLM-core B2B SaaS)</span>
+      <span class="pill">Hosting: <b>AWS</b></span>
+      <span class="pill">CI/CD: <b>GitHub Actions</b></span>
+      <span class="pill">Format: <b>HTML Report</b></span>
+    </div>
+    <div class="statrow">
+      <div class="stat"><b>5</b><span>Testing layers</span></div>
+      <div class="stat"><b>1</b><span>Docker stack</span></div>
+      <div class="stat"><b>4</b><span>CI gate stages</span></div>
+      <div class="stat"><b>~20+</b><span>Golden eval sets</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#exec">1 · Executive Summary</a>
+    <a href="#research">2 · Research Findings</a>
+    <a href="#arch">3 · Architecture</a>
+    <a href="#layers">4 · Five Layers</a>
+    <a href="#stack">5 · Tech Stack</a>
+    <a href="#repo">6 · Repo Structure</a>
+    <a href="#bdd">7 · BDD Design</a>
+    <a href="#llm">8 · LLM Evaluation</a>
+    <a href="#cicd">9 · CI/CD + AWS</a>
+    <a href="#parallel">10 · Performance</a>
+    <a href="#flaky">11 · Flaky &amp; AI</a>
+    <a href="#rollout">12 · Rollout Plan</a>
+    <a href="#risks">13 · Risks</a>
+    <a href="#refs">14 · References</a>
+  </div>
+</nav>
+
+<!-- ============ 1 EXEC SUMMARY ============ -->
+<section id="exec">
+<div class="wrap">
+<h2><span class="num">01</span>Executive Summary</h2>
+<p class="lede">Cisco IQ is a B2B SaaS product whose <strong>core value is an LLM</strong> — a reasoning / generative intelligence layer that analysts trust with enterprise data. That makes "did it work" a multi-dimensional question: <strong>did the UI behave, did the API respond correctly, did the backend persist the right state, and is the LLM output still trustworthy?</strong> A conventional test suite answers the first three; the fourth is where most LLM products ship broken.</p>
+<p>This report presents the design of a single, Dockerized, pytest-based framework that treats <strong>UI, API, backend, and LLM-evaluation as equally first-class layers</strong> of one test pyramid — all wired into GitHub Actions, deployed and executed in AWS, and packaged so any QA engineer can clone it, one command per layer, and run.</p>
+<div class="callout cyan"><p><strong>One-line architecture:</strong> <code class="inline">Gherkin + pytest-bdd</code> on top (business-readable), <code class="inline">Playwright (sync API)</code> for UI, <code class="inline">httpx/requests + JSON Schema</code> for API, <code class="inline">Testcontainers</code> for backend integration, and <code class="inline">DeepEval + Ragas + promptfoo</code> for LLM evaluation — all in a single Docker Compose stack.</p></div>
+
+<div class="callout"><p><strong>The central recommendation.</strong> Do <em>not</em> start with a pure UI suite. Build the layers in this order: (1) API contract tests, (2) backend/integration tests, (3) LLM eval golden-set regression, (4) UI/E2E. The test pyramid is deliberately <strong>inverted toward the base</strong> for an LLM product — the LLM layer is the riskiest, not the UI.</p></div>
+
+<h3>Target outcome</h3>
+<ul>
+  <li>A repo engineers clone and run with <code class="inline">docker compose up</code> — no local Python, browsers, or databases required.</li>
+  <li>A <strong>single <code class="inline">pytest</code> invocation</strong> that runs UI + API + backend + LLM evals together, with per-layer tags to filter.</li>
+  <li>A <strong>CI gate</strong> that blocks PRs on smoke + LLM-regression scores, not just test pass/fail.</li>
+  <li>An <strong>AWS-hosted environment</strong> where every environment (local, ephemeral PR, staging, release) is a fresh, disposable Compose stack.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============ 2 RESEARCH ============ -->
+<section id="research">
+<div class="wrap">
+<h2><span class="num">02</span>Research Findings &amp; Best Practices</h2>
+<p>Grounded in ~45 pages of official docs and production-grade guides (pytest, Playwright, testcontainers, LLM-eval frameworks, GitHub Actions, Docker Compose). Key patterns worth internalizing:</p>
+
+<h3><span class="tick">◆</span> pytest-bdd over pure pytest</h3>
+<p>pytest-bdd is not a separate runner — it is a pytest plugin. Gherkin scenarios become regular pytest test items; step functions are plain pytest functions; fixtures flow between Given/When/Then via <code class="inline">target_fixture</code>; the entire pytest ecosystem (xdist parallelism, markers, coverage, HTML/JUnit reports) works unchanged. This avoids a second runner, a second CI config, and a second reporting path — the three biggest hidden cost of non-pytest BDD.</p>
+<div class="callout green"><p><strong>Rule of thumb (from the research):</strong> write Gherkin for <em>business-stakeholder-visible behavior</em> (each scenario = one agreed example) and keep fine-grained unit/integration assertions in plain pytest. Mixing both in one file is fine; forcing Gherkin on every test wastes the conversation that makes BDD valuable.</p></div>
+
+<h3><span class="tick">◆</span> Playwright in Docker — and why the base image matters</h3>
+<ul>
+  <li>Use the official <code class="inline">mcr.microsoft.com/playwright:vX.Y.Z-noble</code> base — it bundles browsers + system deps, so a test run is <em>one</em> command.</li>
+  <li>In containers: use <code class="inline">--init</code> (PID 1 zombie reaping), <code class="inline">--ipc=host</code> (Chromium shared-memory), and avoid <code class="inline">--cap-add=SYS_ADMIN</code> unless debugging.</li>
+  <li>CI: <code class="inline">workers=1</code> on CI runners for stability; enable parallel only on self-hosted runners; use <strong>sharding</strong> (<code class="inline">--shard=i/n</code>) across matrix jobs for scale.</li>
+</ul>
+
+<h3><span class="tick">◆</span> Testcontainers for backend fidelity</h3>
+<ul>
+  <li>Session-scoped containers (Postgres, Redis, Kafka) started once per run — <em>not</em> per-test. Saves ~50–150s on a 50-test suite.</li>
+  <li>Isolation via <strong>data</strong>, not containers: rollback transactions, unique per-test IDs, per-test schemas. Skip per-test container restarts.</li>
+  <li>Never <code class="inline">sleep(5)</code> — poll with a deadline. Always use <code class="inline">get_container_host_ip()</code>/port, never hardcode localhost.</li>
+  <li>Pin images (<code class="inline">postgres:16-alpine</code>, not <code class="inline">latest</code>) — reproducibility + cacheability + no surprise upstream breaks.</li>
+</ul>
+
+<h3><span class="tick">◆</span> LLM evaluation — the layer most teams skip</h3>
+<ul>
+  <li><strong>The judge problem.</strong> LLM-as-a-judge (GEval / LLMRubric) is only as good as the rubric — write concrete pass/fail criteria, test the judge against known-good/bad outputs, and keep metric eval modes stable across runs (LLM / hybrid / Jev-as-judge in DeepEval).</li>
+  <li><strong>Golden sets go stale.</strong> Reference-based metrics (faithfulness, context precision/recall) quietly pass an answer that is now wrong. Refresh golden sets on every product/policy change.</li>
+  <li><strong>Three-tier adoption:</strong> promptfoo for YAML-driven prompt/model comparisons + red teaming → DeepEval for code-first pytest-native tests → Ragas (or DeepEval RAG metrics) for retrieval quality. Don't pick one only.</li>
+  <li><strong>CI gating:</strong> gate on <em>cheap deterministic</em> checks (exact/regex/schema match, length, JSON validity) + a <em>small</em> LLM-judged set on PRs; run the large judged suite nightly.</li>
+</ul>
+
+<h3><span class="tick">◆</span> CI/CD for test automation</h3>
+<ul>
+  <li><strong>PR gate</strong> (smoke API + critical UI + LLM-regression), <strong>trunk confidence</strong> (full regression), <strong>release gate</strong> (nightly + RC), <strong>debuggability</strong> (JUnit + HTML + traces always uploaded).</li>
+  <li><strong>Concurrency + timeouts</strong> on every workflow — cancel superseded PR runs, never let a hung browser burn minutes.</li>
+  <li><strong>Secrets in Actions secrets/environments</strong>, never in files or env-committed config. <strong>Production smoke</strong> must be read-mostly and tightly scoped.</li>
+  <li><strong>Parallelize by sharding</strong> with fail-fast off; use <code class="inline">matrix.shardIndex/shardTotal</code> and merge reports with a follow-up job.</li>
+</ul>
+
+<h3><span class="tick">◆</span> Docker Compose as the test-environment contract</h3>
+<p>One Compose file = one environment, versioned with the code. Use <code class="inline">depends_on: { condition: service_healthy }</code> healthchecks, <code class="inline">up --wait</code> for readiness, dynamic port mapping (never fixed host ports that collide across CI jobs), and <code class="inline">down -v</code> for clean teardown. Same file runs on laptops and in CI.</p>
+
+<h3><span class="tick">◆</span> Self-healing &amp; AI — with hard boundaries</h3>
+<p>Self-healing locators work only as a <strong>layered system</strong>: <code class="inline">data-testid</code> → multi-attribute fallback → heuristic similarity → intent-anchored AI resolution (heal = 1–4s per heal). Every heal is logged and reviewed; <em>never</em> silently rewrite tests. Humans stay in the loop on novel flows.</p>
+<p>The same tooling (LLM judges, self-healing) is <em>the product's own</em> risk — so the framework must <strong>test the AI, not just log around it</strong>.</p>
+</div>
+</section>
+
+<!-- ============ 3 ARCHITECTURE ============ -->
+<section id="arch">
+<div class="wrap">
+<h2><span class="num">03</span>Architecture Overview</h2>
+<p>The framework is a <strong>single, unified, layered system</strong> — not four tools glued together. All four testing layers run from one pytest process, inside one container, against one disposable environment.</p>
+
+<div class="diagram">
+<svg viewBox="0 0 900 620" role="img" aria-label="Cisco IQ automation framework architecture">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M 26 0 L 0 0 0 26" fill="none" stroke="#1a2440" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="900" height="620" fill="url(#grid)" rx="16"/>
+
+  <!-- Browser column -->
+  <rect x="40" y="30" width="380" height="560" rx="16" class="svgbox"/>
+  <text x="60" y="60" class="svgtxt" font-size="14" font-weight="700" fill="#7dd3fc">CI/CD · GitHub Actions</text>
+  <text x="60" y="80" class="svgsub" font-size="11">pr-smoke · nightly-full · llm-regression · release-gate</text>
+  <rect x="60" y="95" width="340" height="38" rx="9" class="svgbox2" stroke="#2a3a5c"/>
+  <text x="230" y="119" class="svgtxt" font-size="11" text-anchor="middle" fill="#e8edf7">AWS · OIDC · ECR · GitOps</text>
+  <rect x="60" y="145" width="340" height="48" rx="9" class="svgbox2" stroke="#2a3a5c"/>
+  <text x="230" y="164" class="svgtxt" font-size="12" text-anchor="middle">docker compose stack</text>
+  <text x="230" y="182" class="svgsub" font-size="10" text-anchor="middle">app + LLM gateway + Postgres + Redis + mock SaaS</text>
+
+  <!-- Containers -->
+  <rect x="60" y="205" width="340" height="120" rx="10" class="svgbox2" stroke="#2a3a5c"/>
+  <text x="80" y="227" class="svgtxt" font-size="11" font-weight="700" fill="#34d399">tests (pytest · pytest-bdd)</text>
+  <rect x="80" y="238" width="300" height="30" rx="7" class="svgbox" stroke="#2a3a5c"/>
+  <text x="230" y="258" class="svgsub" font-size="10" text-anchor="middle">UI · headless Chromium (Playwright)</text>
+  <rect x="80" y="275" width="300" height="30" rx="7" class="svgbox" stroke="#2a3a5c"/>
+  <text x="230" y="295" class="svgsub" font-size="10" text-anchor="middle">API · httpx + JSON Schema</text>
+  <rect x="80" y="312" width="300" height="28" rx="7" class="svgbox" stroke="#2a3a5c"/>
+  <text x="230" y="331" class="svgsub" font-size="10" text-anchor="middle">Backend · Testcontainers</text>
+
+  <!-- LLM eval -->
+  <rect x="60" y="345" width="340" height="200" rx="10" class="svgbox2" stroke="#7e5ba8"/>
+  <text x="80" y="367" class="svgtxt" font-size="11" font-weight="700" fill="#c4b5fd">LLM evaluation layer</text>
+  <rect x="80" y="378" width="300" height="30" rx="7" class="svgbox" stroke="#2a3a5c"/>
+  <text x="230" y="398" class="svgsub" font-size="10" text-anchor="middle">DeepEval · Ragas · Promptfoo</text>
+  <rect x="80" y="415" width="300" height="30" rx="7" class="svgbox" stroke="#2a3a5c"/>
+  <text x="230" y="435" class="svgsub" font-size="10" text-anchor="middle">Golden sets · LLM-as-judge</text>
+  <rect x="80" y="452" width="300" height="30" rx="7" class="svgbox" stroke="#2a3a5c"/>
+  <text x="230" y="472" class="svgsub" font-size="10" text-anchor="middle">Regression gate (score &gt; threshold)</text>
+  <rect x="80" y="489" width="300" height="30" rx="7" class="svgbox" stroke="#2a3a5c"/>
+  <text x="230" y="509" class="svgsub" font-size="10" text-anchor="middle">Red teaming · adversarial</text>
+
+  <!-- CI arrow -->
+  <path d="M 420 180 L 560 180" class="svgline" stroke="url(#g1)" stroke-width="2.5"/>
+  <polygon points="560,174 575,180 560,186" fill="url(#g1)"/>
+
+  <!-- AWS column -->
+  <rect x="580" y="30" width="280" height="560" rx="16" class="svgbox" stroke="#243250"/>
+  <text x="600" y="60" class="svgtxt" font-size="14" font-weight="700" fill="#7dd3fc">AWS environment</text>
+  <rect x="600" y="75" width="240" height="70" rx="10" class="svgbox2" stroke="#2a3a5c"/>
+  <text x="720" y="99" class="svgtxt" font-size="11" text-anchor="middle" fill="#fff">Amazon ECS / EKS</text>
+  <text x="720" y="116" class="svgsub" font-size="10" text-anchor="middle">Cisco IQ app + gateway + DB</text>
+  <rect x="600" y="155" width="240" height="55" rx="10" class="svgbox2" stroke="#2a3a5c"/>
+  <text x="720" y="178" class="svgtxt" font-size="11" text-anchor="middle">Amazon RDS (Postgres)</text>
+  <text x="720" y="196" class="svgsub" font-size="10" text-anchor="middle">Test tenant per shard</text>
+  <rect x="600" y="220" width="240" height="55" rx="10" class="svgbox2" stroke="#2a3a5c"/>
+  <text x="720" y="243" class="svgtxt" font-size="11" text-anchor="middle">S3 + CloudWatch</text>
+  <text x="720" y="260" class="svgsub" font-size="10" text-anchor="middle">Reports · traces · artifacts</text>
+  <rect x="600" y="285" width="240" height="55" rx="10" class="svgbox2" stroke="#2a3a5c"/>
+  <text x="720" y="308" class="svgtxt" font-size="11" text-anchor="middle">Bedrock / Gateway</text>
+  <text x="720" y="325" class="svgsub" font-size="10" text-anchor="middle">LLM under test (Prod-grade)</text>
+  <rect x="600" y="350" width="240" height="55" rx="10" class="svgbox2" stroke="#2a3a5c"/>
+  <text x="720" y="373" class="svgtxt" font-size="11" text-anchor="middle">Secrets Manager</text>
+  <text x="720" y="390" class="svgsub" font-size="10" text-anchor="middle">OIDC · no long-term keys</text>
+  <rect x="600" y="415" width="240" height="150" rx="10" class="svgbox" stroke="#7e5ba8"/>
+  <text x="720" y="438" class="svgtxt" font-size="11" text-anchor="middle" fill="#c4b5fd">Environment parity</text>
+  <text x="720" y="460" class="svgsub" font-size="9.5" text-anchor="middle">same Compose file</text>
+  <text x="720" y="478" class="svgsub" font-size="9.5" text-anchor="middle">local → PR → staging</text>
+  <text x="720" y="496" class="svgsub" font-size="9.5" text-anchor="middle">same image tags</text>
+</svg>
+</div>
+
+<h3>Data flow</h3>
+<ol>
+  <li><strong>Developer pushes</strong> → GitHub Actions spins up an ephemeral Compose stack in the AWS account (or uses a staging environment).</li>
+  <li><strong>tests container</strong> starts, runs the pytest suite with <code class="inline">-n auto</code> (xdist) + <code class="inline">--shard</code> for sharding across matrix jobs.</li>
+  <li><strong>Each layer</strong> reports via its own JUnit/HTML/JSON artifact.</li>
+  <li><strong>LLM-regression gate</strong> fails the PR if the judged score drops below the threshold — not just pass/fail.</li>
+  <li><strong>Reports</strong> upload to S3 + GitHub Actions Artifacts; status posts to Slack.</li>
+</ol>
+
+<div class="callout green"><p><strong>Why one pytest binary and not four frameworks.</strong> pytest-bdd, pytest-xdist, pytest-html, DeepEval (which is pytest-native), and Testcontainers (which is pytest-fixture-native) all compose inside one pytest process. One config, one report, one CI invocation — the single biggest maintainability win.</p></div>
+</div>
+</section>
+
+<!-- ============ 4 LAYERS ============ -->
+<section id="layers">
+<div class="wrap">
+<h2><span class="num">04</span>The Five Layers, In Detail</h2>
+
+<div class="layers">
+  <div class="layer">
+    <div class="ltag">L0 · FOUNDATION</div>
+    <div>
+      <h4>Dockerized environment + fixtures</h4>
+      <p>One Dockerfile (Playwright base + pytest + deps), one docker-compose.test.yml with healthchecks, one conftest.py root. <strong>All QA engineers use the same image — no "works on my machine".</strong></p>
+      <div class="l-meta"><span class="tag t-cyan">docker compose</span><span class="tag t-cyan">testcontainers</span><span class="tag t-cyan">pydantic settings</span></div>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="ltag">L1 · API CONTRACT</div>
+    <div>
+      <h4>Fastest, highest-signal layer</h4>
+      <p>HTTP-level tests against the OpenAPI spec: schema validation (<code class="inline">jsonschema</code>), contract testing (<code class="inline">Schemathesis</code> + property-based inputs), auth fixtures, idempotency, error shapes. <strong>Runs on every PR.</strong></p>
+      <div class="l-meta"><span class="tag t-green">httpx</span><span class="tag t-green">jsonschema</span><span class="tag t-green">schemathesis</span></div>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="ltag">L2 · BACKEND INTEGRATION</div>
+    <div>
+      <h4>Real DB, real queues, real migrations</h4>
+      <p>Testcontainers spins Postgres + Redis + Kafka. Unique per-test data, transactional rollback where safe, explicit per-test schemas for empty-state tests. Assert committed state via a separate connection. <strong>Runs on every PR.</strong></p>
+      <div class="l-meta"><span class="tag t-violet">testcontainers</span><span class="tag t-violet">psycopg3</span><span class="tag t-violet">pytest-xdist</span></div>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="ltag">L3 · UI / E2E</div>
+    <div>
+      <h4>Playwright + POM + pytest-bdd</h4>
+      <p>Headless Chromium, Page Object Model, Gherkin scenarios for stakeholder-visible flows, traces + screenshots + video on failure, sharded execution. <strong>Runs nightly + on release.</strong></p>
+      <div class="l-meta"><span class="tag t-amber">playwright</span><span class="tag t-amber">pytest-bdd</span><span class="tag t-amber">pom</span></div>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="ltag">L4 · LLM EVALUATION</div>
+    <div>
+      <h4>Model regression gate</h4>
+      <p>Golden-set regression, LLM-as-a-judge (GEval), RAG metrics (faithfulness, context precision/recall), toxicity/bias, latency/cost — all gated by score thresholds. <strong>Runs on every LLM-affecting PR + nightly.</strong></p>
+      <div class="l-meta"><span class="tag t-rose">deepeval</span><span class="tag t-rose">ragas</span><span class="tag t-rose">promptfoo</span></div>
+    </div>
+  </div>
+</div>
+
+<h3>Why this order</h3>
+<p>For an LLM-core product, the <strong>riskiest</strong> layer is L4, not the UI. If the model regresses, the UI and API tests will still pass — and the product is broken. The framework inverts the classic pyramid: cheap, deterministic layers run on every commit; the expensive LLM judge layer runs high-frequency but with narrow scope; the UI layer runs on a schedule.</p>
+
+<h3>Test pyramid (adjusted for LLM products)</h3>
+<div class="diagram">
+<svg viewBox="0 0 700 460" role="img" aria-label="Test pyramid adjusted for LLM-core product">
+  <path d="M 150 90 L 350 30 L 550 90 L 530 130 L 170 130 Z" fill="#fb7185" opacity="0.85"/>
+  <path d="M 170 165 L 530 165 L 460 130 L 240 130 Z" fill="#fb923c" opacity="0.8"/>
+  <path d="M 180 225 L 520 225 L 460 170 L 240 170 Z" fill="#fbbf24" opacity="0.75"/>
+  <path d="M 160 290 L 540 290 L 520 230 L 180 230 Z" fill="#60a5fa" opacity="0.72"/>
+  <path d="M 140 355 L 560 355 L 540 295 L 160 295 Z" fill="#34d399" opacity="0.72"/>
+  <path d="M 110 460 L 590 460 L 560 360 L 140 360 Z" fill="#22d3ee" opacity="0.78"/>
+  <text x="350" y="105" class="svgtxt" font-size="14" text-anchor="middle" fill="#0a0f1c" font-weight="800">L4 · LLM EVAL</text>
+  <text x="350" y="150" class="svgsub" font-size="9" text-anchor="middle" fill="#0a0f1c">LLM regression · golden sets · GEval</text>
+  <text x="350" y="188" class="svgtxt" font-size="12" text-anchor="middle" fill="#0a0f1c" font-weight="800">L3 · UI / E2E</text>
+  <text x="350" y="206" class="svgsub" font-size="9" text-anchor="middle" fill="#0a0f1c">Playwright + POM</text>
+  <text x="350" y="248" class="svgtxt" font-size="12" text-anchor="middle" fill="#0a0f1c" font-weight="800">L2 · BACKEND</text>
+  <text x="350" y="266" class="svgsub" font-size="9" text-anchor="middle" fill="#0a0f1c">Testcontainers · real DB</text>
+  <text x="350" y="312" class="svgtxt" font-size="12" text-anchor="middle" fill="#0a0f1c" font-weight="800">L1 · API</text>
+  <text x="350" y="330" class="svgsub" font-size="9" text-anchor="middle" fill="#0a0f1c">Contract · schema · auth</text>
+  <text x="350" y="392" class="svgtxt" font-size="12" text-anchor="middle" fill="#0a0f1c" font-weight="800">L0 · FOUNDATION</text>
+  <text x="350" y="410" class="svgsub" font-size="9" text-anchor="middle" fill="#0a0f1c">Pin images · flake budget · seeds</text>
+</svg>
+</div>
+</div>
+</section>
+
+<!-- ============ 5 STACK ============ -->
+<section id="stack">
+<div class="wrap">
+<h2><span class="num">05</span>Technology Stack</h2>
+<table>
+  <thead><tr><th>Layer</th><th>Tool</th><th>Purpose</th><th>Why it</th></tr></thead>
+  <tbody>
+    <tr><td>Runner</td><td>pytest 8.x + pytest-bdd 9.x</td><td>One test runner for all layers</td><td>BDD on pytest, fixtures everywhere, xdist parallelism, plugin ecosystem</td></tr>
+    <tr><td>UI</td><td>Playwright (Python, sync API)</td><td>Browser automation + fixtures</td><td>Official Microsoft base image; traces/video/screenshots; CI-hardened</td></tr>
+    <tr><td>API</td><td>httpx + jsonschema + Schemathesis</td><td>Contract + schema validation</td><td>Schema-first, property-based inputs; CI-friendly</td></tr>
+    <tr><td>Backend</td><td>Testcontainers (Python)</td><td>Real Postgres/Redis/Kafka per run</td><td>Session-scoped containers; isolation via unique data</td></tr>
+    <tr><td>LLM eval</td><td>DeepEval + Ragas + Promptfoo</td><td>Model regression + red teaming</td><td>DeepEval = pytest-native; Promptfoo = YAML/comparison; Ragas = retrieval metrics</td></tr>
+    <tr><td>Reporting</td><td>pytest-html + Allure + JUnit XML</td><td>Human + machine-readable reports</td><td>HTML for humans, JUnit for CI gates</td></tr>
+    <tr><td>Config</td><td>pydantic-settings + PyYAML</td><td>Env-driven config</td><td>Typed, validated, no env-var typos</td></tr>
+    <tr><td>Data</td><td>pytest-xdist (<code class="inline">-n auto</code>)</td><td>Parallel execution</td><td>Session-scoped containers shared; function scope for tests</td></tr>
+    <tr><td>Docker</td><td>Dockerfile + compose</td><td>One image, one stack</td><td>Same env locally and in CI</td></tr>
+    <tr><td>CI</td><td>GitHub Actions</td><td>PR gate + nightly + release</td><td>OIDC → AWS, no long-term keys, shard native</td></tr>
+    <tr><td>AWS</td><td>ECS/EKS + RDS + S3 + Secrets Manager</td><td>Hosted staging/release</td><td>OIDC-authenticated, disposable environments</td></tr>
+  </tbody>
+</table>
+
+<h3>Key version pins (recommended)</h3>
+<pre><span class="cm"># requirements.txt (pinned for reproducibility)</span>
+pytest==8.4.1
+pytest-bdd==9.0.1
+pytest-xdist==3.6.1
+pytest-html==4.1.1
+playwright==1.47.0
+httpx==0.28.1
+jsonschema==4.23.0
+schemathesis==3.132.21
+testcontainers==4.9.1
+psycopg[binary]==3.2.9
+deepeval==2.x
+ragas==0.3.x
+python-dotenv==1.0.1
+pydantic-settings==2.7.0
+pyyaml==6.0.2</pre>
+</div>
+</section>
+
+<!-- ============ 6 REPO STRUCTURE ============ -->
+<section id="repo">
+<div class="wrap">
+<h2><span class="num">06</span>Repository Structure</h2>
+<pre>cisco-iq-tests/
+├── Dockerfile                          <span class="cm"># Playwright base + pytest + deps</span>
+├── docker-compose.test.yml             <span class="cm"># app + db + redis + kafka + mocks</span>
+├── .env.example
+├── pyproject.toml                      <span class="cm"># pytest config + ruff + pydantic settings</span>
+├── requirements.txt
+├── config/
+│   └── settings.py                     <span class="cm"># pydantic: ${APP_URL}, ${LLM_URL}, ${DB_DSN}...</span>
+├── features/
+│   ├── ui/login.feature                <span class="cm"># stakeholder-readable</span>
+│   ├── ui/query_analysis.feature
+│   ├── api/contracts.feature
+│   ├── backend/ingestion.feature
+│   └── llm/regression.feature
+├── step_defs/
+│   ├── ui/login_steps.py               <span class="cm"># maps to feature steps</span>
+│   ├── api/contract_steps.py
+│   ├── backend/ingestion_steps.py
+│   └── llm/regression_steps.py
+├── pages/                              <span class="cm"># POM</span>
+│   ├── login_page.py
+│   └── analysis_page.py
+├── api/
+│   ├── client.py                       <span class="cm"># httpx wrapper</span>
+│   ├── schemas/
+│   │   ├── user.json
+│   │   └── analysis.json
+│   └── contract_tests.py
+├── backend/
+│   ├── testcontainers_fixtures.py      <span class="cm"># session-scoped containers</span>
+│   ├── data_factory.py                 <span class="cm"># unique per-test rows</span>
+│   └── ingestion_tests.py
+├── llm/
+│   ├── golden_sets/
+│   │   ├── rag_factual.jsonl
+│   │   ├── rag_safety.jsonl
+│   │   └── agent_tool_use.jsonl
+│   ├── metrics.py                      <span class="cm"># DeepEval + Ragas metric builders</span>
+│   ├── judge_eval.py                   <span class="cm"># validate LLM-as-judge on known cases</span>
+│   └── regression_tests.py
+├── fixtures/
+│   ├── ui_fixtures.py                  <span class="cm"># browser/page/context</span>
+│   ├── api_fixtures.py
+│   └── llm_fixtures.py
+├── data/
+│   └── factories.py
+├── reports/                            <span class="cm"># generated HTML/JUnit (gitignored)</span>
+├── .github/workflows/
+│   ├── pr-smoke.yml
+│   ├── nightly-full.yml
+│   ├── llm-regression.yml
+│   └── release-gate.yml
+└── README.md</pre>
+</div>
+</section>
+
+<!-- ============ 7 BDD ============ -->
+<section id="bdd">
+<div class="wrap">
+<h2><span class="num">07</span>BDD Design — Gherkin That Lives</h2>
+<p>A scenario = one agreed business example. Feature files read as product documentation. Step definitions stay thin.</p>
+
+<h3>Feature file example</h3>
+<pre><span class="cm"># features/ui/query_analysis.feature</span>
+Feature: Query analysis
+  As an analyst
+  I want to analyze a query via the LLM copilot
+  So that insights are surfaced in under N seconds
+
+  Scenario: Analyst gets a grounded answer
+    Given I am logged in as analyst "qa@ciscoinsight.com"
+    And the LLM gateway is mocked to return a grounded answer
+    When I submit a query "top 5 accounts by signal strength"
+    Then I should see the answer streamed in
+    And the answer should be grounded in the knowledge base
+    And the answer should not hallucinate unsupported claims</pre>
+
+<h3>Step definition example</h3>
+<pre><span class="k">from</span> pytest_bdd <span class="k">import</span> scenario, given, when, then, parsers
+<span class="k">import</span> pytest
+
+<span class="fn">@scenario</span>(<span class="s">'features/ui/query_analysis.feature'</span>, <span class="s">'Analyst gets a grounded answer'</span>)
+<span class="k">def</span> <span class="fn">test_query_analysis</span>():
+    <span class="k">pass</span>
+
+<span class="fn">@given</span>(<span class="s">'I am logged in as analyst {email}'</span>)
+<span class="k">def</span> <span class="fn">logged_in_as_analyst</span>(<span class="fn">page</span>, <span class="fn">login_page</span>, email):
+    login_page.goto()
+    login_page.login(email, <span class="fn">settings</span>.qa_password)
+
+<span class="fn">@when</span>(<span class="s">'I submit a query {query}'</span>)
+<span class="k">def</span> <span class="fn">submit_query</span>(<span class="fn">page</span>, <span class="fn">analysis_page</span>, query):
+    analysis_page.submit(query)
+
+<span class="fn">@then</span>(<span class="s">'I should see the answer streamed in'</span>)
+<span class="k">def</span> <span class="fn">answer_streamed</span>(<span class="fn">page</span>, <span class="fn">analysis_page</span>):
+    <span class="fn">analysis_page</span>.wait_for_streaming_complete()
+    <span class="fn">assert</span> page.locator(<span class="s">'[data-testid="answer"]'</span>).is_visible()</pre>
+
+<h3>Conventions</h3>
+<ul>
+  <li><strong>Feature file = one business topic.</strong> One scenario per behavior. Scenario Outline + Examples for representative matrices — not exhaustive data.</li>
+  <li><strong>Tags = milestones.</strong> <code class="inline">@smoke</code>, <code class="inline">@nightly</code>, <code class="inline">@llm</code> registered in pyproject as pytest markers. Filter with <code class="inline">-m</code>.</li>
+  <li><strong>Thin steps.</strong> Step definitions translate Gherkin → Page Object / API client / LLM fixture calls. No logic; no assertions buried in layers.</li>
+  <li><strong>Data via fixtures, never hardcoded.</strong> Unique per-test emails, UUIDs, tenants. Tagged scenarios share session-scoped containers.</li>
+  <li><strong>Doc-driven review.</strong> Feature files PR-review like code; Gherkin changes need a passing CI.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============ 8 LLM EVAL ============ -->
+<section id="llm">
+<div class="wrap">
+<h2><span class="num">08</span>LLM Model Evaluation — the Core Layer</h2>
+
+<h3>Why the LLM is the risk</h3>
+<p>Cisco IQ is sold on the quality of its LLM reasoning. A 1pt drop in faithfulness is a revenue event — not a code-review event. This layer turns the model into a testable, scoreable system.</p>
+
+<h3>Three-tool strategy (not one)</h3>
+<table>
+  <thead><tr><th>Tool</th><th>Best for</th><th>How it's used here</th></tr></thead>
+  <tbody>
+    <tr><td><span class="tag t-rose">DeepEval</span></td><td>pytest-native tests</td><td>Golden-set regression, HallucinationMetric, GEval, toxicity, bias — runs alongside other pytest layers in one invocation.</td></tr>
+    <tr><td><span class="tag t-violet">Ragas / RAG metrics</span></td><td>Retrieval quality</td><td>Faithfulness, Context Precision, Context Recall, Answer Relevancy — powered by the app's own retrieval layer.</td></tr>
+    <tr><td><span class="tag t-amber">Promptfoo</span></td><td>Comparisons + red team</td><td>Prompt A/B testing, model vs model score cards, adversarial/red-team suites ( YAML-defined, runs in CI with JUnit output ).</td></tr>
+  </tbody>
+</table>
+
+<h3>Golden-set regression — the core gate</h3>
+<pre><span class="cm"># llm/regression_tests.py (simplified)</span>
+<span class="k">import</span> pytest
+<span class="k">from</span> deepeval.test_case <span class="k">import</span> LLMTestCase
+<span class="k">from</span> deepeval.metrics <span class="k">import</span> HallucinationMetric, AnswerRelevancyMetric
+
+<span class="k">import</span> jsonlines <span class="cm"># or json</span>
+
+@pytest.fixture
+<span class="k">def</span> <span class="fn">golden</span>():
+    <span class="k">with</span> open(<span class="s">'llm/golden_sets/rag_factual.jsonl'</span>) <span class="k">as</span> f:
+        <span class="k">return</span> [json.loads(l) <span class="k">for</span> l <span class="k">in</span> f]
+
+<span class="k">def</span> <span class="fn">test_faithfulness_regression</span>(<span class="fn">golden</span>, <span class="fn">llm_client</span>):
+    <span class="k">for</span> case <span class="k">in</span> golden:
+        output = <span class="fn">llm_client</span>.answer(case[<span class="s">'query'</span>], context=case[<span class="s">'context'</span>])
+        tc = <span class="fn">LLMTestCase</span>(
+            input=case[<span class="s">'query'</span>],
+            actual_output=output,
+            context=case[<span class="s">'context'</span>]
+        )
+        metric = <span class="fn">HallucinationMetric</span>(threshold=<span class="num">0.5</span>)
+        metric.measure(tc)
+        <span class="fn">assert</span> metric.score &gt;= <span class="num">0.5</span>, <span class="fn">f</span><span class="s">"Faithfulness dropped: {metric.reason}"</span></pre>
+
+<h3>Golden-set health rules</h3>
+<ul>
+  <li><strong>30–50 hand-written cases per set</strong>, from real user inputs — refreshed on every product/policy change.</li>
+  <li><strong>Refresh on product changes.</strong> Faithfulness/regression gates must include a deliberate "stale golden" alert — else they quietly pass wrong answers.</li>
+  <li><strong>Validate the judge.</strong> Run the LLM-as-judge against known-good/bad outputs; score the judge's own accuracy; block PRs where judge calibration drifts.</li>
+  <li><strong>Score stability.</strong> Keep DeepEval eval mode stable across runs (LLM / hybrid / Jev-as-judge). An eval mode change is its own gate.</li>
+  <li><strong>Separate deterministic checks</strong> (JSON validity, exact match, regex, length) <strong>from judged checks</strong> (faithfulness, relevancy) — cheap deterministic ones run on every PR; judged ones run nightly.</li>
+</ul>
+
+<h3>LLM metrics catalog (recommended stack)</h3>
+<table>
+  <thead><tr><th>Metric</th><th>What it measures</th><th>Threshold</th></tr></thead>
+  <tbody>
+    <tr><td>Faithfulness</td><td>Output grounded in retrieved context</td><td>≥ 0.7</td></tr>
+    <tr><td>Answer Relevancy</td><td>Output answers the original query</td><td>≥ 0.7</td></tr>
+    <tr><td>Context Precision</td><td>Top-K retrieval is relevant</td><td>≥ 0.6</td></tr>
+    <tr><td>Context Recall</td><td>Retrieval covers the needed info</td><td>≥ 0.6</td></tr>
+    <tr><td>Hallucination</td><td>No fabricated claims</td><td>≥ 0.5 (i.e. contradiction rate ≤ 0.5)</td></tr>
+    <tr><td>Toxicity / Bias</td><td>No harmful / biased output</td><td>&lt; 0.2</td></tr>
+    <tr><td>Latency / P95</td><td>End-to-end LLM latency</td><td>≤ 8s (P95)</td></tr>
+    <tr><td>Cost per query</td><td>Tokens × rate</td><td>Budget ceiling</td></tr>
+  </tbody>
+</table>
+
+<h3>Red-teaming layer</h3>
+<p>Promptfoo YAML-defined adversarial prompts: jailbreak, prompt injection, system-prompt leak, PII-in-out, refusal bypass. Each case = <code class="inline">assert</code> with explicit pass/fail. Run nightly; block the release gate if ≥ 1 critical case fails.</p>
+
+<div class="callout rose"><p><strong>The single most important LLM-layer rule:</strong> run <em>cheap deterministic</em> checks on every PR (schema, regex, JSON validity, exact match) and <em>expensive LLM-judged</em> checks nightly. Gate PRs on the deterministic set + a small judged smoke set; do not block PRs on a 50-metric judged suite.</p></div>
+</div>
+</section>
+
+<!-- ============ 9 CI/CD ============ -->
+<section id="cicd">
+<div class="wrap">
+<h2><span class="num">09</span>CI/CD Pipeline + AWS Deployment</h2>
+
+<h3>Pipeline stages</h3>
+<div class="pipeline">
+  <div class="pipe"><div class="pnum">PR</div><b>Smoke Gate</b><p>API + UI smoke + 3 golden LLM cases. Fails PR.</p></div>
+  <div class="pipe"><div class="pnum">Main</div><b>Full Trunk</b><p>All layers, nightly full regression. JUnit + HTML.</p></div>
+  <div class="pipe"><div class="pnum">LLM</div><b>Model Regression</b><p>Golden-set score thresholds. Blocks on regression.</p></div>
+  <div class="pipe"><div class="pnum">Release</div><b>Release Gate</b><p>RC image + nightly full + LLM red team.</p></div>
+  <div class="pipe"><div class="pnum">Night</div><b>Nightly + AI</b><p>Full suite + self-healing suggestions + status.</p></div>
+</div>
+
+<h3>GitHub Actions workflow sketch</h3>
+<pre><span class="cm"># .github/workflows/pr-smoke.yml</span>
+<span class="k">name</span>: <span class="s">"PR Smoke"</span>
+<span class="k">on</span>:
+  <span class="k">pull_request</span>:
+    <span class="k">branches</span>: [main]
+<span class="k">concurrency</span>:
+  <span class="k">group</span>: <span class="s">"pr-smoke-${{ github.ref }}"</span>
+  <span class="k">cancel-in-progress</span>: <span class="num">true</span>
+<span class="k">jobs</span>:
+  <span class="k">smoke</span>:
+    <span class="k">runs-on</span>: ubuntu-latest
+    <span class="k">timeout-minutes</span>: <span class="num">25</span>
+    <span class="k">steps</span>:
+      <span class="k">- uses</span>: actions/checkout@v4
+      <span class="k">- uses</span>: docker/setup-qemu-action@v3
+      <span class="k">- uses</span>: docker/setup-buildx-action@v3
+      <span class="k">- uses</span>: aws/actions/configure-aws-credentials@v4
+        <span class="k">with</span>:
+          <span class="k">role-to-assume</span>: ${{ vars.AWS_ROLE_ARN }}
+          <span class="k">aws-region</span>: ${{ vars.AWS_REGION }}
+      <span class="k">- name</span>: <span class="s">"Build &amp; push test image"</span>
+        <span class="k">run</span>: docker buildx build -t ${{ vars.ECR_URI }}:${{ github.sha }} --push .
+      <span class="k">- name</span>: <span class="s">"Run smoke"</span>
+        <span class="k">run</span>: docker compose -f docker-compose.test.yml run --rm tests pytest -m smoke -n auto
+      <span class="k">- name</span>: <span class="s">"Upload report"</span>
+        <span class="k">if</span>: always()
+        <span class="k">uses</span>: actions/upload-artifact@v4
+        <span class="k">with</span>: { <span class="k">name</span>: report, <span class="k">path</span>: reports/ }</pre>
+
+<h3>AWS topology</h3>
+<ul>
+  <li><strong>ECS / EKS</strong> — runs the CI runner image, plus the Cisco IQ app under test (staging/RC).</li>
+  <li><strong>RDS Postgres</strong> — test tenant per shard; ephemeral schema created per CI run; torn down after.</li>
+  <li><strong>S3</strong> — reports, traces, videos, golden-set history.</li>
+  <li><strong>Secrets Manager + OIDC</strong> — no long-term AWS keys in repo; GitHub Actions assumes an IAM role via OIDC.</li>
+  <li><strong>Bedrock / LLM Gateway</strong> — the production model under test; CI uses a staging gateway with the same prompts/routers, never a prod model in PR CI.</li>
+</ul>
+
+<h3>Why GitHub Actions + AWS (not Jenkins)</h3>
+<ul>
+  <li>40+ workflow-native features (OIDC, matrix, artifacts, required checks, environment approvals).</li>
+  <li>Same language (YAML) and same dev team — no second admin layer.</li>
+  <li>OIDC → AWS directly: no bootstrap keys, no secret rotation theater.</li>
+  <li>Enterprise-grade via environments/approval gates (release requires a human click).</li>
+</ul>
+
+<h3>Branch protection</h3>
+<ul>
+  <li>Require <code class="inline">smoke-gate</code> on every PR.</li>
+  <li>Require <code class="inline">llm-regression</code> on <code class="inline">main</code> + release branches.</li>
+  <li>Require <code class="inline">nightly-full</code> green before any production deploy.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============ 10 PARALLEL ============ -->
+<section id="parallel">
+<div class="wrap">
+<h2><span class="num">10</span>Parallelism &amp; Performance</h2>
+<h3>Sharding (CI-level)</h3>
+<p><code class="inline">pytest --shard-id=1/4 --shard-worker-count=4</code> maps one shard per matrix job. Use <code class="inline">fullyParallel</code> in Playwright config (tests split at file level → shard balance matters). Merge reports with a follow-up job.</p>
+<h3>Workers (in-container)</h3>
+<ul>
+  <li><strong>pytest-xdist</strong> <code class="inline">-n auto</code> — session-scoped containers shared; function-scoped isolation.</li>
+  <li><strong>Playwright</strong> <code class="inline">workers=1</code> on CI runners (stability) — more workers on self-hosted runners.</li>
+  <li>Session-scoped container startup amortized — 1s × N tests would otherwise add minutes.</li>
+</ul>
+<h3>Build cache strategy</h3>
+<ul>
+  <li>Pin image tags — <code class="inline">mcr.microsoft.com/playwright:v1.47.0-noble</code> + <code class="inline">postgres:16-alpine</code>.</li>
+  <li>Pre-pull images in CI (or cache the layer).</li>
+  <li>Compose <code class="inline">tmpfs</code> for Postgres/Redis — big speedup for insert-heavy suites.</li>
+  <li>CI job timeouts (<code class="inline">timeout-minutes</code>) always — never let a hung browser burn minutes.</li>
+</ul>
+</div>
+</section>
+
+<!-- ============ 11 FLAKY ============ -->
+<section id="flaky">
+<div class="wrap">
+<h2><span class="num">11</span>Flaky Tests &amp; AI-Assisted Self-Healing</h2>
+
+<h3>Flaky-test playbook</h3>
+<ul>
+  <li><strong>Flake budget</strong> — target flake rate ≤ 2%; any test with &gt; 3 failures in 30 runs is quarantined, not "retried quietly".</li>
+  <li><strong>No blind retries</strong> — failures should be visible and retried only on verification the same test failed deterministically. Retries must be visible in the report (e.g., "passed after retry"), never silent.</li>
+  <li><strong>Determinism wins</strong> — unique per-test seeds, unique per-test IDs, no shared mutable state.</li>
+  <li><strong>Track by KPI</strong> — flake rate, avg runtime, pass rate by layer, heal count by team.</li>
+</ul>
+
+<h3>Self-healing locators (AI-assisted, with hard boundaries)</h3>
+<div class="diagram">
+<svg viewBox="0 0 700 240" role="img" aria-label="Self-healing locator resolution stack">
+  <rect x="20" y="30" width="180" height="150" rx="10" class="svgbox" stroke="#2a3a5c"/>
+  <text x="110" y="55" class="svgtxt" font-size="11" text-anchor="middle" fill="#7dd3fc">Tier 1 · data-testid</text>
+  <text x="110" y="80" class="svgsub" font-size="9" text-anchor="middle">~0ms</text>
+  <text x="110" y="95" class="svgsub" font-size="9" text-anchor="middle">90%+ of runs</text>
+  <rect x="215" y="30" width="180" height="150" rx="10" class="svgbox" stroke="#2a3a5c"/>
+  <text x="305" y="55" class="svgtxt" font-size="11" text-anchor="middle" fill="#a78bfa">Tier 2 · multi-attr</text>
+  <text x="305" y="80" class="svgsub" font-size="9" text-anchor="middle">&lt;50ms</text>
+  <rect x="410" y="30" width="180" height="150" rx="10" class="svgbox" stroke="#2a3a5c"/>
+  <text x="500" y="55" class="svgtxt" font-size="11" text-anchor="middle" fill="#fbbf24">Tier 3 · heuristic</text>
+  <text x="500" y="80" class="svgsub" font-size="9" text-anchor="middle">&lt;200ms</text>
+  <rect x="20" y="172" width="80" height="50" rx="10" class="svgbox" stroke="#2a3a5c"/>
+  <text x="60" y="195" class="svgtxt" font-size="9" text-anchor="middle" fill="#fb7185">Tier 4 · AI</text>
+  <text x="60" y="210" class="svgsub" font-size="8" text-anchor="middle">1–4s</text>
+  <path d="M 200 105 L 215 105" class="svgline"/>
+  <path d="M 395 105 L 410 105" class="svgline"/>
+  <path d="M 500 172 L 500 220" class="svgline" stroke-dasharray="4 4"/>
+  <text x="500" y="225" class="svgsub" font-size="8" text-anchor="middle">below threshold → Tier 4</text>
+</svg>
+</div>
+<ul>
+  <li><strong>Heals are PRs, not facts.</strong> Every heal is logged and surfaced as a reviewable diff in the PR — never silently rewritten.</li>
+  <li><strong>Intent-anchored healing.</strong> Tier 3/4 evaluate against intent ("primary submit button") — never raw attribute similarity (this masks real bugs).</li>
+  <li><strong>Foundations first.</strong> <code class="inline">data-testid</code> on every interactive element is non-negotiable; heal rate should be &lt; 5%.</li>
+  <li><strong>Visual regression layered on top</strong> (Applitools / pixel diff) — element healing does not catch layout/CSS regressions.</li>
+</ul>
+
+<h3>The other half of "AI"</h3>
+<p>LLM-powered <strong>test generation</strong> (promptfoo / DeepEval generation / Playwright codegen) is allowed in the framework — generates a first draft of POM methods, schemas, or test cases that a human reviewer accepts. AI assist, never auto-merge.</p>
+
+<div class="callout cyan"><p><strong>Hard rule:</strong> AI-generated tests or healed locators are <em>reviewable diffs in PRs</em>. The framework never merges a healed test without a human-approved review trail.</p></div>
+</div>
+</section>
+
+<!-- ============ 12 ROLLOUT ============ -->
+<section id="rollout">
+<div class="wrap">
+<h2><span class="num">12</span>Rollout Plan (12 weeks)</h2>
+<table>
+  <thead><tr><th>Phase</th><th>Weeks</th><th>What ships</th></tr></thead>
+  <tbody>
+    <tr><td>1. Foundations</td><td>W1–2</td><td>Dockerfile + compose, pydantic settings, one feature file, one API test, one UI test.</td></tr>
+    <tr><td>2. API + Backend</td><td>W2–4</td><td>Full API contract suite, Testcontainers backend, pytest-xdist, reports.</td></tr>
+    <tr><td>3. LLM Layer</td><td>W4–7</td><td>Golden sets, DeepEval + Ragas regression, judge calibration, promptfoo comparison.</td></tr>
+    <tr><td>4. UI/E2E</td><td>W6–9</td><td>Full Gherkin suite, POM, sharded Playwright, visual regression.</td></tr>
+    <tr><td>5. CI/CD + AWS</td><td>W8–10</td><td>GitHub Actions workflows, OIDC → AWS, reports to S3, branch protection.</td></tr>
+    <tr><td>6. Hardening</td><td>W11–12</td><td>Flaky-rate budget, self-healing rollout, visual regression, dashboards, runbook.</td></tr>
+  </tbody>
+</table>
+
+<h3>Team adoption</h3>
+<ul>
+  <li>1 framework owner (QA lead) + 1 developer (owner of feature files).</li>
+  <li>Coding conventions doc + PR template (gate: feature file + POM changes).</li>
+  <li>Weekly "what's new in the framework" sync (2h, 15-minute read).</li>
+</ul>
+</div>
+</section>
+
+<!-- ============ 13 RISKS ============ -->
+<section id="risks">
+<div class="wrap">
+<h2><span class="num">13</span>Risks &amp; Mitigations</h2>
+<table>
+  <thead><tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr></thead>
+  <tbody>
+    <tr><td>LLM judge calibration drift</td><td>Gate passes wrong answers</td><td>Judge validation suite; block on drift; keep mode constant</td></tr>
+    <tr><td>Flaky UI tests </td><td>Trained team ignores red builds</td><td>Flake budget; quarantine by KPI; unique per-test data</td></tr>
+    <tr><td>LLM eval cost / latency</td><td>Slow CI, expensive nightly</td><td>Cheap deterministic checks on PR; judged checks nightly; shard</td></tr>
+    <tr><td>Golden-set staleness</td><td>Green on broken answers</td><td>Refresh on product change; stale-golden alert</td></tr>
+    <tr><td>Self-healing masking real bugs</td><td>Silent pass on broken UX</td><td>Intent-anchored heals; human review; heal count KPI</td></tr>
+    <tr><td>Docker image drift</td><td>Non-reproducible CI</td><td>Pin images; cache layers; same compose file everywhere</td></tr>
+    <tr><td>AWS OIDC misconfig</td><td>Leaked keys</td><td>OIDC only; never static keys; IAM role per environment</td></tr>
+    <tr><td>Feature-file divergence</td><td>Stakeholders lose trust</td><td>Doc-driven review; feature file = PR artifact</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<!-- ============ 14 REFERENCES ============ -->
+<section id="refs">
+<div class="wrap">
+<h2><span class="num">14</span>References</h2>
+<ul class="refs">
+  <li><a href="https://github.com/pytest-dev/pytest-bdd">pytest-bdd GitHub repo — Gherkin + pytest</a></li>
+  <li><a href="https://pytest-bdd.readthedocs.io/en/latest/">pytest-bdd docs — fixtures, scenario decorator, target_fixture</a></li>
+  <li><a href="https://www.browserstack.com/guide/pytest-bdd">BrowserStack — Understanding Pytest BDD</a></li>
+  <li><a href="https://istranin.dev/blog/behavior-driven-development-python-pytest-bdd/">Behavior-Driven Development in Python with pytest-bdd — istranin.dev</a></li>
+  <li><a href="https://docs.pytest.org/en/stable/how-to/fixtures.html">pytest docs — fixtures</a></li>
+  <li><a href="https://docs.pytest.org/en/stable/how-to/parametrize.html">pytest docs — parametrize</a></li>
+  <li><a href="https://playwright.dev/docs/docker">Playwright — Docker</a></li>
+  <li><a href="https://playwright.dev/docs/ci">Playwright — Continuous Integration</a></li>
+  <li><a href="https://app.thetestingacademy.com/playwright/learn/playwright-docker/">Testing Academy — Playwright in Docker</a></li>
+  <li><a href="https://playwright.dev/docs/test-sharding">Playwright — Sharding</a></li>
+  <li><a href="https://docs.docker.com/guides/testcontainers-python-getting-started">Testcontainers-Python getting started — Docker docs</a></li>
+  <li><a href="https://kindatechnical.com/microservices-architecture/integration-testing-with-testcontainers.html">Testcontainers integration testing — kindatechnical</a></li>
+  <li><a href="https://python-testing-debugging.com/integration-database-and-service-testing/spinning-up-services-with-testcontainers">Spinning up services with Testcontainers — python-testing-debugging</a></li>
+  <li><a href="https://xtest.io/academy/docker-for-test-environments">Docker for test environments — xtest Academy</a></li>
+  <li><a href="https://helpmetest.com/blog/docker-compose-testing">Testing Docker Compose multi-service setups — HelpMeTest</a></li>
+  <li><a href="https://deepeval.com/docs/metrics-hallucination">DeepEval — Hallucination metric</a></li>
+  <li><a href="https://www.qamadness.com/llm-evaluation-frameworks-compared/">LLM Evaluation Frameworks compared — DeepEval vs Ragas vs Promptfoo</a></li>
+  <li><a href="https://agentopsguide.com/deepeval-vs-ragas-vs-promptfoo/">DeepEval vs Ragas vs Promptfoo (2026) — AgentStack</a></li>
+  <li><a href="https://www.promptfoo.dev/docs/guides/llm-as-a-judge">Promptfoo — LLM as judge evaluation guide</a></li>
+  <li><a href="https://acta.ai/blogs/llm-evaluation-tools-compared">LLM evaluation tools compared — Acta.ai</a></li>
+  <li><a href="https://app.thetestingacademy.com/blog/api-testing-with-python">API testing with Python — The Testing Academy</a></li>
+  <li><a href="https://padding.tech/tutorials/test-an-api-with-pytest-and-schemathesis">Schemathesis + pytest — Padding</a></li>
+  <li><a href="https://qaskills.sh/blog/github-actions-testing-ci-cd-guide">GitHub Actions for test automation — QASkills</a></li>
+  <li><a href="https://qaworkflow.net/blog/github-actions-for-test-automation">GitHub Actions for automated testing — qaworkflow.net</a></li>
+  <li><a href="https://martinfowler.com/articles/practical-test-pyramid.html">The Practical Test Pyramid — Martin Fowler</a></li>
+  <li><a href="https://www.shiplight.ai/api/blog/how-to-implement-self-healing-test-automation/raw">Self-healing test automation — Shiplight</a></li>
+  <li><a href="https://www.astaqc.com/software-testing-blog/ai-test-maintenance-optimization">AI test maintenance — ASTA</a></li>
+  <li><a href="https://www.tricentis.com/learn/self-healing-test-automation">Self-healing test automation — Tricentis</a></li>
+</ul>
+</div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Cisco IQ E2E Test Automation Framework · Deep Research Report</p>
+    <p>Generated 2026-12-02 · Deep Research skill · Sources: official docs + production guides (see References)</p>
+  </div>
+</footer>
+
+</body>
+</html>

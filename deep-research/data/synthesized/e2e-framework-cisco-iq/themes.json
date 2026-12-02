@@ -1,0 +1,131 @@
+{
+  "topic": "Cisco IQ E2E Test Automation Framework",
+  "slug": "e2e-framework-cisco-iq",
+  "subtopics": [
+    {
+      "name": "pytest-bdd BDD",
+      "query": "pytest-bdd best practices BDD Gherkin testing framework",
+      "urls": [
+        "https://github.com/pytest-dev/pytest-bdd",
+        "https://pytest-bdd.readthedocs.io/en/latest/",
+        "https://www.browserstack.com/guide/pytest-bdd",
+        "https://istranin.dev/blog/behavior-driven-development-python-pytest-bdd/",
+        "https://testomat.io/blog/pytest-bdd/",
+        "https://www.testmuai.com/learning-hub/pytest-bdd/",
+        "https://provalab.io/blog/bdd-pytest-bdd-gherkin",
+        "https://qajobfit.com/resources/pytest-bdd-tutorial",
+        "https://qaskills.sh/blog/pytest-bdd-gherkin-tutorial-2026"
+      ]
+    },
+    {
+      "name": "pytest fixtures & config",
+      "query": "pytest fixtures parametrization conftest best practices test architecture",
+      "urls": [
+        "https://docs.pytest.org/en/6.2.x/fixture.html",
+        "https://docs.pytest.org/en/stable/how-to/fixtures.html",
+        "https://qaskills.sh/blog/pytest-best-practices-2026",
+        "https://kindatechnical.com/python/fixtures-conftest-sharing-setup-logic-pytest.html",
+        "https://qaskills.sh/blog/pytest-fixtures-conftest-complete-guide-2026",
+        "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+        "https://www.resumelens.org/blog/python/python-pytest-deep-dive",
+        "https://istranin.dev/blog/pytest-fixtures-parametrization-scalable-tests/",
+        "https://flakytest.dev/guides/pytest-fixtures-best-practices/"
+      ]
+    },
+    {
+      "name": "Playwright best practices",
+      "query": "Playwright Python best practices page object model fixtures CI",
+      "urls": [
+        "https://www.reddit.com/r/Playwright/comments/1hkq4me/page_object_models_in_playwright_pom_in/",
+        "https://provalab.io/blog/playwright-python-page-objects-fixtures-mocking",
+        "https://www.youtube.com/watch?v=WSd6-X-n6P8",
+        "https://testdino.com/blog/python-playwright-tutorial",
+        "https://www.automationdatacamp.com/en/blog-post-playwright-python",
+        "https://qajobfit.com/resources/playwright-python-page-object-model",
+        "https://www.reddit.com/r/QualityAssurance/comments/zmtxt6/playwright_convert_your_page_object_model_pages/",
+        "https://screenshotneo.com/blog/page-object-playwright-python/",
+        "https://eztoolset.com/structuring-playwright-tests-with-the-page-object-model-in-python/"
+      ]
+    },
+    {
+      "name": "Playwright in Docker/CI",
+      "query": "Playwright Docker docker compose testing headless browsers containers",
+      "urls": [
+        "https://playwright.dev/docs/docker",
+        "https://app.thetestingacademy.com/playwright/learn/playwright-docker/",
+        "https://testdino.com/blog/playwright-in-docker",
+        "https://www.reddit.com/r/Playwright/comments/1s8spyv/playwright_in_docker_compose_with_ui/",
+        "https://playwright.dev/docs/ci",
+        "https://github.com/sanity-io/sanity/blob/HEAD/.agents/skills/playwright-best-practices/infrastructure-ci-cd/docker.md",
+        "https://www.oddbird.net/2022/11/30/headed-playwright-in-docker/",
+        "https://github.com/DmitriyG228/playwright-vnc",
+        "https://github.com/aqa-alex/selenwright-browsers",
+        "https://www.browserless.io/blog/run-playwright-in-docker"
+      ]
+    },
+    {
+      "name": "API contract testing (Schemathesis/jsonschema)",
+      "query": "REST API testing best practices pytest",
+      "urls": [
+        "https://app.thetestingacademy.com/blog/api-testing-with-python",
+        "https://padding.tech/tutorials/test-an-api-with-pytest-and-schemathesis",
+        "https://pythonapibuilders.com/scaling-and-operating-production-python-apis/testing-python-apis-with-pytest/"
+      ]
+    },
+    {
+      "name": "Testcontainers backend integration",
+      "query": "Testcontainers Docker integration testing",
+      "urls": [
+        "https://docs.docker.com/guides/testcontainers-python-getting-started",
+        "https://kindatechnical.com/microservices-architecture/integration-testing-with-testcontainers.html",
+        "https://python-testing-debugging.com/integration-database-and-service-testing/spinning-up-services-with-testcontainers"
+      ]
+    },
+    {
+      "name": "LLM evaluation (DeepEval/Ragas/Promptfoo)",
+      "query": "LLM evaluation frameworks",
+      "urls": [
+        "https://deepeval.com/docs/metrics-hallucination",
+        "https://www.qamadness.com/llm-evaluation-frameworks-compared/",
+        "https://agentopsguide.com/deepeval-vs-ragas-vs-promptfoo/",
+        "https://www.promptfoo.dev/docs/guides/llm-as-a-judge",
+        "https://acta.ai/blogs/llm-evaluation-tools-compared"
+      ]
+    },
+    {
+      "name": "GitHub Actions CI/CD",
+      "query": "GitHub Actions CI/CD test automation",
+      "urls": [
+        "https://qaskills.sh/blog/github-actions-testing-ci-cd-guide",
+        "https://qaworkflow.net/blog/github-actions-for-test-automation",
+        "https://qabattle.com/blog/ci-cd-test-automation-github-actions"
+      ]
+    },
+    {
+      "name": "Docker Compose test environments",
+      "query": "Dockerized test automation framework",
+      "urls": [
+        "https://xtest.io/academy/docker-for-test-environments",
+        "https://helpmetest.com/blog/docker-compose-testing",
+        "https://oneuptime.com/blog/post/2026-02-08-how-to-use-docker-for-end-to-end-testing-environments/view"
+      ]
+    },
+    {
+      "name": "Test pyramid & self-healing",
+      "query": "test pyramid + self-healing",
+      "urls": [
+        "https://martinfowler.com/articles/practical-test-pyramid.html",
+        "https://www.shiplight.ai/api/blog/how-to-implement-self-healing-test-automation/raw",
+        "https://www.astaqc.com/software-testing-blog/ai-test-maintenance-optimization"
+      ]
+    },
+    {
+      "name": "Playwright sharding",
+      "query": "Playwright sharding parallel",
+      "urls": [
+        "https://playwright.dev/docs/test-sharding",
+        "https://app.thetestingacademy.com/blog/playwright-parallel-execution"
+      ]
+    }
+  ]
+}
