@@ -88,6 +88,25 @@ cd /path/to/existing/project
 gh repo create my-project --source . --public --push
 ```
 
+### Brand-new local project (private repo)
+
+For a brand-new empty local project, `gh repo create --clone` / `--source` assume existing content — instead create the remote first, then init the local skeleton:
+
+```bash
+gh repo create my-new-project --private
+mkdir -p my-new-project && cd my-new-project
+git init -b main
+git remote add origin https://github.com/$(gh api user --jq .login)/my-new-project.git
+git add -A && git commit -m "chore: initial project skeleton"
+git push -u origin main
+```
+
+Key points:
+
+- `git init -b main` so `main` is the initial branch — without it, the push fails on older git.
+- If `gh` refuses to create the repo or the repo already exists, check `gh repo view <name> --json visibility,isPrivate` before assuming what state it's in; a failed `gh repo create` usually means the name is taken.
+- Commit + push after each completed increment (not only at the end) — the remote is the inspectable source of truth for the work in flight.
+
 **With git + curl:**
 
 ```bash
