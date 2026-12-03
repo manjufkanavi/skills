@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI in the Software Industry — The Honest Ledger</title>
+<style>
+  :root { --bg:#0b0f17; --panel:#131a26; --panel2:#182130; --ink:#e8eef6; --muted:#93a2b6; --acc:#5eead4; --acc2:#7dd3fc; --warn:#fca5a5; --line:#243040; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:Georgia,'Times New Roman',serif; line-height:1.65; }
+  .wrap { max-width:960px; margin:0 auto; padding:48px 24px 80px; }
+  header.hero { position:relative; border:1px solid var(--line); border-radius:18px; padding:44px 40px 40px; background:radial-gradient(1200px 500px at 20% -10%,rgba(94,234,212,.14),transparent 60%),linear-gradient(180deg,#121a28,#0c1220); overflow:hidden; margin-bottom:28px;}
+  header.hero h1 { font-size:2.4rem; line-height:1.15; margin:0 0 14px; letter-spacing:-0.02em; background:linear-gradient(90deg,#fff,#c7f9e8 55%,#a5d8ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .tag { display:inline-block; font-size:.7rem; text-transform:uppercase; letter-spacing:.14em; color:var(--acc); border:1px solid rgba(94,234,212,.35); border-radius:999px; padding:4px 12px; margin-bottom:12px;}
+  header.hero .sub { color:var(--muted); font-size:1.02rem; max-width:60ch; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-top:26px; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 16px; }
+  .stat .num { font-size:1.7rem; font-weight:700; color:var(--acc); font-family:ui-monospace,Menlo,monospace; }
+  .stat .lbl { font-size:.8rem; color:var(--muted); margin-top:4px; }
+  h2 { font-size:1.35rem; letter-spacing:-0.01em; margin:40px 0 14px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+  h2 .no { color:var(--acc); font-family:ui-monospace,Menlo,monospace; font-size:.9rem; margin-right:8px;}
+  h3 { color:var(--acc2); font-size:1rem; text-transform:uppercase; letter-spacing:.12em; margin:22px 0 8px; }
+  ul,ol { padding-left:22px; }
+  li { margin:7px 0; }
+  .callout { border-left:3px solid var(--acc); background:var(--panel); border-radius:0 12px 12px 0; padding:16px 20px; margin:18px 0; }
+  .callout.warn { border-left-color:var(--warn); }
+  .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin:18px 0; }
+  .kpi { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .kpi b { color:#fff; font-family:ui-monospace,Menlo,monospace; font-size:1.15rem; }
+  .kpi span { display:block; color:var(--muted); font-size:.82rem; margin-top:4px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:720px){ .cols{grid-template-columns:1fr;} header.hero h1{font-size:1.8rem;} }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:0 0 14px; }
+  .card h3 { margin-top:0; }
+  .bad { border-left:3px solid #f87171; }
+  .good { border-left:3px solid var(--acc); }
+  .verdict { font-size:1.15rem; font-weight:600; text-align:center; padding:26px 24px; background:linear-gradient(135deg,rgba(94,234,212,.12),rgba(125,211,252,.1)); border:1px solid rgba(94,234,212,.3); border-radius:16px; margin:30px 0; line-height:1.5; }
+  a { color:var(--acc2); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  footer { color:var(--muted); font-size:.78rem; margin-top:36px; border-top:1px solid var(--line); padding-top:16px; }
+  .quote { font-style:italic; color:#cbd5e1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Deep Research · Software Industry</span>
+    <h1>The Dark Side of AI in the SDLC</h1>
+    <p class="sub">What the data actually shows about AI coding tools — and how to use them without killing your skills, your reviews, or your quality bar.</p>
+    <div class="stats">
+      <div class="stat"><div class="num">-19%</div><div class="lbl">METR RCT: AI-assisted tasks took 19% <b>longer</b> than unassisted</div></div>
+      <div class="stat"><div class="num">3.4×</div><div class="lbl">Vulnerable-code rate at 81–100% AI adoption (vs 1–20%)</div></div>
+      <div class="stat"><div class="num">50–67%</div><div class="lbl">AI PRs that pass unit tests would still be rejected by maintainers</div></div>
+      <div class="stat"><div class="num">–17pt</div><div class="lbl">Quiz gap for AI-assisted juniors vs hand-coded (50% vs 67%)</div></div>
+    </div>
+  </header>
+
+  <h2><span class="no">01</span>The honest picture</h2>
+  <p>AI coding tools now accelerate <em>code generation</em> dramatically — but the gains do not survive the pipeline. Measured, not vibes:</p>
+  <div class="kpi-grid">
+    <div class="kpi"><b>+30%</b><span>lines of code generated (Harvard/Jellyfish, ~700+ firms)</span></div>
+    <div class="kpi"><b>+49%</b><span>average PR review time after AI agents introduced</span></div>
+    <div class="kpi"><b>5.3×</b><span>longer review wait for AI PRs (LinearB 2026)</span></div>
+    <div class="kpi"><b>32.7%</b><span>AI PR acceptance rate vs 84.4% for human PRs</span></div>
+    <div class="kpi"><b>+441%</b><span>median review time, Faros 2026 (22k developers)</span></div>
+    <div class="kpi"><b>+53%</b><span>comments per PR · ~2× PRs needing changes</span></div>
+  </div>
+  <div class="callout warn">
+    <b>The punchline:</b> issues/epics resolution rates did <b>not</b> improve after AI introduction. Volume up — delivery flat. The time AI saves in the editor reappears downstream in review queues, more bug reports, and more code churn.
+  </div>
+
+  <h2><span class="no">02</span>Wrong practices engineers are doing</h2>
+  <div class="cols">
+    <div class="card bad">
+      <h3>In the editor</h3>
+      <ol>
+        <li><b>Blind acceptance</b> — reading a plausible diff instead of verifying it</li>
+        <li><b>Direct-answer prompting</b> — skipping the "why" kills debugging/comprehension practice</li>
+        <li><b>Test fabrication</b> — same agent writes code and tests; "all tests pass" treated as assurance</li>
+        <li><b>Vibe coding</b> — shipping code you can't explain or maintain</li>
+        <li><b>Oversized PRs</b> — 2.6× larger diffs gut review quality</li>
+        <li><b>Secrets in prompts</b> — keys/proprietary code leaking to third-party APIs</li>
+      </ol>
+    </div>
+    <div class="card bad">
+      <h3>In the SDLC / governance</h3>
+      <ol>
+        <li>No human-in-the-loop sign-off on AI-generated changes</li>
+        <li>Shadow AI — ungoverned tools, unapproved agents</li>
+        <li>Untraced output — unlabeled commits, unlogged prompts/models</li>
+        <li>AI self-review as a control (same-model checks)</li>
+        <li>Bypassing review because queues are long (+31% no-review merges)</li>
+        <li>Junior devs rushing to AI before building competence</li>
+      </ol>
+    </div>
+  </div>
+  <div class="callout">
+    <b>Security reality check:</b> AI-assisted devs produce <b>3–4× more code but ~10× more security issues</b> — +322% privilege-escalation paths, +153% architectural flaws, +2× sensitive credential exposure (Apiiro). Stanford: assisted developers write <b>less secure</b> code while <b>rating it as safer</b>. Harness 2025: <b>72%</b> of orgs hit a production incident caused by AI-generated code. 50% of heavy AI users report more vulnerabilities since adoption.
+  </div>
+  <div class="callout warn">
+    <b>Junior skill formation (Anthropic RCT, 52 mostly-junior engineers):</b> AI group scored <b>50%</b> on the quiz vs <b>67%</b> for the hand-coded group — the biggest gaps in debugging, code reading, and conceptual understanding: exactly the skills needed to oversee AI output. Juniors with AI support a shift in the <em>way</em> they learn, not just the output quality.
+  </div>
+
+  <h2><span class="no">03</span>Best practices — AI leverage without skill loss</h2>
+  <div class="card good">
+    <h3>For engineers</h3>
+    <ul>
+      <li>Treat AI output as an <b>untrusted draft</b> — read line-by-line, refactor before merge</li>
+      <li>Ask for the <b>"why", not the "what"</b> — request explanations, conceptual follow-ups</li>
+      <li>Keep AI as a <b>lab partner, not ghostwriter</b> — weekly no-AI practice, independent debugging</li>
+      <li><b>Verification-conditioned use</b> — use AI where you can judge the result; ask a human where you can't</li>
+      <li>Debug AI output as your own problem — the best learning comes from fixing it</li>
+    </ul>
+  </div>
+  <div class="card good">
+    <h3>For teams</h3>
+    <ul>
+      <li><b>Human-in-the-loop by default</b> — qualified human review; reviewer ≠ requesting identity</li>
+      <li><b>Small atomic PRs</b> — cap diff size; pause delivery if the queue can't absorb review load</li>
+      <li><b>Independent verification</b> — adversarial/human-written tests, SAST/DAST/SCA as if human-written</li>
+      <li><b>Governance &amp; traceability</b> — tag AI commits, log prompt/model/output, SBOM + license scan, record review evidence</li>
+      <li><b>Least privilege for agents</b> — no direct production push, no admin tokens, sandboxed environments</li>
+      <li><b>Data discipline</b> — no proprietary code/secrets in external prompts; approved models/tools</li>
+      <li><b>Measure the honest bottleneck</b> — time-to-review, change-request rate, bug rate, churn — not lines of code</li>
+      <li><b>Junior-engineer scaffolding</b> — pair juniors with seniors; intentional no-AI practice</li>
+      <li><b>AI for review, not as review</b> — AI flags first, human judges second</li>
+    </ul>
+  </div>
+
+  <div class="verdict">
+    AI is a multiplier on judgment, not a substitute for it.<br><br>
+    <span class="quote">The orgs and engineers who win keep the loop human, keep diffs small and reviews honest, treat generated code as hostile until verified, and deliberately invest in junior skill formation. The rest get the "more code, more bugs, slower reviews" pattern.</span>
+  </div>
+
+  <h2><span class="no">04</span>References</h2>
+  <ul>
+    <li>METR RCT 2025 &amp; 2026 update — arstechnica.com/ai/2025/07/… · metr.org</li>
+    <li>Harvard/Jellyfish (718 firms) — fion.ac/jellyfish.pdf · arstechnica.com/ai/2026/10/…</li>
+    <li>LinearB 2026 Benchmarks — linearb.io/resources/ai-code-review-bottleneck</li>
+    <li>Faros AI — danilchenko.dev/posts/ai-coding-productivity-paradox</li>
+    <li>Apiiro — theregister.com/2025/09/05/ai_code_assistants_security_problems</li>
+    <li>Harness State of AI in SE 2025 — harness.io/blog/ai-devsecops</li>
+    <li>Checkmarx — checkmarx.com/learn/ai-security/ai-in-the-sdlc-impact-tooling-risks-rewards/</li>
+    <li>ACM TOSEM 2025 — arxiv.org/abs/2502.07221</li>
+    <li>Anthropic Trio study — anthropic.com/research/AI-assistance-coding-skills · InfoWorld</li>
+    <li>OWASP Secure Coding with AI (incl. §8 Test Fabrication) — cheatsheetseries.owasp.org</li>
+    <li>ENISA Technical Advisory 2026 draft — enisa.europa.eu</li>
+    <li>GitHub: Human oversight in code review — github.com/resources/insights/…</li>
+    <li>UK Gov guidance v0.4 — assets.publishing.service.gov.uk</li>
+    <li>Singapore AI coding best practices — docs.developer.tech.gov.sg</li>
+    <li>DORA: Managing AI dependency — dora.dev/insights/managing-ai-dependency/</li>
+    <li>METR SWE-bench merge rates — leaddev.com/software-quality/…</li>
+    <li>arXiv 2607.24606 &amp; 2602.03593</li>
+    <li>Forbes Tech Council — forbes.com/councils/forbestechcouncil/2025/03/21/…</li>
+  </ul>
+
+  <footer>Report by Hermes · Deep Research · generated 2026-12-04 · Sources are third-party analyses as listed; figures are as reported, not independently verified.</footer>
+</div>
+</body>
+</html>
