@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qwen4 Smaller Models — Release Status & Expected Sizes</title>
+<style>
+  :root { --bg:#0b0f1a; --card:#131a29; --card2:#1a2335; --ink:#e8edf6; --muted:#9aa7bd; --accent:#6ee7b7; --accent2:#60a5fa; --warn:#fbbf24; --bad:#f87171; --good:#34d399; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.65; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 80px; }
+  header { text-align: center; padding: 48px 20px 32px; border-bottom: 1px solid #22304a; }
+  header .kicker { color: var(--accent2); letter-spacing: 0.18em; text-transform: uppercase; font-size: 11px; font-weight: 700; }
+  h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.15; margin: 14px 0 18px; letter-spacing: -0.02em; }
+  h1 .grad { background: linear-gradient(120deg, #6ee7b7, #60a5fa 60%, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); max-width: 640px; margin: 0 auto; }
+  .badge { display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+  .badge.live { background: rgba(52,211,153,.15); color: var(--good); border: 1px solid rgba(52,211,153,.4); }
+  .badge.pending { background: rgba(251,191,36,.12); color: var(--warn); border: 1px solid rgba(251,191,36,.4); }
+  .meta { margin-top: 22px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  section { margin-top: 44px; }
+  h2 { font-size: 24px; letter-spacing: -0.01em; margin-bottom: 6px; }
+  h2 .no { color: var(--accent2); font-size: 13px; font-weight: 800; letter-spacing: 0.14em; vertical-align: middle; text-transform: uppercase; display: block; margin-bottom: 6px; }
+  h2 + p.lede { color: var(--muted); margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid #22304a; border-radius: 16px; padding: 22px; margin-bottom: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+  .big-number { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; background: linear-gradient(120deg,#6ee7b7,#60a5fa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .big-number small { display: block; font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: 0; margin-top: 6px; -webkit-text-fill-color: var(--muted); }
+  ul.ticks { list-style: none; }
+  ul.ticks li { padding: 8px 0 8px 26px; position: relative; border-bottom: 1px dashed #22304a; }
+  ul.ticks li:last-child { border-bottom: none; }
+  ul.ticks li::before { content: "✓"; position: absolute; left: 2px; color: var(--good); font-weight: 800; }
+  ul.warn { list-style: none; }
+  ul.warn li { padding: 8px 0 8px 26px; position: relative; border-bottom: 1px dashed #22304a; }
+  ul.warn li:last-child { border-bottom: none; }
+  ul.warn li::before { content: "!"; position: absolute; left: 4px; color: var(--warn); font-weight: 900; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid #22304a; vertical-align: top; }
+  thead th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); border-bottom: 1px solid #33415c; }
+  tr:last-child td { border-bottom: none; }
+  td.mono, .mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 13px; }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+  .tag.official { background: rgba(96,165,250,.15); color: var(--accent2); border: 1px solid rgba(96,165,250,.35); }
+  .tag.preview { background: rgba(192,132,252,.15); color: #c084fc; border: 1px solid rgba(192,132,252,.35); }
+  .tag.r { background: rgba(251,191,36,.12); color: var(--warn); border: 1px solid rgba(251,191,36,.35); }
+  .tag.no { background: rgba(248,113,113,.12); color: var(--bad); border: 1px solid rgba(248,113,113,.35); }
+  .tl { list-style: none; }
+  .tl li { position: relative; padding: 0 0 22px 26px; border-left: 2px solid #22304a; margin-left: 8px; }
+  .tl li:last-child { border-left-color: transparent; }
+  .tl li::before { content: ""; position: absolute; left: -8px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent2); }
+  .tl li.live::before { background: var(--good); border-color: var(--good); box-shadow: 0 0 0 4px rgba(52,211,153,.18); }
+  .tl li.pending::before { background: var(--warn); border-color: var(--warn); }
+  .tl .when { font-size: 12px; color: var(--accent2); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .tl .what { margin-top: 4px; }
+  .tl .detail { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .verdict { background: linear-gradient(135deg, rgba(110,231,183,.09), rgba(96,165,250,.09)); border: 1px solid rgba(110,231,183,.3); border-radius: 18px; padding: 26px; }
+  .verdict h3 { font-size: 18px; margin-bottom: 10px; }
+  .verdict p { color: #cfe0d8; }
+  .foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid #22304a; color: var(--muted); font-size: 12px; text-align: center; }
+  .foot a { color: var(--accent2); text-decoration: none; }
+  .note { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 10px; }
+  .kbd { font-family: ui-monospace, monospace; font-size: 12px; background: #1a2335; padding: 2px 7px; border-radius: 5px; border: 1px solid #2a3852; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Deep Research · Qwen4 · Dec 2026</div>
+  <h1>Qwen 4 <span class="grad">Smaller Models</span></h1>
+  <div class="meta">
+    <span class="badge live">Qwen4-Max LIVE · Nov 16, 2026</span>
+    <span class="badge pending">Open weights · not yet released</span>
+  </div>
+  <p class="sub" style="margin-top:18px">Alibaba's Qwen 4 family is only partially out. Here is everything known about the smaller Qwen 4 models — Max vs. Plus vs. Flash vs. 27B — and how confident we can be in the expected sizes.</p>
+</header>
+
+<section>
+  <h2><span class="no">01 · TL;DR</span>Bottom line</h2>
+  <div class="grid2">
+    <div class="card">
+      <div class="big-number">1<small>released model — Qwen4-Max (API-only)</small></div>
+    </div>
+    <div class="card">
+      <div class="big-number">4<small>named tiers — Max · Plus · Flash · 27B</small></div>
+    </div>
+  </div>
+  <ul class="warn" style="margin-top:8px">
+    <li><b>No smaller Qwen 4 model has been released or announced with a date.</b> The only official line is "smaller models coming to open source" — no names, sizes, licence, or date.</li>
+    <li><b>Community-reported names exist</b> (4B, 27B, 35B-A3B) but come from engine pull requests, not official Qwen materials — treat them as likely, not confirmed.</li>
+    <li><b>The 27B is the most probable open-weights tier</b>, but HF repos today are third-party placeholders with zero downloads.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="no">02 · Confidence</span>What's confirmed vs. expected</h2>
+  <table>
+    <thead>
+      <tr><th>Claim</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Qwen4-Max released 16 Nov 2026</td><td><span class="tag official">CONFIRMED</span></td></tr>
+      <tr><td>Qwen4-Max specs: 2.4T total / 71B active, 1M ctx, $1.50 in / $4.50 out</td><td><span class="tag official">CONFIRMED</span></td></tr>
+      <tr><td>Four tiers named at Apsara 22 Sep 2026</td><td><span class="tag official">CONFIRMED</span></td></tr>
+      <tr><td>Open-weight Qwen 4 models (any size)</td><td><span class="tag no">NOT RELEASED</span></td></tr>
+      <tr><td>Qwen4-4B / 27B / 35B-A3B existence</td><td><span class="tag r">UNCONFIRMED — community-reported</span></td></tr>
+      <tr><td>Release date for open weights</td><td><span class="tag no">NOOFFICIAL DATE</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="no">03 · Max</span>Qwen4-Max — the only released tier</h2>
+  <div class="card">
+    <table>
+      <tbody>
+        <tr><td class="mono">model</td><td>qwen4-max (preview: qwen4-max-preview, retired 25 Nov 2026)</td></tr>
+        <tr><td class="mono">architecture</td><td>2.4T-parameter MoE backbone · 71B active per token</td></tr>
+        <tr><td class="mono">context</td><td>1,000,000 tokens (thinking + answer)</td></tr>
+        <tr><td class="mono">modalities</td><td>text, image, video input → text</td></tr>
+        <tr><td class="mono">pricing</td><td>$1.50 / $4.50 per 1M input/output tokens</td></tr>
+        <tr><td class="mono">access</td><td>QwenCloud · Alibaba Cloud Model Studio · OpenRouter · Qoder (0.4× credits)</td></tr>
+        <tr><td class="mono">licence</td><td>Closed weights — not downloadable</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Preview (qwen4-max-preview) was live 11–25 Nov 2026 via Token Plan at $1.50/$4.50; retired Nov 25 with the old ID forwarding to qwen4-max.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">04 · Four tiers</span>Max · Plus · Flash · 27B</h2>
+  <p class="lede">Named on stage at the Apsara Conference 22 Sep 2026 — the same four-tier naming Alibaba reused for Qwen 3.x. Only Max is live.</p>
+  <div class="grid2">
+    <div class="card" style="border-top:3px solid #34d399">
+      <h3 style="font-size:17px;margin-bottom:6px">Qwen4-Max</h3>
+      <p style="font-size:13px;color:var(--muted)">Flagship API model · Released 16 Nov 2026 · 2.4T / 71B active · closed weights</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:17px;margin-bottom:6px">Qwen4-Plus</h3>
+      <p style="font-size:13px;color:var(--muted)">Cheaper hosted middle tier · No specs, no date · likelihood: likely middle-tier hosted model like Qwen3.7-Plus</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:17px;margin-bottom:6px">Qwen4-Flash</h3>
+      <p style="font-size:13px;color:var(--muted)">Low-latency, high-throughput tier · No specs, no date · likely ~125B-ish MoE (Flash-Next lineage)</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:17px;margin-bottom:6px">Qwen4-27B</h3>
+      <p style="font-size:13px;color:var(--muted)">The open-weights / local-deployment tier · No specs, no date · dense 27B expected</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">05 · Expected sizes</span>What the small models likely are</h2>
+  <p class="lede">These are community-reported names from inference-engine pull requests, not official Qwen announcements. Confidence is moderate — but multiple independent PRs point the same way.</p>
+  <table>
+    <thead>
+      <tr><th>Model</th><th>Type</th><th>Architecture</th><th>Est. size (4-bit)</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">Qwen4-4B</td><td>Dense</td><td>mHC + QSA + Gated DeltaNet · tied embeddings</td><td>~3.3 GB (8 GB card)</td><td><span class="tag preview">Reported in PRs</span></td></tr>
+      <tr><td class="mono">Qwen4-27B</td><td>Dense</td><td>Same stack · untied embeddings</td><td>~18 GB (24 GB card)</td><td><span class="tag r">Tier named, not released</span></td></tr>
+      <tr><td class="mono">Qwen4-35B-A3B</td><td>MoE</td><td>256 experts · 8 kept + 1 shared · PLE + MTP</td><td>~22–23 GB (32 GB+ card)</td><td><span class="tag r">Reported in PRs</span></td></tr>
+      <tr><td class="mono">Qwen4-Plus</td><td>Hosted</td><td>Likely between Max and Flash</td><td>—</td><td><span class="tag no">Not announced</span></td></tr>
+      <tr><td class="mono">Qwen4-Flash</td><td>Hosted / efficient</td><td>Likely 125B-ish MoE (Flash-Next)</td><td>—</td><td><span class="tag no">Not announced</span></td></tr>
+    </tbody>
+  </table>
+  <p class="note">3.5B-A3B MoE lineage: Qwen3.8-Flash-Next (Aug 2026) is the architecture preview — 125B total / 6B active + 51B n-gram embedding, 256K context, Qwen Community License 1.0.</p>
+</section>
+
+<section>
+  <h2><span class="no">06 · Timeline</span>When things happen</h2>
+  <ul class="tl">
+    <li><div class="when">26 Aug 2026</div><div class="what">Qwen3.8-Flash-Next open-sourced</div><div class="detail">"An early preview of the architecture used in Qwen4" — 125B total / 6B active, 51B n-gram.</div></li>
+    <li><div class="when">27 Aug 2026</div><div class="what">Design preview of Qwen4 architecture</div><div class="detail">Merged code with <span class="kbd">qwen4</span> identifiers in inference stacks.</div></li>
+    <li><div class="when">22 Sep 2026</div><div class="what">Apsara: Qwen 4 named</div><div class="detail">Max / Plus / Flash / 27B named; no specs or dates at launch. Training confirmed.</div></li>
+    <li><div class="when">23 Oct 2026</div><div class="what">Kernel code lands on main</div><div class="detail">Engine PRs reference qwen4_exp and qwen4.</div></li>
+    <li><div class="when">28 Oct 2026</div><div class="what">Agent-serving code merged</div><div class="detail">qwen4 identifiers in agent stacks.</div></li>
+    <li><div class="when">06 Nov 2026</div><div class="what">Teaser poster</div><div class="detail">"The becoming begins."</div></li>
+    <li><div class="when">11 Nov 2026</div><div class="what">Preview opens</div><div class="detail">qwen4-max-preview via Token Plan, 1M context, text+image+video.</div></li>
+    <li class="live"><div class="when">16 Nov 2026</div><div class="what">Qwen4-Max launches</div><div class="detail">qwen4-max live on QwenCloud · Model Studio · OpenRouter. Smaller models "coming to open source."</div></li>
+    <li><div class="when">21 Nov 2026</div><div class="what">Qoder Qoder retires preview</div><div class="detail">Qoder selector lists Qwen4-Max at 0.4× credits.</div></li>
+    <li><div class="when">25 Nov 2026</div><div class="what">Preview retired</div><div class="detail">qwen4-max-preview retired; old ID → qwen4-max.</div></li>
+    <li class="pending"><div class="when">No date</div><div class="what">Open-weight Qwen 4 models</div><div class="detail">4B / 27B / 35B-A3B (community-reported). No official date announced.</div></li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="no">07 · Timing</span>Possible release window for the small models</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:8px">What the community predicts</h3>
+      <p style="font-size:13px;color:var(--muted)">r/LocalLLaMA compilation (30 Nov 2026): Qwen4-4B, 27B and 35B-A3B in active engine work; quants expected within 1–3 days of Max.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:8px">What the evidence supports</h3>
+      <p style="font-size:13px;color:var(--muted)">No official date. Given Max is out and the preview retired Nov 25, a "coming soon" open-weights release is plausible within days-to-weeks — but treat any specific date as unconfirmed until Alibaba publishes one.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">08 · Roadmap</span>What comes after Qwen 4</h2>
+  <div class="card">
+    <ul class="ticks">
+      <li><b>Qwen 4.5</b> — planned; Apsara press release mentions training stage (no date/params).</li>
+      <li><b>Qwen 5</b> — planned; Apsara press release mentions a 5–10T parameter model (no date/params).</li>
+      <li><b>Roadmap context</b> — Qwen 3.5 small models (0.8B/2B/4B/9B) Feb 2026 · Qwen 3.6 (27B, 35B-A3B) Apr 2026 · Qwen 3.7 hosted-only · Qwen 3.8 (27B, Flash-Next) Aug 2026 · Qwen 4 (Max) Nov 2026.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">09 · Verdict</span>Summary verdict</h2>
+  <div class="verdict">
+    <h3>Qwen 4 smaller models: coming, not yet here</h3>
+    <p>The official Qwen 4 family today is Max only. The named tiers Plus, Flash, and 27B have no specs and no dates. The most likely small-model trio — 4B, 27B and 35B-A3B — is community-reported by engine teams, not Alibaba. Expected sizes: dense 4B/27B, MoE 35B-A3B. Expect the open-weights drop within weeks of the 16 Nov Max launch, not days. Verify on Hugging Face (Qwen org) and Ollama before budgeting time.</p>
+  </div>
+</section>
+
+<div class="foot">
+  Deep research report · Generated 2026-12-03 · Sources: Alibaba Cloud press release · Yotta Labs · Stealth Models · BetterClaw · Traictory · flyx · OmniaKey · r/LocalLLaMA · Qwen LM GitHub<br>
+  <span style="margin-top:8px;display:block">This is a snapshot, not a sourced timeline from Alibaba. No date for open-weight Qwen 4 models has been published by the vendor.</span>
+</div>
+
+</div>
+</body>
+</html>
