@@ -34,12 +34,14 @@ Review an existing project's architecture before committing to more work.
 1. Understand the project (README, architecture docs, code, tests, deployment)
 2. Service inventory audit — classify every dependency as needed/deferred/unnecessary
 3. "One thing" test — find the project's real moat
-4. Alignment review — code vs docs, build vs run, phase breakdown
-5. Deliver verdict: ✅ Good, ⚠️ Tighten, 🎯 Real moat, 📋 Next steps
+4. Alignment review — code vs docs, build vs run, phase breakdown; doc-vs-code drift is itself a top finding (docs describing dead services, promised tables that don't exist, deploy configs living only on the server, repo compose missing the service actually running)
+5. Execute-verification — actually run the app and drive the core user flow end-to-end (auth → create/upload → main action → read-back → error cases); the DB rows after each step are ground truth. Reading-only reviews miss runtime bugs. See `references/execute-verification.md`
+6. Repo hygiene sweep — `git ls-files` for tracked local DBs / .env / build artifacts (a committed DB with real user data needs history purge, not just delete); deployment reproducible from repo? one-off fix_* scripts at root? CI present? do tests touch a real DB or only monkeypatches?
+7. Deliver verdict: ✅ Good, ⚠️ Tighten, 🎯 Real moat, 📋 Next steps as prioritized P0 (verified, runtime-breaking) / P1 (architecture) / P2 (product & hygiene); each finding = mechanism + observed evidence, P0s paired with the minimal fix
 
-**Pitfalls:** Don't just list problems — pair with recommendations. Don't assume minimalism is always right. Distinguish "I would do differently" from "actively harmful."
+**Pitfalls:** Don't just list problems — pair with recommendations. Don't assume minimalism is always right. Distinguish "I would do differently" from "actively harmful". Report only verified bugs — if a probe's result contradicts what the source code says should happen, cross-verify against a real HTTP server before reporting (test harnesses produce phantom failures). A NULL PK without a default raises an SAWarning at insert time and the resulting IntegrityError is often converted into a misleading user error (409 "already exists" for a brand-new identity) — check the rows, not the status code. Frontend demo-data fallbacks silently render fake data on any API failure — the UI "works" while the backend is broken; treat a silent fallback as a finding. **Delegate fallback**: if `delegate_task` fails instantly (HTTP 404: model not found on the spawned model), don't retry the identical delegation — switch to direct bulk inspection (`wc -l` per directory, `rg` for duplication/test detection, targeted reads of the highest-signal files). See `references/architecture-review-pattern.md` for the bulk-first audit recipe.
 
-**See:** `references/architecture-review-pattern.md` for the detailed workflow.
+**See:** `references/architecture-review-pattern.md` for the detailed workflow; `references/execute-verification.md` for the run-the-app probe recipe.
 
 ---
 
@@ -160,6 +162,7 @@ The typical development lifecycle:
 Support files are in this skill's `references/` directory:
 
 - `references/architecture-review-pattern.md` — Full architecture review methodology
+- `references/execute-verification.md` — Run-the-app probe recipe for architecture reviews: env isolation, TestClient `with`-form gotcha, DB-rows-as-truth, real-server cross-verification, repo hygiene sweeps
 - `references/spike-methodology.md` — Spike patterns and verdict formats
 - `references/tdd-patterns.md` — TDD examples and anti-patterns
 - `references/pre-commit-review-pattern.md` — Security scan checklist
