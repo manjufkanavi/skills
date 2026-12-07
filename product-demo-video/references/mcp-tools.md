@@ -58,6 +58,23 @@ Tools are gated by capabilities: **video + tracing tools require `--caps=devtool
    match even though the a11y snapshot shows it as one node, and case matters
    in some engines ("Learn More" ≠ "Learn more").
 
+**Strict mode: a selector matching 2+ elements throws.** `text=…` and
+`:has-text(…)` are real engines that do resolve, but hover/click/fill run in
+strict mode, so text appearing twice fails with "strict mode violation:
+locator(…) resolved to N elements". Marketing/WordPress sites duplicate the nav
+(desktop menu + hidden mobile menu + footer), and `:has-text` matches
+aggregated text *including hidden dropdown children* (one top-level "Services"
+item resolved to 12: itself + submenu + duplicates). Disambiguate with:
+
+- scope to container/position: `#menu-main-menu-1 > li:nth-child(3) > a`
+- unique attribute: `a[href*="photo-1-300x225"]`
+- a unique element type: `h3:has-text("Regulations")` (heading text stays
+  unique even when the same words appear in links)
+
+Probe every target once in-session (same `--script` session, before or after
+`browser_start_video`) before the real pass — a violation found in a probe is
+free to fix; inside a recording it costs a re-record.
+
 **Reliable patterns for flaky/JS-heavy pages:**
 
 - Snapshot first, then act by **ref** from that snapshot (re-snapshot if the
@@ -89,5 +106,6 @@ when `browser_highlight` target resolution fails.
 
 - `browser_wait_for {time: 1.2–2}` between meaningful actions so the viewer sees cause→effect.
 - Hover before clicking (`browser_hover` then `browser_click`) reads as deliberate.
-- Narration drives length: after recording, merge pads/freezes to audio length, so aim to
-  spend roughly the narration duration per scene — don't pad with dead time in the recording.
+- Narration drives length (TTS-first): the audio exists *before* recording; pace
+  the interaction to ≈1.0–1.3× its duration. A >3 s merge freeze means the
+  interaction was too short — add hovers/scrolls, never dead time.

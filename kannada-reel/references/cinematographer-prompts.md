@@ -6,7 +6,7 @@ When generating multiple video clips from separate prompts, each clip can look l
 
 ## Solution: B-Roll Cinematographer with Continuity Rules
 
-Use an LLM (agy/gemini-3.1-pro-high) to generate prompts that enforce **strict visual continuity** across all clips — but for **B-roll footage**, not talking heads.
+Use an LLM (agy/gemini-4-hydrogen-high) to generate prompts that enforce **strict visual continuity** across all clips — but for **B-roll footage**, not talking heads.
 
 ### Continuity Rules (include in prompt)
 

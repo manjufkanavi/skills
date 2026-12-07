@@ -108,6 +108,40 @@ The ansible templates were written AFTER the hand-written compose was deployed. 
 
 **Fix:** Run ansible on a test VM first, or convert the hand-written compose to an ansible template.
 
+## Fail-Open Detection Scripts (mechanism + fix)
+
+A drift/health/deploy-verification script is only as trustworthy as its ability to tell "checked and healthy" from "couldn't check". The most dangerous bug in this class is the **fail-open** script: one that reports success when its probe never actually ran.
+
+### Mechanism
+
+Two compounding mistakes turn an auth/connectivity failure into a false `[OK]`:
+
+1. **Ambient SSH identity.** `ssh user@ip` with no `-i` relies on the operator's `~/.ssh/config` and default key. On a fresh shell, a different account, or a CI runner, auth fails with `Permission denied (publickey)` — but the script never looks.
+2. **Swallowed stderr + unchecked exit code.** A wrapper like `run_ssh() { ssh ... "$@" 2>/dev/null; }` hides the auth error, and if the caller only inspects stdout (or `if [[ $? -ne 0 ]]` is checked against the *wrapper function* rather than the remote command), the function returns an empty string and the check passes. Result: `[OK]` / "no drift" for a host it never reached.
+
+### Rules
+
+1. **Pass an explicit identity file** — resolve it from an env var with a sane default: `SSH_KEY="${IACGENIE_SSH_KEY:-$HOME/.ssh/newvm_key}"` then `ssh -i "$SSH_KEY" -o BatchMode=yes ...`.
+2. **Propagate and check the exit code of every probe** — a probe that cannot reach its target must be a failure, not a pass.
+3. **Distinguish "checked and healthy" from "couldn't check"** — never let an unreachable host default to a green status.
+
+### Correct wrapper shape
+
+```bash
+run_ssh() {
+    ssh -i "$SSH_KEY" -o BatchMode=yes -o ConnectTimeout=10 \
+        -o StrictHostKeyChecking=no "$SSH_USER@$VM_IP" "$@" 2>/dev/null
+}
+
+# Caller MUST branch on the exit code, not just the output:
+if ! run_ssh "test -f /path/to/compose.yml"; then
+    drift_found "compose file missing, or VM unreachable"
+    return 1
+fi
+```
+
+**Verification:** after writing or editing any drift/health/deploy script, run it once against the target and confirm it actually distinguishes a reachable from an unreachable host (e.g. temporarily point it at a bogus IP and confirm it reports failure, not `[OK]`). A script that has never been observed to fail is not known to work.
+
 ## Recommendations
 
 1. **Decide on one compose architecture** and remove duplicates. Document why.

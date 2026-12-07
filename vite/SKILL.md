@@ -22,5 +22,8 @@ See archived `vite-docker-import-resolution/` — resolving ESM import paths, no
 ## Vite Frontend Build Troubleshooting
 See archived `vite-frontend-build-troubleshooting/` — build-cache invalidation, chunk splitting, HMR, and common esbuild/Rollup errors.
 
+## Vite Proxy Configuration
+See `references/vite-proxy-port-mismatch.md` — diagnosing and fixing 404/403 errors when frontend proxy target doesn't match backend port.
+
 ## Support Files
 Archived references/templates/scripts from the absorbed siblings remain recoverable at `~/.hermes/skills/.archive/`.

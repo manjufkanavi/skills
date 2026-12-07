@@ -41,8 +41,8 @@ python3 skills/kannada-cinematographer/main.py --source "ಶಿಶುನಾಳ �
 | `--source` | Named source (agy finds content if possible) | — |
 | `--style` | Visual style: cinematic, theatrical, watercolor, anime, realistic, painterly | cinematic |
 | `--aspect` | Aspect ratio for prompts: "16:9", "9:16", "1:1", "4:3" | "16:9" |
-| `--model` | agy model to use | "gemini-3.1-pro-high" |
-| `--effort` | agy reasoning effort (low, medium, high) | high |
+| `--model` | agy model to use | "gemini-4-hydrogen-high" |
+| `--effort` | NOT supported for effort-in-name models — agy rejects it. Effort is encoded in the model name (low/medium/high/xhigh/max), never passed via `--effort` | — |
 | `--output` | Output directory | `prompts/` |
 | `--force` | Re-generate if prompts.md exists | False |
 

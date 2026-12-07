@@ -142,6 +142,9 @@ PYTHONFAULTHANDLER=1 python -m pdb -c continue script.py
 10. Background process stdout buffering — print() buffers when stdout is not a TTY (background processes, CI, subprocess pipes). Result: agent sees nothing for minutes while the process runs. **Fix**: always use `print(msg, flush=True)` or `sys.stdout.flush()` after important status prints in long-running scripts. Pattern: define `flush_print(msg)` that wraps `print(msg, flush=True)` and use it for ALL progress output.
 11. Sibling subagent file conflicts — when multiple subagents run in parallel, concurrent writes to the same file silently overwrite each other. **Fix**: coordinate file ownership (each subagent writes to its own path), or use file locks, or run sequentially when file writes are involved.
 12. Demo-only auth flow masquerading as production — **pitfall**: a platform's login/signup/callback pages call `loginDemo()` or ignore the auth code from Keycloak, making it look like "auth works" when in fact no real authentication happens. **Symptoms**: login succeeds instantly without network call, callback page has `loginDemo()` hardcoded, backend only exposes `/verify` but no login/signup/refresh endpoints. **Diagnosis**: check every auth path in the frontend for `loginDemo`, mock token creation, or ignored URL parameters. Verify that POST /api/auth/login actually calls the backend (not a local mock). Check if tokens are real JWTs or fake strings like `"demo-token"`. **Fix**: implement real backend auth endpoints (login, signup, refresh), fix the callback to exchange Keycloak code for tokens, replace demo calls with real backend auth in context provider. See `auth-integration` skill for the full migration pattern (references/demo-to-production-auth-migration.md).
+13. **Ownership/permission checks comparing serialized keys must match the adapter's field naming** — comparing `obj.get("ownerId")` when the ORM/DB adapter returns `user_id` (snake_case) fails CLOSED: every legitimate owner gets a 403. Before trusting a 403, grep both the permission helper and the serializer/adapter for the actual key spelling; accept both casings defensively.
+14. **A permission check that catches exceptions and returns False conflates "denied" with "could-not-tell"** — transient backend failures (DB connection drop, timeout) surface as a misleading 4xx (403/401) instead of 5xx. Re-test the same request before treating a 403 as an authz bug: if it succeeds on retry, the cause was transient infra, not permissions. Log the swallowed exception so the two cases stay distinguishable.
+15. **Module-level `from pkg import singleton` captures the pre-init value** — singletons reassigned during app startup/lifespan (broadcast service, DB adapter, cache) bind `None` at import time and every later use hits `NoneType`. Import them LATE (inside the handler/function that uses them) so you read the live rebound name, not the startup snapshot.
 
 ---
 
@@ -251,6 +254,19 @@ const CDP = require("chrome-remote-interface");
 3. The fix is to add React Router (see references/spa-wrong-page-diagnosis.md)
 
 **Reference:** `references/spa-wrong-page-diagnosis.md`
+
+### React Crash: ForwardRef Icons & Conditional Hooks
+
+**Symptom:** Blank page or "Objects are not valid as a React child" error when navigating to certain routes or after state changes.
+
+**Common causes:**
+- Rendering lucide-react/heroicons forwardRef objects directly (`{Icon}` instead of `<Icon />`)
+- Conditional hook calls violating Rules of Hooks (`condition ? useHook() : fallback`)
+- Route/view mappings missing render cases (falls through to default)
+
+**Quick diagnostic:** Enhance error boundaries to capture `componentStack` — pinpoints exact crashing component.
+
+**Reference:** `references/react-crash-diagnosis-forwardref-icons.md` — Detailed patterns, detection heuristics, prevention checklist.
 
 ### MLX LM API Quirks
 

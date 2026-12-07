@@ -41,7 +41,9 @@ Review an existing project's architecture before committing to more work.
 
 **Pitfalls:** Don't just list problems — pair with recommendations. Don't assume minimalism is always right. Distinguish "I would do differently" from "actively harmful". Report only verified bugs — if a probe's result contradicts what the source code says should happen, cross-verify against a real HTTP server before reporting (test harnesses produce phantom failures). A NULL PK without a default raises an SAWarning at insert time and the resulting IntegrityError is often converted into a misleading user error (409 "already exists" for a brand-new identity) — check the rows, not the status code. Frontend demo-data fallbacks silently render fake data on any API failure — the UI "works" while the backend is broken; treat a silent fallback as a finding. **Delegate fallback**: if `delegate_task` fails instantly (HTTP 404: model not found on the spawned model), don't retry the identical delegation — switch to direct bulk inspection (`wc -l` per directory, `rg` for duplication/test detection, targeted reads of the highest-signal files). See `references/architecture-review-pattern.md` for the bulk-first audit recipe.
 
-**See:** `references/architecture-review-pattern.md` for the detailed workflow; `references/execute-verification.md` for the run-the-app probe recipe.
+**See:** `references/architecture-review-pattern.md` for the detailed workflow; `references/execute-verification.md` for the run-the-app probe recipe (§7 covers standalone demo pattern when full-stack hits infra blockers).
+
+**Runtime UI crash diagnosis:** When execute-verification reveals blank pages or React crashes (not just API errors), consult `debugging` skill's `references/react-crash-diagnosis-forwardref-icons.md` for forwardRef icon rendering, conditional hook violations, and route mapping fallthrough patterns. Enhanced error boundary logging (`componentDidCatch` + `componentStack`) is the primary diagnostic technique.
 
 ---
 

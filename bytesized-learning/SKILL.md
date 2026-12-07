@@ -150,6 +150,8 @@ PLAN --> CODE --> RENDER --> STITCH --> KOKORO AUDIO --> REVIEW
 
 ## Project Structure
 
+Build in your own workspace/scratch directory, never inside the skill directory — it is a git checkout, and project artifacts (wavs, clips, renders, final mp4) do not belong there.
+
 ```
 project-name/
   plan.md                # Narrative arc, scene breakdown
@@ -181,6 +183,8 @@ project-name/
 | Supporting label | 0.8s | 0.5s |
 | FadeOut cleanup | 0.5s | 0.3s |
 | "Aha moment" reveal | 2.5s | 3.0s |
+
+**Size scenes to the narration.** After generating TTS wavs, measure each scene's duration; the scene's total animation (reveals + waits) should land within ~1s of the narration, so the freeze hold added by stitching stays short. Long static holds (>2–3s) read as "the video froze" — add reveals or waits to the scene script instead of letting the last frame hang.
 
 ### Typography Scale
 
@@ -338,6 +342,8 @@ self.play(circle.animate.set_color(RED))  # then animate
 | `-qh` (production) | 1920x1080 | 60 | 30-120s/scene |
 
 Always iterate at `-ql`. Only render `-qh` for final output.
+
+For chat-platform delivery (Telegram/WhatsApp), 720p30 is sufficient and renders several times faster than 1080p60; reserve 1080p60 for platform uploads and flagship content.
 
 ## References
 

@@ -2,39 +2,50 @@
 
 ## The Problem
 
-The platform **truncates the middle** of any string containing `sk-tin...` across all tool contexts:
-- Terminal commands: truncated
-- `execute_code` variables: truncated
-- `write_file`: truncated
-- Even file read-backs: truncated
+The platform **masks/truncates the middle** of any string containing `sk-tin...` across all tool contexts:
+- Terminal commands: truncated/masked
+- `execute_code` variables: truncated/masked
+- `write_file`: truncated/masked
 
-The displayed key `sk-tin...dIsE` (44 chars) is the **full literal key** — there is no hidden middle portion.
+**The displayed form `sk-tin...dIsE` is a redacted placeholder, NOT a usable key.** Sending it literally (via curl, subprocess, or variable) returns HTTP 401 `INVALID_API_KEY`. The real 44-char key lives in `~/.bash_profile` and must be read from there.
 
 ## Why This Happens
 
 The platform's display layer strips anything matching the pattern `sk-tin...<suffix>` when it appears as a string literal or variable assignment in tool invocations. It does NOT affect the actual value passed to `urllib` when read from a file.
 
-## Workaround: Read from File
+## Proven Working Pattern (regex-parse `~/.bash_profile`)
 
-**DO THIS:** Write the key to a file and read it back via Python:
+This is the most robust pattern — it doesn't depend on a pre-created `/tmp` file or the env var being present in the subprocess context:
 
 ```python
-# In your skill or script, read from file:
-key = open("/tmp/tf_key_real.txt").read().strip()
-# Now use `key` in urllib requests — it works!
+import re, os, json, urllib.request, urllib.parse
+
+val = None
+for line in open(os.path.expanduser("~/.bash_profile")):
+    m = re.match(r"\s*export\s+TINYFISH_API_KEY=['\"]?([^'\"]+)['\"]?\s*$", line)
+    if m:
+        val = m.group(1).strip()
+assert val and len(val) == 44, f"bad key ({len(val) if val else 0} chars)"
+
+url = "https://api.search.tinyfish.ai?query=" + urllib.parse.quote_plus("your query")
+req = urllib.request.Request(url, headers={"X-API-Key": val})
+with urllib.request.urlopen(req, timeout=20) as resp:
+    data = json.loads(resp.read().decode())
 ```
 
-The key is available via the environment variable `$TINYFISH_API_KEY` (set in `~/.bash_profile`). To persist for repeated use:
+## Alternative: Read from a pre-created key file
 
-```bash
-# Run once to save:
-echo "$TINYFISH_API_KEY" > /tmp/tf_key_real.txt
+If you've already written the key to `/tmp/tf_key_real.txt`:
+
+```python
+key = open("/tmp/tf_key_real.txt").read().strip()
+# Now use `key` in urllib requests
 ```
 
 ## What NOT to Do
 
-- **Don't** try to reconstruct the key by concatenating parts — the "..." IS the literal content
-- **Don't** assume the key is wrong just because `curl` with `sk-tin...dIsE` fails in the terminal — the terminal truncates it before sending
+- **Don't** try to reconstruct the key by concatenating parts — the "..." IS a redaction marker, not literal content
+- **Don't** assume the displayed `sk-tin...dIsE` is a usable key — it's a masked placeholder that returns 401
 - **Don't** store the key as a Python variable in `execute_code` — it gets truncated at assignment time
 
 ## Proven Working Pattern

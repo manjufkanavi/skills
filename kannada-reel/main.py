@@ -98,7 +98,7 @@ def stage_trends(trends_dir: str) -> dict:
 
     result = subprocess.run(
         [sys.executable, str(TRENDING_SCRIPT), "--output", str(trends_path)],
-        capture_output=True, text=True, timeout=60,
+        capture_output=True, text=True, timeout=300,
     )
     print(result.stdout)
     if result.returncode != 0:
@@ -280,7 +280,7 @@ IMPORTANT RULES:
     translated = ""
     try:
         proc = subprocess.run(
-            ["agy", "--model", "gemini-3.1-pro-high", "--effort", "high", "--print", agy_prompt],
+            ["agy", "--model", "gemini-4-hydrogen-high", "--print", agy_prompt],
             capture_output=True, text=False, timeout=300,
         )
         translated = proc.stdout.decode("utf-8").strip() if proc.stdout else ""
@@ -433,7 +433,7 @@ Output ONLY the 12 prompts, one per line, no extra text.
     prompts_text = ""
     try:
         proc = subprocess.run(
-            ["agy", "--model", "gemini-3.1-pro-high", "--effort", "high", "--print", agy_prompt],
+            ["agy", "--model", "gemini-4-hydrogen-high", "--print", agy_prompt],
             capture_output=True, text=False, timeout=300,
         )
         prompts_text = proc.stdout.decode("utf-8").strip() if proc.stdout else ""

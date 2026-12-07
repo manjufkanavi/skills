@@ -974,7 +974,43 @@ docker compose up -d --remove-orphans
 
 ### 12. Docker Compose Port Conflict Debugging
 
-**Symptom:** `docker compose up -d` fails with `Bind for 127.0.0.1:<port> failed: port is already allocated`.\n\n**Root cause:** Multiple services in the compose file try to bind to the same host port. Docker Compose doesn't allow two services to bind to the same host port.\n\n**Common conflicts:**\n| Service 1 | Port | Service 2 | Port | Resolution |\n|-----------|------|-----------|------|------------|\n| Keycloak (admin console) | 9000 | MinIO (API) | 9000 | Change Keycloak to 9002 |\n| Keycloak (app) | 8083 | Keycloak (app) | 8083 | OK (different services) |\n\n**Diagnosis:**\n```bash\n# Check which services are defined in the compose file\ngrep -E '^\\s+\\w+:' docker-compose.yml | head -20\n\n# Check which services use the same port\ngrep -A5 '<service-name>' docker-compose.yml | grep -E 'port|9000'\n```\n\n**Fix:**\n1. **Change one of the port mappings** to a different port (e.g., 9002 instead of 9000).\n2. **Or remove the conflicting service** if it's not needed (e.g., remove the Keycloak admin console if you're using the API only).\n\n**Note:** If the compose template has the conflict, fix the template. If the deployed compose file has the conflict, fix the deployed file directly (or regenerate from the template).\n\n### 12.5 Docker Compose Variable Warnings\n\n**Symptom:** `docker compose up -d` outputs many warnings like: `The "VAR_NAME" variable is not set. Defaulting to a blank string.`\n\n**Root cause:** The `.env` file is not being loaded. Common causes:\n1. The `.env` file is in a different directory than where `docker compose` is run\n2. The `.env` file name is different from the default (Docker Compose looks for `.env` in the current directory)\n3. The file has syntax errors (unquoted special characters)\n\n**Fix:**\n```bash\n# Specify the env file explicitly\ndocker compose --env-file /path/to/.env up -d\n\n# Or set the COMPOSE_ENV_FILE env var\nexport COMPOSE_ENV_FILE=/path/to/.env\ndocker compose up -d\n```\n\n**Note:** When deploying via Ansible, ensure the `.env` file is generated in the correct directory before running `docker compose up`.
+**Symptom:** `docker compose up -d` fails with `Bind for 127.0.0.1:<port> failed: port is already allocated`.
+
+**Root cause:** Multiple services in the compose file try to bind to the same host port. Docker Compose doesn't allow two services to bind to the same host port.
+
+**Common conflicts:**
+| Service 1 | Port | Service 2 | Port | Resolution |
+|-----------|------|-----------|------|------------|
+| Keycloak (admin console) | 9000 | MinIO (API) | 9000 | Change Keycloak to 9002 |
+| Keycloak (app) | 8083 | Keycloak (app) | 8083 | OK (different services) |
+| Backend API | 8000 | Other Python service | 8000 | Change backend to 8001 |
+
+**Diagnosis:**
+```bash
+# Check which services are defined in the compose file
+grep -E '^\s+\w+:' docker-compose.yml | head -20
+
+# Check which services use the same port
+grep -A5 '<service-name>' docker-compose.yml | grep -E 'port|9000'
+
+# Check what's actually using the port on the host
+lsof -i :<port>
+```
+
+**Fix:**
+1. **Change one of the port mappings** to a different port (e.g., 9002 instead of 9000, or 8001 instead of 8000).
+2. **Or remove the conflicting service** if it's not needed (e.g., remove the Keycloak admin console if you're using the API only).
+3. **Or kill the process using the port** if it's a stale process:
+   ```bash
+   # Find the PID using the port
+   lsof -i :<port>
+   # Kill the process
+   kill -9 <PID>
+   ```
+
+**Note:** If the compose template has the conflict, fix the template. If the deployed compose file has the conflict, fix the deployed file directly (or regenerate from the template).
+
+**Prevention:** Always check for port conflicts before deploying. Use `lsof -i :<port>` to verify the port is free before starting services.\n\n**Symptom:** `docker compose up -d` outputs many warnings like: `The "VAR_NAME" variable is not set. Defaulting to a blank string.`\n\n**Root cause:** The `.env` file is not being loaded. Common causes:\n1. The `.env` file is in a different directory than where `docker compose` is run\n2. The `.env` file name is different from the default (Docker Compose looks for `.env` in the current directory)\n3. The file has syntax errors (unquoted special characters)\n\n**Fix:**\n```bash\n# Specify the env file explicitly\ndocker compose --env-file /path/to/.env up -d\n\n# Or set the COMPOSE_ENV_FILE env var\nexport COMPOSE_ENV_FILE=/path/to/.env\ndocker compose up -d\n```\n\n**Note:** When deploying via Ansible, ensure the `.env` file is generated in the correct directory before running `docker compose up`.
 
 **Root cause:** Multiple services in the compose file try to bind to the same host port. Docker Compose doesn't allow two services to bind to the same host port.
 
@@ -1031,12 +1067,36 @@ minio-console:
 - `references/redis-hardening-pitfalls.md` — Redis hardening pitfalls: ACL category names (@save/@slowlog don't exist), RDB version incompatibility, capability requirements, TLS port mapping, data dir permissions under user namespace remapping
 - `references/minio-security-hardening.md` — MinIO hardening: cap_drop ALL + specific cap_add, read_only + tmpfs, CPU limits, Prometheus metrics, healthcheck pattern, Nginx vHost config for API + Console
 
+### Key Pattern: Build Context and COPY Paths
+
+**Pitfall:** `COPY . /app` copies ALL files from the build context directory, not from the stage's WORKDIR. The build context is the directory where docker compose runs from, and `COPY . /app` copies that entire directory into the container.
+
+**Wrong:**
+```yaml
+backend:
+  build:
+    context: .  # Wrong: copies entire parent directory
+    dockerfile: backend/Dockerfile
+```
+
+**Correct:**
+```yaml
+backend:
+  build:
+    context: ./backend  # Must be the directory containing main.py
+    dockerfile: Dockerfile
+```
+
+**CMD paths are relative to WORKDIR inside the container**, not the build context. If `main.py` is at `/app/main.py` in the container, use `CMD ["python", "main.py"]`. If it's at `/app/backend/main.py`, use `CMD ["python", "backend/main.py"]`.
+
+**Prevention:** When creating a multi-stage Dockerfile, always verify:
+- The build context in docker-compose.yml matches the Dockerfile's expectations
+- The CMD uses paths that exist in the container's filesystem
+- `COPY . /app` copies from the build context, not the stage's WORKDIR
+
 ## References
 
-- `references/docker-troubleshooting-pgbouncer-postgres.md` — PgBouncer port quirks (edoburu/pgbouncer ignores PORT env var), PostgreSQL Docker config path behavior, pg_hba.conf trust ordering, UID mismatch fixes, docker cp on mounted paths
-- `references/pgbouncer-read-only-tmpfs-pattern.md` — PgBouncer read_only:true requires tmpfs:/tmp for unix socket; tmpfs on /etc/pgbouncer shadows volume mount; max_connections_per_host is not a valid pgbouncer parameter
-- `references/nginx-rate-limiting-pitfalls.md` — Missing limit_req_zone definition causes nginx crash loop with "zero size shared memory zone" error
-- `scripts/container-health-check.sh` — One-shot health check for Docker containers: status, logs, network, disk usage
+- `references/docker-compose-local-development-patterns.md` — Build context alignment, COPY semantics, and CMD path rules for multi-stage Docker builds
 
 
 ## Consolidated Docker Workflows (absorbed sibling skills)

@@ -49,10 +49,12 @@ cd /Users/manjunathkanavi/.nanobot/workspace/git_clone_dir && /Users/manjunathka
 ```
 
 ### C. Specifying Reasoning Effort (`--effort`)
-Control reasoning depth (`low`, `medium`, `high`):
+Prefer the model name: the high-effort variants bake effort into the model name.
 ```bash
-/Users/manjunathkanavi/.local/bin/agy --add-dir /Users/manjunathkanavi/.nanobot/workspace/git_clone_dir --effort high -p "Refactor authentication system to use JWT refresh tokens"
+# Correct: effort is part of the model name
+agy --model gemini-4-hydrogen-high -p "Refactor authentication system to use JWT refresh tokens"
 ```
+Never pass `--effort high` together with a model whose name already encodes effort (e.g. `gemini-4-hydrogen-high`) — agy rejects it: `error: invalid model selection (--model "..." --effort "high"): --effort is not supported for model "..."`. Also never use stale `gemini-3.1-pro-high` — it no longer exists and is rejected with the same error. Check available models with `agy models`; current valid names: `gemini-4-hydrogen-high|xhigh|medium|low`, `gemini-3.8-flash-high|medium|low`, `claude-sonnet-4-6`, `claude-opus-4-6-thinking`, `gpt-oss-120b-medium`. Use `--effort` only with a plain model name (e.g. `--model claude-sonnet-4-6 --effort high`).
 
 ### D. Specifying Execution Mode (`--mode`)
 - `accept-edits`: Direct execution and file modification mode.

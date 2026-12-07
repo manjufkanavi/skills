@@ -74,6 +74,10 @@ poems/<poet_name>/<poem_name>/
 - **`generate_image`** — Generate artwork from text prompts
 - **`write_to_file` / `view_file`** — File system access
 
+## Current Model Invocation (2026-11)
+
+The valid agy invocation is `--model gemini-4-hydrogen-high` (effort is **encoded in the model name** — never pass `--effort` for a model whose name already encodes effort). Stale names like `gemini-3.1-pro-high` (with `--effort high`) are rejected with `error: invalid model selection ... --effort is not supported`. List live names with `agy models`.
+
 ## Important: agy Usage Rules
 
 1. **Never use `-p` with shell inline single quotes** — agy is an AI coding assistant, not a text generator. Shell single quotes consume the entire prompt. **ALWAYS use stdin piping via Python subprocess.**

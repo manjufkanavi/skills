@@ -1,11 +1,11 @@
 ---
 name: browser
 category: computer-use
-description: Persistent browser powered by Playwright MCP and Lightpanda engine — web navigation, scraping, form-filling, screenshot, and full-page automation.
+description: Persistent browser powered by Playwright MCP and Lightpanda engine — web navigation, scraping, form-filling, screenshot, and full-page automation. Not for screen recording / demo videos — use product-demo-video.
 ---
 
 
-A persistent, non-headless browser skill powered by **Playwright MCP** with **Lightpanda** browser engine. This is the **default browser** for all interactions — every web navigation, scraping, form-filling, and automation task uses this skill automatically.
+A persistent, non-headless browser skill powered by **Playwright MCP** with **Lightpanda** browser engine. This is the **default browser** for all interactions — every web navigation, scraping, form-filling, and automation task uses this skill automatically. **Exception: narrated demo/training videos** — use the `product-demo-video` skill instead: it drives its own headless Chrome, because `browser_start_video` can't record a `--cdp-endpoint`-attached (Lightpanda) session.
 
 ## Architecture
 
@@ -85,6 +85,12 @@ When you ask me to browse a website, fill a form, scrape data, or interact with 
 - `browser_upload_files` — Upload files
 - `browser_press_key` — Press keyboard keys
 - `browser_resize` — Resize viewport
+
+> **Stubborn React widgets** (custom comboboxes, autocomplete, MUI/Radix dropdowns):
+> `fill()`/naive clicks often fail because state is controlled and menus close on blur.
+> Use `pressSequentially` for input, do the whole open→type→select→read sequence in ONE
+> `browser_run_code_unsafe` call, and beware sticky-header occlusion + duplicate
+> `input[type=text]` selectors. See `references/react-widget-automation.md`.
 
 ### Reading
 - `browser_get_markdown` — Extract page content as markdown
@@ -219,7 +225,7 @@ For tasks requiring a fresh state, use the `--isolated` flag. This skill uses **
 
 ## Notes
 
-- This skill is the **default browser** — it is used for ALL web interactions without asking
+- This skill is the **default browser** — it is used for ALL web interactions without asking (**except** narrated demo/training videos → `product-demo-video`)
 - The browser runs in **headed (non-headless) mode** — always visible on screen
 - Session state **persists across restarts** — no need to log in repeatedly
 - Lightpanda provides a fast, lightweight browser engine compatible with Playwright's automation API

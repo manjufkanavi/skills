@@ -44,6 +44,14 @@ Restart Hermes Agent. On startup it will:
 
 You can then use the tools naturally -- just ask the agent to get the current time.
 
+### Adding via CLI from a non-interactive shell
+
+`hermes mcp add <name> --command ... --args ...` connects, discovers tools, then
+prompts `Enable all N tools? [Y/n/select]`. In a non-TTY context (agent terminal
+tool) the prompt is **Cancelled and nothing is saved** — it looks like the add
+completed. Pipe the answer: `echo Y | hermes mcp add ...`. Note `--args` must be
+the last option.
+
 ## Configuration Reference
 
 Each entry under `mcp_servers` is a server name mapped to its config. There are two transport types: **stdio** (command-based) and **HTTP** (url-based).
@@ -340,4 +348,4 @@ Disable sampling for untrusted servers with `sampling: { enabled: false }`.
 - Tool results are returned as JSON with either `{"result": "..."}` or `{"error": "..."}`
 - The native MCP client is independent of `mcporter` -- you can use both simultaneously
 - Server connections are persistent and shared across all conversations in the same agent process
-- Adding or removing servers requires restarting the agent (no hot-reload currently)
+- Adding or removing servers takes effect for new sessions; run `/reload-mcp` in an open session to load the current `mcp_servers` config, or restart the agent

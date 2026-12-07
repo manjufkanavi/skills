@@ -129,3 +129,4 @@ Shared with `voice-bridge` skill:
 - **voice-bridge** — Voice-to-voice conversation pipeline (STT + TTS + LLM)
 - **bytesized-learning** — Manim animations with Kokoro narration
 - **infographic-show** — Infographic videos with Kokoro voiceover
+- **product-demo-video** — Website demo/training videos (Playwright MCP screencast + Kokoro narration)

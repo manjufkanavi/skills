@@ -1008,6 +1008,7 @@ Redirect URIs are stored in a **separate table**, not in `client_attributes`:
 - `references/auth-wrapper-v2-multi-backend.md` — Multi-backend auth wrapper v2: architecture, deployment, troubleshooting
 - `references/auth-wrapper-default-keycloak-url.md` — Default Keycloak URL pitfall in shared auth wrappers
 - `references/docker-pitfalls.md` — Express secure cookie behind reverse proxy, Docker HEALTHCHECK wget full URL, orphan containers, overlay2 permissions
+- `references/backend-jwt-minting-workaround.md` — Mint HS256 JWT using backend's own JWT_SECRET when Keycloak ROPC is disabled (for testing/E2E demos only)
 - `references/keycloak-26-export-fields.md` — Fields removed/renamed in Keycloak 26 realm export
 - `references/keycloak-multi-tenant-setup.md` — Keycloak multi-tenant RBAC architecture
 - `references/keycloak-26-credential-recovery.md` — Admin credential table schema, SQL patterns, password hash generation, admin login failure checklist

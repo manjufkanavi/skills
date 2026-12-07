@@ -13,9 +13,9 @@ Trends → Deep Research → Kannada Script → TTS Audio → Cinematographer (1
 |-------|--------|--------|-------|
 | 1. Trends | `whats-trending/scripts/trending.py` | ✅ Works | Falls back to Google News RSS |
 | 2. Research | `deep-research/deep_research.py` | ✅ Works | Saves to `skills/deep-research/data/synthesized/` |
-| 3. Script | `agy` CLI (gemini-3.1-pro-high) | ✅ Works | Fallback uses google-genai directly |
+| 3. Script | `agy` CLI (gemini-4-hydrogen-high) | ✅ Works | Fallback uses google-genai directly (401 on stale GEMINI_API_KEY) |
 | 4. TTS | `kannada-tts/scripts/synthesize.py` | ✅ Works | Uses Coqui TTS venv, MPS device |
-| 5. Cinematographer | `agy` CLI (gemini-3.1-pro-high) | ✅ Works | Fallback hardcoded prompts |
+| 5. Cinematographer | `agy` CLI (gemini-4-hydrogen-high) | ✅ Works | Fallback: hardcoded B-roll prompts |
 | 6. Video Gen | `video-generation/scripts/generate_video.py` | ⚠️ Partial | Output-dir mismatch (see below) |
 | 7. Stitch | ffmpeg concat | ✅ Works | Depends on 12 clips existing |
 | 8. Telegram | send_message | ✅ Works | Depends on final_reel.mp4 |
@@ -131,5 +131,5 @@ Located at `~/.lmstudio/models/`:
 | Video gen: script not found | FastVideo repo missing | Run `--setup` |
 | Stitch fails: no clips | Stage 6 output mismatch | See Known Failure above |
 | Stitch fails: short video | Missing clips or short TTS | See Duration Too Short above |
-| agy CLI not found | Gemini API not configured | Set `GEMINI_API_KEY` |
+| agy CLI not found/fails | Google account auth | Run `agy agents`; agy uses Google account auth — no `GEMINI_API_KEY` needed (that key only feeds the google-genai fallback) |
 | Telegram send fails | No home channel set | Use `telegram:Chat Name (dm)` |

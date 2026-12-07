@@ -16,6 +16,13 @@
 3. Check `.env` has the right API key
 4. **Copilot 403**: `gh auth login` tokens do NOT work for Copilot API. You must use the Copilot-specific OAuth device code flow via `hermes model` → GitHub Copilot.
 
+### Delegation children fail instantly (all 0.2s, "HTTP 404: model ... not found")
+Every `delegate_task` child dies before its first tool call with `HTTP 404: model <name> not found` and `Model '<name>' isn't available on <provider>`. Root cause: the `delegation.model` in config.yaml names a model the provider doesn't serve. Do NOT retry — every child will fail the same way:
+1. `hermes config get delegation` — check the model/provider.
+2. List what the provider serves: `curl <base_url>/v1/models` (OpenAI-compatible) and confirm the model ID is present.
+3. `hermes config set delegation.model <served-model-id>` then relaunch the fan-out.
+Note: `delegation.model` is inherited by `orchestrator` children too; the main agent's own model is unchanged.
+
 ### Changes not taking effect
 - **Tools/skills:** `/reset` starts a new session with updated toolset
 - **Config changes:** In gateway: `/restart`. In CLI: exit and relaunch.
@@ -79,3 +86,50 @@ hermes config set auxiliary.vision.model <model_name>
 ### "Reset permissions" / auto-approving everything
 See `references/security-privacy.md` — wipe the "Always allow" stores, don't touch yolo mode.
 
+### Model repetition loops (local inference)
+
+When a local model keeps generating degenerate repetition ("Response dominated by repeated text" events in gateway.log), the root cause is usually mismatched sampling parameters.
+
+**Diagnostic workflow:**
+
+1. **Confirm the loop signature:**
+   ```bash
+   grep -i 'repeated text\|repetition\|loop' ~/.hermes/logs/gateway.log | tail -20
+   ```
+   Look for: `🔁 Response dominated by repeated text — stopping the stream mid-loop.`
+
+2. **Check the inference server's actual sampling parameters:**
+   ```bash
+   ps aux | grep <server_name>  # e.g., splash, ollama, vllm
+   ```
+   Or inspect the launchd plist / systemd service file for `--sampling-default` flags.
+
+3. **Compare against the model card's official recommendations:**
+   - Check HuggingFace model card or official docs for recommended temperature, top_p, top_k, min_p, presence_penalty, repetition_penalty.
+   - **Pitfall:** Inference server defaults may differ from model card recommendations. Always check the actual running params rather than assuming defaults.
+
+4. **Check Hermes tool_loop_guardrails:**
+   ```bash
+   hermes config get tool_loop_guardrails
+   ```
+   If `warnings_enabled: false` and `hard_stop_enabled: false`, the guard is disabled.
+
+**Common causes:**
+
+- **Temperature too low** (below model card recommendation) → deterministic sampling gets stuck in repetition loops. Official recommendation is usually 0.7–1.0 depending on mode.
+- **min_p non-zero** when model card says 0.0 → truncates distribution tail, can increase loop risk.
+- **thinking-token-budget too low** → model rushes through reasoning and produces degenerate output. Model cards often recommend 32K–64K for agentic tasks.
+- **presence_penalty=0** in non-thinking mode when model card recommends >0 → presence penalty helps suppress endless repetition.
+
+**Fix:**
+
+1. Update inference server sampling params to match model card recommendations.
+2. Enable Hermes tool_loop_guardrails:
+   ```bash
+   hermes config set tool_loop_guardrails.warnings_enabled true
+   hermes config set tool_loop_guardrails.hard_stop_enabled true
+   ```
+3. Restart the inference server.
+4. Restart Hermes gateway (`/restart` or `/new`).
+
+**Pitfall:** `context_length` in Hermes config must match what the inference server actually supports. A mismatch (e.g., Hermes says 1M but server supports 262K) can cause the server to accept requests it can't handle well, leading to degenerate output.

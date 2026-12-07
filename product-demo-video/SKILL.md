@@ -166,6 +166,10 @@ re-encode ladder, split or shorten instead of uploading.
   ship. (This is the #1 quality complaint — the "it looks like screenshots"
   failure mode.)
 - `--caps=vision,devtools` is required for video tools to exist.
+- **Duplicated text breaks `target`** (WordPress navs duplicate for mobile;
+  `:has-text` counts hidden dropdown items) → strict-mode error mid-recording.
+  Scope selectors to container/position, or use snapshot refs /
+  `browser_evaluate` (references/mcp-tools.md, "How target resolves").
 - Scene 1 records from a blank tab through the URL load; the URL-bar card
   (`concat-final --url`) is the literal "entering the URL" moment.
 - Video is per-page; multi-tab scenes yield suffixed webms.

@@ -205,6 +205,8 @@ def generate_video(
             "--model-root", str(model_path),
             "--mlx-checkpoint", str(model_path),
             "--prompt", prompt,
+            "--width", "480",
+            "--height", "832",
         ])
     elif model_key == "5b":
         cmd.extend([
@@ -213,6 +215,8 @@ def generate_video(
             "--vae-root", str(model_path / "vae"),
             "--prompt", prompt,
             "--fast",
+            "--width", "704",
+            "--height", "1280",
         ])
 
     # Seed

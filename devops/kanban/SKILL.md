@@ -24,6 +24,7 @@ Complete reference for the Hermes Kanban system: orchestrator decomposition, wor
 | [2. Worker](#2-worker-pitfalls-and-examples) | Pitfalls, examples, edge cases |
 | [3. Common Patterns](#3-common-patterns) | Fan-out, pipeline, goal-mode, recovery |
 | [4. Done-Task Verification](#4-verifying-done-tasks) | Infra audit workflow for tasks marked done by workers that crashed |
+| 5. Phase-Based Platform Transformation | references/phase-based-platform-transformation.md | Progressive disclosure pattern for phased platform completion (Phase 0→N) with approval gates |
 | 6. Board Troubleshooting | references/kanban-board-troubleshooting.md | Multi-board operations, switching, comparing, restructuring, graveyard pattern |
 | 8. Board Audit Workflow | references/kanban-audit-workflow.md | Systematic process for auditing kanban task claims against actual source code and VM state |
 | 7. Stuck Task Recovery | references/kanban-stuck-task-recovery.md | Tasks stuck in todo state refusing all CLI operations — workaround and prevention |
@@ -133,6 +134,46 @@ kanban_block(reason="review-required: rate limiter shipped, needs eyes on user_i
 - Complete a task you didn't actually finish — block it instead
 - Mark an infrastructure task `done` without verifying **state persistence** across a reboot — if services go down after a restart, the task can't be un-marked (all terminal states are immutable). See `references/infra-drift-diagnosis.md`.
 
+### CRITICAL: Assessment Budget — Stop Investigating, Start Producing
+
+**Hard rule:** After 3 reads of the same file, 3 identical tool calls, or 3 attempts to gather the same information, you MUST stop and start producing artifacts. Investigation without production is a failure mode, not a strategy.
+
+**Why this matters:** The most common failure on infrastructure tasks is analysis paralysis — reading task bodies, checking VM state, inspecting configs, reviewing policies, and never writing a single line of code or running a single deploy command. This is not "being thorough"; this is stalling.
+
+**The assessment budget:**
+- Read the task body ONCE. Do not re-read it.
+- Assess the current state ONCE (files, VM, services). Do not re-assess.
+- After 3 reads or 3 identical calls, you have enough information. Start producing.
+
+**Production beats assessment:**
+- Writing code > reading code
+- Running a deploy > checking if a deploy would work
+- Creating a file > reading a similar file
+- Making a change > verifying the change was correct
+
+**When you're stuck:**
+- If you've assessed enough, STOP assessing and START producing
+- If you're genuinely blocked (can't proceed), use `kanban_block` with a clear reason — do NOT loop silently
+- If one tool isn't working, try a different tool or method — do NOT repeat the same failing call
+
+**Prevention checklist before each tool call:**
+- "What new information or output will this give me that I don't already have?"
+- If the answer is "nothing new," don't make the call
+- "Am I producing artifacts, or just assessing?"
+- If assessing for 3+ calls with no artifacts, STOP and produce
+
+### Tool Loop Detection
+
+**Symptom:** You're calling the same command repeatedly and getting identical results.
+
+**Cause:** You're investigating without producing deliverables, or you're stuck on a blocker.
+
+**Fix:**
+1. **Stop and assess** — Are you making progress toward the task goal, or just reading?
+2. **Start producing** — If you understand the task, begin implementing. Don't read the same file again.
+3. **Change approach** — If one tool isn't working, try a different tool or method.
+4. **Report the blocker** — If you're genuinely stuck, use `kanban_block` with a clear reason instead of looping silently.
+
 ### Adding Mandatory Rules to Tasks
 
 When all tasks on a board need a standard rule (e.g., "plan → approve → execute"), comment on each task using a variable to avoid shell quoting issues:
@@ -148,10 +189,16 @@ Every infrastructure task should follow the body template in `references/kanban-
 
 1. **Goal** — One-line summary of what the task achieves
 2. **Steps** — Numbered action steps (3-5 per task)
-3. **MANDATORY RULE** — Every infra task must: deploy+verify, document in INFRA-DESIGN.md, commit+push to git
+3. **MANDATORY RULE** — Embed directly in task body (not as comment): "After completion, commit changes to git repository and push to master branch:" followed by exact commands
 4. **Files to modify** — List of files that will change
 
 This ensures consistent, actionable tasks that workers can execute without ambiguity. See `references/kanban-task-body-template.md` for the full template with examples.
+
+**Important distinction:** While you CAN add mandatory rules via `hermes kanban comment`, embedding them DIRECTLY in the task body (during creation) is superior because:
+- Workers see instructions immediately upon claiming task
+- Instructions travel with task archival/history
+- No reliance on remembering to add comments later
+- Cleaner audit trail showing original intent
 
 **Shell pitfall:** Never put single quotes directly inside `--body` or comment text on the CLI. Bash will fail with `unexpected EOF while looking for matching '```. Use escaped double quotes `\\\"` or the variable approach above.
 
@@ -372,7 +419,23 @@ Do NOT claim and execute each separately.
 - **`--body` for kanban create supports multi-line text** — Use `--body "Scope: ...\n\nDeliverables:\n1. ..."` for detailed task descriptions. This becomes the task body visible to workers.
 - **`kanban unblock` before claiming work** — Tasks default to `blocked` status. Use `hermes kanban unblock <task_id>` before a worker can start. The worker cannot proceed while blocked.
 - **`kanban complete --summary` captures context** — Always include a summary with verification results when completing. Future agents reading the board will see what was actually done.
-- **Scope recurring monitors to active tasks, not the full board** — When scheduling a cron job to monitor kanban progress, target only the actively running tasks the user cares about (e.g., specific migration tasks). A full-board scan every 10 minutes is noisy and rarely useful. Ask the user what to monitor, or scope to the subset of tasks marked `running`. A general daily summary (e.g. morning report) is fine; real-time polling should be narrow.
+- **Scope recurring monitors to active tasks, not the full board** — When scheduling a cron job to monitor kanban progress, target only the actively running tasks the user cares about (e.e., specific migration tasks). A full-board scan every 10 minutes is noisy and rarely useful. Ask the user what to monitor, or scope to the subset of tasks marked `running`. A general daily summary (e.g. morning report) is fine; real-time polling should be narrow.
+
+### Phase-Based Platform Transformation Pattern
+
+When users request phased platform completion (e.g., "complete phase 0", "proceed with phase 1"), use **progressive disclosure** with these rules:
+
+1. **Create comprehensive board upfront** — All phases visible immediately (Phase 0-5), giving stakeholders full roadmap visibility
+2. **Execute sequentially by phase** — Complete all tasks in Phase N before advancing to Phase N+1
+3. **Mark tasks done immediately after verification** — Don't batch completions; complete each task as soon as its verification gates pass
+4. **Provide phase completion reports** — After each phase, summarize: files created, code stats, git commits, board progress %, next phase preview
+5. **Wait for user approval before next phase** — Even if technically ready, pause and ask "Ready to proceed to Phase X?" rather than auto-advancing
+
+**Why this works:** Users lose confidence when they can't see progress or don't know what's coming next. Progressive disclosure balances autonomy (doing work) with transparency (showing progress) and control (approving advancement).
+
+**Common pitfall:** Trying to complete entire phases in one massive commit/message. Instead: one task = one atomic commit + immediate kanban completion + brief status update. This creates an auditable trail where every change maps to a specific kanban card.
+
+**Verification gate reminder:** Before marking ANY task done, run the strongest verification the environment allows (compile → import → exercise → test). Cite actual command output in the `--summary`. If verification couldn't run, say so plainly — don't imply success.
 
 - **All terminal states are immutable: `done`, `blocked` too** — Not just `archived`. Once a task reaches `done` (completed) or `blocked` (blocked), you CANNOT revert it to `ready` or reset its status. `hermes kanban reclaim` refuses with "not running or unknown id", and `hermes kanban block/edit` also refuse. The only option is to create new replacement tasks and leave the old ones as dead artifacts on the board. This means **always verify actual infrastructure state before marking any infra task as `done`** — if services go down after a reboot, you can't un-mark the task. See `references/infra-drift-diagnosis.md` for the full pattern.
 
@@ -382,6 +445,8 @@ Do NOT claim and execute each separately.
   finished-but-stuck `blocked` task can be completed directly (then left as-is; its link cannot later
   be reset). See `references/kanban-stuck-task-recovery.md`.
 - **Fresh board strategy when old tasks are stuck** — When a kanban board has accumulated old tasks in terminal states (done/blocked) and you need a clean start, don't fight with immutable tasks. Create a new board (rename `default` or `project-work` to the clean name), create fresh tasks with proper verification gates, and leave old tasks alone. The old tasks will be visible but dead weight. See `references/infra-drift-diagnosis.md`.
+
+- **Board deletion requires hard delete flag** — To permanently delete a board (not just archive it), use `hermes kanban boards delete <slug> --delete`. The `--delete` flag triggers hard deletion of the board directory. Without the flag, boards are archived (moved to `boards/_archived/`). The `default` board cannot be deleted (system protection). Always verify deletion with `hermes kanban boards list` afterward.
 
 - **Manual file cleanup can cause mass rebase conflicts** — When corpus cleanup or similar manual file operations are done locally while the remote has different changes, `git pull --rebase` may produce 45+ rename/delete conflicts. See `references/research-corpus-validation.md#git-rebase-after-manual-cleanup` for the resolution pattern.
 
@@ -407,6 +472,10 @@ Do NOT claim and execute each separately.
 - **User preference: sequential execution over parallel delegation.** When the user says "execute one task at a time" or "no sub agents", respect it completely. Do NOT propose parallel subagent delegation. The kanban board is for task tracking; the orchestrator executes tasks sequentially unless the user explicitly asks for parallel work. This is a HARD constraint from the user, not a suggestion.
 
 - **User preference: commit + push after every completed task.** When the board tracks a git-backed build, `git add` / `git commit` / `git push` right after each task completes — not only at the end. The board state and the remote must stay in lockstep, and the remote is always the inspectable source of truth. One task = one clearly-labeled commit.
+
+  **Evidence gate before `complete`:** the commit is not the completion. Run the strongest verification the environment allows — compile → import/boot → exercise the happy path → real test assertions — and cite the actual command + output in the `--summary`. `py_compile` proving syntax is NOT "verified working"; an import dying on a missing dependency is inconclusive, not a pass. If verification could not run, the summary must say so plainly rather than implying success.
+
+  **Verify the push landed before declaring the task done.** A commit that exists only locally is not a completed push. Check `git remote -v` first — many local clones have NO remote configured; if absent, report "committed locally, no remote" instead of implying a push happened. After `git push`, confirm the remote ref actually moved: `git ls-remote <remote> <branch>` must show the new commit SHA. Clones on different machines can diverge (different commits, different remote protocols/credentials — e.g. SSH on the VM vs HTTPS on the Mac); if the push fails on one machine, switch to the clone that has working credentials rather than leaving the commit local-only, then re-check `git log` on both clones to confirm they are in sync.
 
 - **Service security audit methodology.** When auditing infrastructure services for hardening, use the structured approach in `references/service-security-audit.md`: review Docker Compose config, Ansible role templates, backup scripts, network isolation, security capabilities, and produce findings in Critical/Medium/Good categories with a fix plan. See the full reference for the audit template.\\n\\n- **Board audit workflow.** When auditing kanban task claims against actual source code and VM state, use the structured process in `references/kanban-audit-workflow.md`: list tasks, audit each phase (infrastructure, code, frontend), update tasks with audit comments, and report completion status. See the full reference for the step-by-step process.
 

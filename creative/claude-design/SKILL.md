@@ -611,6 +611,8 @@ Better:
 - test light/dark or variants if present
 - test responsive breakpoints if relevant
 
+**3D / WebGL / canvas artifacts.** You cannot read pixels back from a live WebGL canvas with `getImageData` unless the renderer was created with `preserveDrawingBuffer: true` — a naive sample returns all-black (a false negative that looks like a broken scene). To prove the artifact actually renders, load a TEMP COPY of the file with `preserveDrawingBuffer: true` added to the renderer options, `drawImage` the canvas onto a 2D canvas, and sample a grid of pixels: count non-black pixels and distinct colors. A rendering scene gives non-black ≈ sample count with many distinct colors; delete the temp copy when done. Never claim "verified" from a black readback of the live canvas — and if a vision/screenshot tool is available, still inspect the primary viewport.
+
 If verification is limited by environment, say exactly what was and was not verified.
 
 Never say “done” if the file was not actually written.

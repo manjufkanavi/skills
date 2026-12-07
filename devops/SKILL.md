@@ -38,6 +38,7 @@ Common DevOps operational patterns: cloudflared tunnel routing, nginx reverse pr
 | `references/resume-platform-deployment.md` | Resume platform deployment checklist, architecture, and known issues |
 | `references/shell-escaping-remote-config.md` | Shell escaping patterns for modifying remote config files via SSH |
 | `references/nginx-docker-port-mapping.md` | Docker container port mapping trap: host-facing vs container-internal ports for nginx proxy_pass |
+| `references/multi-environment-separation-planning.md` | Workflow for planning separate dev/prod environments: clone verification, inventory, gap analysis, env abstraction design, phased rollout |
 | `n8n-deployment/` (sub-skill) | n8n v2.x deployment, workflow import via psycopg2, API key auth setup (see `skill_view(n8n-deployment)`) |
 
 ## Cloudflare Tunnel Debugging
@@ -457,6 +458,32 @@ When fixing config on a live VM, always sync the fix back to Jinja2 templates:
 5. Commit both the manual fix (for immediate relief) and the template (for future idempotency)
 
 **Critical pitfall:** The Ansible template and the manually-deployed file must produce identical output. If you use a Jinja2 variable in the template, the VM deployment step must resolve it (e.g., via `sed` substitution).
+
+## Multi-Machine Git Sync (diverged clones)
+
+When the same repo exists as clones on multiple machines (e.g., VM + Mac) and they have diverged, and one machine lacks push credentials:
+
+**Sync pattern:**
+1. Identify which machine has the changes you want to keep
+2. Copy the changed files from that machine to the machine with working credentials:
+   ```bash
+   # Tar the changed directories on the source machine
+   ssh <source> "cd <repo> && tar -czf /tmp/changes.tar.gz <dirs>"
+   # Copy to the target machine
+   scp <source>:/tmp/changes.tar.gz /tmp/
+   # Extract on the target machine
+   cd <repo> && tar -xzf /tmp/changes.tar.gz
+   ```
+3. Commit and push from the machine with credentials
+
+**Critical pitfall:** `git apply` of a patch fails when files have diverged (context lines don't match). When clones have diverged significantly, copy files directly rather than trying to apply a patch. Use `git diff --name-only` to identify what changed, then copy those files.
+
+**Verification:** After syncing, verify both machines are at the same commit:
+```bash
+ssh <machine> "cd <repo> && git log --oneline -1"
+```
+
+**Prevention:** When possible, work on a single branch and push frequently to avoid divergence. If divergence occurs, resolve it immediately rather than letting it accumulate.
 
 ## Nginx Configuration Patterns
 
@@ -1342,6 +1369,20 @@ When exposing a new service/UI on existing multi-service infrastructure, follow 
 - **Database schema not created** — API starts but DB operations fail
 - **MinIO bucket not created** — file uploads return `NoSuchBucket`
 - **Secrets hardcoded in code** — must use `os.getenv()` + OpenBao
+
+## Multi-Environment Separation Planning
+
+**Trigger:** "set up separate dev and prod environments", "mirror all backend services in dev", "dev/prod environment split", "plan environment separation"
+
+**Core method:** `verify-clone → inventory → gap-analysis → env-abstraction-design → phase-plan → decisions`
+
+**⚠️ CRITICAL:** Always verify the repo path exists before reading code. User-specified paths
+may be stale (e.g., `~/.hermes/<repo>/platform` may not exist; the actual clone may live under
+`~/.hermes/git_clone_dir/<repo>/`). When multiple clones exist at different commits, compare git
+state and declare the authoritative one.
+
+See `references/multi-environment-separation-planning.md` for the full workflow including the
+`environments/{dev,prod}/` abstraction pattern, phase breakdown, and decision checklist.
 
 ## Multi-Service Infrastructure Auditing
 

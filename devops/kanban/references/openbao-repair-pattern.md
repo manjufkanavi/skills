@@ -43,6 +43,21 @@ healthcheck:
   test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8200/v1/sys/health | grep -q '\"sealed\":false'"]
 ```
 
+### Issue 2b: Unseal Keys Rejected (HTTP 400) — Stale Key File
+
+**Symptom:** `bao operator unseal <key>` returns HTTP 400 for some keys in the file, while other keys from the same file are accepted (Unseal Progress increments but stays below threshold).
+
+**Root cause:** Multiple `init_keys.json` copies exist on the host (e.g., one in the app directory, another in the raft data directory), and they have diverged — the older copy holds invalid key shares. Also, `bao operator unseal` never accepts keys via stdin ("file descriptor 0 is not a terminal") — the key must be a positional argument.
+
+**Fix:**
+1. Find all copies: `find /home -name "init_keys.json" 2>/dev/null`
+2. Compare the `generated_at` field — use the newer file
+3. Pass the key as a positional argument, never via stdin:
+```bash
+docker exec -e BAO_ADDR=http://127.0.0.1:8200 iacgenie_openbao bao operator unseal "$KEY"
+```
+4. Verify seal status after each key: `bao status` → `Sealed false`
+
 **Diagnostic:**
 ```bash
 docker exec iacgenie_openbao bao operator list-seal-status -address=http://127.0.0.1:8200

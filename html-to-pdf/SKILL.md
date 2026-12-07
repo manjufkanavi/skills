@@ -141,6 +141,8 @@ node scripts/html2pdf.playwright.mjs input.html output.pdf Letter '{"top":"0.72i
 
 9. **Vision tool hallucination** — When converting/verifying a report, the vision tool may describe a *completely different, fabricated* document (it once reported a "Cloud Computing" report, then a "Global Macro Risk Report", for a single Solvarch PDF). **Trust programmatic ground truth, not the vision tool:** verify with pymupdf text extraction (`page.get_text()`) and pixel-color counts (confirm paper/ink/accent hex are present in the right proportions). See `references/bits-wilp-report-format.md` for the verification recipe. If the vision tool is *unreachable* (repeated connection errors), that programmatic suite — span bboxes, fill rects, pixel sampling — is the complete verification on its own; proceed without blocking on vision.
 
+10. **Bundled `html2pdf.playwright.mjs` cannot find a browser on this machine** when the only `playwright-core` comes from `/opt/homebrew/lib/node_modules/@playwright/mcp/node_modules/playwright-core` — the script's bare `chromium.launch()` cannot resolve a browser executable, so it dies silently. Launch with an explicit `executablePath` (the cached binary at `~/Library/Caches/ms-playwright/chromium-<rev>/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`, or pass `CHROMIUM_PATH` to the bundled script — it now honors it). With `preferCssPageSize: true`, always assert the output page rect with pymupdf (A4 ≈ 595.92×841.92pt) and confirm no text span bleeds past the right margin before trusting the PDF.
+
 - [4. DESIGN.md Token Spec (design-md)](#4-designmd-token-spec-design-md)
 
 ---

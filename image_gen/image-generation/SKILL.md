@@ -51,6 +51,19 @@ For multi-person scenes: describe each person in the prompt, or use the 9B model
 
 See `references/multi-ref-limitations.md` for full details and working approaches.
 
+## Batch Generation (many images)
+
+For lists of items (destinations, states, characters, etc.) — preferred over one-by-one CLI calls:
+
+1. Write a `prompts.txt` — one `Name|full prompt` per line (no pipes inside the prompt).
+2. Run in the background so the session isn't blocked:
+   `python3 scripts/batch_generate.py --prompts prompts.txt --outdir <outdir> --width 1024 --height 768`
+   with `terminal(background=true, notify=true)`; wait once (`process_manage wait`) — waits clamp to ~180s, so rely on the completion notification for long runs rather than polling.
+3. Verify with `ls *.png` + `file *.png` (dims/validity) before sending — do NOT send a batch that includes failed/missing PNGs.
+4. Send the PNGs with `MEDIA:/absolute/path/to/file` lines in the reply (images send as photos).
+
+The script slugifies names (`A/B&C` → `A_B_C`), fails loudly on missing/zero-byte outputs, and prints `DONE: x/y succeeded` plus a FAILED list. Peak memory was ~15.4 GB per image at 1024×768 (4B, quantized 8) on a 64 GB Mac.
+
 ## CLI Usage
 
 ### Basic Text-to-Image
@@ -291,6 +304,7 @@ mflux-generate-flux2 --model flux2-klein-4b --prompt "test" --output /tmp/test.p
 ### Linked Files
 
 - `scripts/generate_image.py` — Reusable Python script for image generation
+- `scripts/batch_generate.py` — Batch-generate images from a `Name|prompt` list (slugify, mflux CLI, verify outputs)
 - `references/multi-ref-limitations.md` — FLUX.2 multi-reference is NOT multi-person composition; working approaches and model quality comparison
 
 ## Tips

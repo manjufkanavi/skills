@@ -31,7 +31,9 @@ const url = pathToFileURL(abs).href;
 
 let browser;
 try {
-  browser = await chromium.launch();
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || undefined,
+  });
   const page = await browser.newPage();
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400); // let fonts/layout settle

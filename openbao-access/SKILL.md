@@ -145,6 +145,8 @@ bao secrets enable -path=iacgenie kv-v2
 | LightSerp | `lightserp/kv/` | kv-v2 |
 | TerraGenius | `terraform/kv/` | kv-v2 |
 
+**Raw HTTP API (when scripting against the API directly):** the read path MUST include the `data/` segment — `GET /v1/<mount>/data/<path>`. Omitting it returns `"data": null` with the warning "Invalid path for a versioned K/V secrets engine". The response nests the secret in a double envelope: `resp["data"]["data"]` holds the actual fields, `resp["data"]["metadata"]` holds version metadata. When generating env files from KV, iterate the mount paths and read `data.data` — never assume a flat single-`data` response.
+
 ### IaCGenie (iacgenie/kv)
 - `services/iacgenie` — Backend app credentials
 - `services/postgres` — PostgreSQL DB

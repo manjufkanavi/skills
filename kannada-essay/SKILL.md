@@ -38,14 +38,15 @@ python3 skills/kannada-essay/main.py --topic "Love and Spirituality in Modern Ti
 | `--role` | agy agent role override | *Default essayist role* |
 | `--style` | Essay style: philosophical, analytical, descriptive, narrative, reflective | philosophical |
 | `--length` | Target word count (~500 = 3min read) | 500 |
-| `--model` | agy model to use | "gemini-3.1-pro-high" |
-| `--effort` | agy reasoning effort (low, medium, high) | high |
+| `--model` | agy model to use | "gemini-4-hydrogen-high" |
+| `--effort` | NOT supported for effort-in-name models — agy rejects it. Effort is encoded in the model name (low/medium/high/xhigh), never passed via `--effort` | — |
 | `--output` | Output directory | `essays/` |
 | `--force` | Re-generate if file exists | False |
 
 ## Model Notes
 
-- Uses **Gemini 3.1 Pro** with **high reasoning effort** for deeper thinking via `<think>` tags.
+- Uses **Gemini 4 Hydrogen (High)** via `--model gemini-4-hydrogen-high` for deeper thinking via `<think>` tags.
+- Do NOT pass `--effort` — effort is baked into the model name.
 - The model deliberately thinks through the topic before writing, considering cultural, spiritual, and philosophical dimensions.
 
 ## Output

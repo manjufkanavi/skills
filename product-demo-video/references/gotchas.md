@@ -109,6 +109,12 @@ programmatically:
   (bar text present).
 - Compare stats across scene frames — near-identical frames mean the same page
   was recorded twice (a navigation failed).
+- Motion check for the "looks like screenshots" defect: extract consecutive
+  frames through each scene and take the mean abs diff (PIL
+  `ImageChops.difference`) between neighbors. Scroll/click beats differ strongly
+  (mean ≫ 5); hover-only beats can be small (a few-tenths — small region);
+  a run of ≈0 diffs = frozen segment = re-record that scene. Title/URL-bar
+  cards are intentionally static — expect ≈0 there only.
 - Audio: `ffmpeg -i final.mp4 -af volumedetect -f null -` → `mean_volume`
   ≈ -20 to -25 dB for narration; near -91 dB = silent track.
 - ffprobe the final file: h264 + aac + yuv420p, else Telegram won't play it inline.

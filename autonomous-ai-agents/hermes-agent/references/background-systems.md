@@ -20,6 +20,13 @@ Spawn a subagent with an isolated context + terminal session.
   parent process exits, the child is lost. For work that must outlive
   the process, use `cronjob` or
   `terminal(background=True, notify_on_complete=True)`.
+- **Long-running background fan-outs: report progress, don't go silent.**
+  When dispatching background delegations the user is waiting on, check
+  `delegate_task(action='list')` + the live transcript tail
+  (`tail -2 <live_transcript>`) every ~2-3 min and give a one-line status
+  line so the user knows the agents are alive and what they're doing.
+  "Running" plus no transcript activity for several minutes means the
+  model is generating slowly — say that, don't claim the agents stalled.
 
 Config: `delegation.*` in `config.yaml`.
 

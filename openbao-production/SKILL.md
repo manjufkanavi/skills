@@ -587,15 +587,18 @@ When all KV engine paths return `{}` or empty, it means **KV bootstrapping was n
 ### Cloudflare Tunnel KV v2 Listing Failure
 The Cloudflare tunnel (`https://vault.iacgenie.com`) works for health checks, auth listing, and mount listing, but **returns 404 for KV v2 listing endpoints** — even with a valid root token and root policy. Affected: `GET /v1/{mount}` with `X-Vault-List: true`, `GET /v1/{mount}/list`, `GET /v1/{mount}/metadata`. Root cause: Nginx reverse proxy + Cloudflare tunnel may rewrite/strip headers and paths for non-standard routes. Solution: See `references/openbao-kv-list-remote-pattern.md` for the reliable SSH → docker exec pattern.
 
-### Multiple init_keys.json Files with Different Keys (CRITICAL)
+### Multiple init_keys.json files with different keys (CRITICAL)
 
-This deployment has THREE copies of `init_keys.json` with DIFFERENT unseal key sets. The backup script reads from the wrong one (stale keys), causing unseal to fail with `"cipher: message authentication failed"`:
+Multiple copies of `init_keys.json` can exist at different paths, each with a different set of unseal keys. Which file holds the **currently valid** keys changes over time as files get regenerated during re-initializations.
 
-- `/home/mkanavi/docker/iacgenie/openbao_raft/init_keys.json` — stale keys (`Ji1h...`)
-- `/home/mkanavi/docker/iacgenie/data/openbao_raft/init_keys.json` — working keys (`WM3H...`)
-- `/home/mkanavi/docker/iacgenie/init_keys.json` — working keys (`WM3H...`)
+**Never trust a static table or documentation** about which file is authoritative. Always verify empirically by testing the keys:
 
-**Fix:** When unseal fails with decryption errors, check ALL `init_keys.json` files on the VM. The keys mounted into the container (`data/openbao_raft/`) are authoritative. See `references/openbao-init-keys-location.md` for the full diagnostic procedure.
+1. Submit each file's keys to `/v1/sys/unseal` and check the response
+2. The file whose keys are accepted (no HTTP 400, `sealed` progresses toward `false`) is the valid set
+3. Check the `generated_at` field — newer files are more likely to hold current keys, but this is not guaranteed
+4. Verify key lengths — each key in `unseal_keys_b64` should be exactly 44 characters (base64-encoded 32 bytes)
+
+See `references/openbao-init-keys-location.md` for the full diagnostic procedure.
 
 ### OpenBao Config File Lives in TWO Locations (CRITICAL — 2026-08-14)
 

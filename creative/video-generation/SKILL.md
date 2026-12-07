@@ -3,8 +3,7 @@ name: video-generation
 description: >-
   Generate 5-second text-to-video clips using FastMetal-QAD models (1.3B and 5B)
   — MLX-native on Apple Silicon, no ComfyUI needed. Downloads models via hfdl,
-  runs inference via FastVideo's Python scripts. Supports both entry-tier (480p,
-  ~53s) and mid-tier (720p, ~55s) models.
+  runs inference via FastVideo's Python scripts. Supports both entry-tier (480p) and mid-tier (720p) models. Observed generation time ~100-115s per clip (1.3B).
 version: 1.1.0
 author: Hermes Agent
 license: MIT
@@ -36,11 +35,11 @@ MLX-native, no ComfyUI, no server — just Python scripts running directly on Me
 ## Quick Commands
 
 ```bash
-# Generate a 5-second video (default: 1.3B model, 480p, ~53s)
+# Generate a 5-second video (default: 1.3B model, 480x832 portrait, ~100-115s observed)
 cd ~/.hermes/skills/creative/video-generation
 python3 scripts/generate_video.py --prompt "a cat sitting on a windowsill"
 
-# Generate with 5B model (720p, ~55s, higher quality)
+# Generate with 5B model (720p portrait, ~100s+, higher quality)
 python3 scripts/generate_video.py --prompt "a cat sitting on a windowsill" --model 5b
 
 # Custom seed and output directory
@@ -63,11 +62,11 @@ python3 scripts/download_models.py --verify     # Verify downloaded models
 
 | Flag | Model | Resolution | DiT Size | Peak RAM | Gen Time | Best For |
 |------|-------|-----------|----------|----------|----------|----------|
-| `--model 1.3b` (default) | FastMetal-1.3B-QAD | 448×832 (480p) | ~1.5 GB | 3.2 GB | ~53s | Speed, fanless MacBook Air |
-| `--model 5b` | FastMetal-5B-QAD | 704×1280 (720p) | ~5 GB | 6.8 GB | ~55s | Quality, MacBook Pro / Studio |
+| `--model 1.3b` (default) | FastMetal-1.3B-QAD | 480×832 (480p, portrait) | ~1.5 GB | 3.2 GB | ~100-115s (observed) | Speed, fanless MacBook Air |
+| `--model 5b` | FastMetal-5B-QAD | 704×1280 (720p, portrait) | ~5 GB | 6.8 GB | ~100s+ (observed) | Quality, MacBook Pro / Studio |
 
 Both models produce ~5-second clips at 16 fps using 3-step DMD2 distillation.
-Actual times are ~2× faster than documented benchmarks due to `--fast` flag (RIFE upsample + resolution optimization).
+Observed times are ~2x the documented benchmarks (~53s) — budget for ~100-115s/clip.
 
 ## Setup Workflow
 
@@ -185,7 +184,7 @@ Models are stored at `~/.lmstudio/models/` (flat structure, not nested):
 | `FastVideo repo not found` | Clone: `git clone https://github.com/hao-ai-lab/fastvideo.git ~/.studio/FastVideo` |
 | `Model not found` | Run: `python3 download_models.py --1.3b` or `--5b` |
 | `Missing dependency` | Run: `python3 generate_video.py --setup` |
-| `OOM / Out of memory` | Use `--model 1.3b` (lower memory) or reduce resolution |
+| `OOM / Out of memory` | Use `--model 1.3b` (lower memory) or reduce resolution. If 1.3b fails with Metal command-buffer "Insufficient Memory", switch to `--model 5b` (uses `--fast`) |
 | `Git clone failed` | URL is `https://github.com/hao-ai-lab/fastvideo`, NOT `FastVideo/FastVideo` |
 | `FileNotFoundError: transformer/config.json` | Create workaround: `mkdir -p <model>/transformer && cp <model>/mlx_dit.json <model>/transformer/config.json` |
 | `Generation script not found` | Ensure FastVideo repo has `examples/inference/basic/` directory |
@@ -221,6 +220,16 @@ ffmpeg -i output.mp4 -i narration.mp3 \
 - Re-encode audio to stereo AAC for MP4 compatibility: `aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo`
 - Use `-c:v copy` in step 2 to avoid re-encoding the video
 
+### Metal "Insufficient Memory" on 1.3b — fall back to 5b
+
+**Problem:** The 1.3b model can fail with `libc++abi: terminating due to uncaught exception ... [METAL] Command buffer execution failed: Insufficient Memory (00000008:***)` during the denoise pass, even with 27 GB+ of free RAM and `memory_pressure` reporting ~43% free. This is not a `1.3b`-inherent bug — it is an unstable Metal command-buffer allocation on this machine, consistent across retries.
+
+**Fix:** Do NOT keep retrying 1.3b. Switch to `--model 5b` (which runs `--fast` with lower-resolution denoising) and verify the MP4 with `ffprobe`. Observed: 1.3b fails 3/3 times while 5b completes in ~138s (~5s @24fps, 121 frames, 704×1280).
+
+### Landscape-by-Default vs Portrait (CRITICAL for vertical reels)
+
+The FastVideo inference scripts (`mlx_wan_prompt_to_video.py` / `mlx_wan22_generate.py`) default to **landscape 832×480** (`--height 480 --width 832`) — NOT the vertical 9:16 the skill documents (1.3b: 448×832; 5b: 704×1280). `generate_video.py` currently passes `--width 480 --height 832` (1.3b) / `--width 704 --height 1280` (5b) explicitly — if you revert them, clips come out landscape and a stitched 9:16 reel looks broken.
+
 ### Output Directory Mismatch (CRITICAL for pipeline use)
 
 **Problem:** The FastVideo inference scripts (`mlx_wan_prompt_to_video.py`, `mlx_wan22_generate.py`) write output to a hardcoded `video_samples/` directory inside the FastVideo repo (`~/.studio/FastVideo/video_samples/`), NOT to the `--output-dir` parameter.
@@ -255,6 +264,16 @@ See `references/pipeline-output-mismatch.md` for the full debugging transcript a
 
 - **hf-fast-download** — Model downloading via hfdl (multi-threaded, bandwidth-aware)
 - **comfyui** — ComfyUI-based video generation (Wan 2.1, Hunyuan, etc.) — use when you need ComfyUI features
+
+## Dependent Skills (delegate to this skill)
+
+FastMetal-QAD callers — these skills shell out to this skill's `generate_video.py` and should be preferred for multi-clip pipelines:
+
+- `disney-pixar-video-generation` — delegates video rendering to this skill
+- `movie-maker` — orchestrates this skill for scene-clip generation
+- `kannada-reel` — delegates 12×5s B-roll clips to this skill
+
+Note: the similarly-named `video-gen` skill uses **Wan 2.1 via ComfyUI**, NOT FastMetal — do not confuse it with this skill.
 
 ## References
 

@@ -45,7 +45,7 @@ Note: `assignee` can be `None` — always use `.get('assignee') or '(unassigned)
 
 ### Old vs. fresh boards
 
-A common pattern: the original planning board has coarse-grained PHASE tasks (e.g., PHASE 3) that are hard to track, while a fresh board has granular sub-tasks (e.g., PHASE 3.1, 3.2, 3.3). The fresh board typically has more completed tasks and is the source of truth.
+Common pattern: the original planning board has coarse-grained PHASE tasks (e.g., PHASE 3) that are hard to track, while a fresh board has granular sub-tasks (e.g., PHASE 3.1, 3.2, 3.3). The fresh board typically has more completed tasks and is the source of truth.
 
 | Aspect | Old (default) board | Fresh (project-work) board |
 |--------|---------------------|---------------------------|
@@ -53,9 +53,20 @@ A common pattern: the original planning board has coarse-grained PHASE tasks (e.
 | Task count | Often stale blockers from failed workers | Clean, current work state |
 | Completion rate | Lower (tasks block but work may have moved on) | Higher (matching actual progress) |
 
+### Board deletion requires hard delete flag
+
+To permanently delete a board (not just archive it), use the `--delete` flag:
+
+```bash
+hermes kanban boards delete <slug> --delete
+```
+
+Without `--delete`, the board is archived (moved to `boards/_archived/`) rather than deleted. The `default` board cannot be deleted (system protection). Always verify deletion with `hermes kanban boards list` afterward.
+
 ### Recommended pattern when scope changes
 
 1. **Don't fight immutable tasks** — once `done` or `blocked`, you cannot revert. Leave them as dead artifacts.
-2. **Create a fresh board** — `hermes kanban boards rename default <new-name>` or `hermes kanban boards rename project-work <project-name>`.
-3. **Migrate scope** — create new tasks on the fresh board with proper verification gates; don't try to relink or reuse old tasks.
-4. **The old board becomes a graveyard** — visible but dead weight. This is expected.
+2. **Delete old boards with `--delete`** — use `hermes kanban boards delete <slug> --delete` for permanent removal.
+3. **Create fresh boards** — `hermes kanban boards create <name>` for new projects.
+4. **Migrate scope** — create new tasks on the fresh board with proper verification gates; don't try to relink or reuse old tasks.
+5. **The old board becomes a graveyard** — visible but dead weight. This is expected.

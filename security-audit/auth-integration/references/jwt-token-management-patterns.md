@@ -155,9 +155,9 @@ class TokenRevocationStore:
         )
 ```
 
-## Graceful Secret Rotation (Key Management)
+### Graceful Secret Rotation (Key Management)
 
-### Problem: You need to rotate JWT_SECRET without invalidating all existing tokens.
+#### Problem: You need to rotate JWT_SECRET without invalidating all existing tokens.
 Solution: support multiple secrets with fallback verification order.
 
 ```python  
@@ -186,11 +186,116 @@ def rotate_secret(new_primary, old_primary):
     os.environ["JWT_GRACE_SECRETS"] = old_primary
     
     # 2. Set new primary  
-    os.environ["JWT_SECRET"] = new_primary  
+    os.environ["JWT_SECRET"] = new_primary
     
     # After 15 minutes (max JWT lifetime), old tokens expire naturally
     // Clear grace secrets: os.environ["JWT_GRACE_SECRETS"] = ""  
 ```
+
+## Dual-Path Token Verification (Local + Provider Tokens)
+
+### When You Need This
+Platforms that integrate external IdPs (Keycloak, Okta, Auth0) often face this scenario:
+1. User authenticates via IdP (OAuth/OIDC flow)
+2. Backend exchanges IdP code for tokens, validates them
+3. Backend issues its OWN local JWT (HS256) for session management
+4. Frontend stores local JWT and sends it to protected endpoints
+5. Some endpoints may ALSO receive raw IdP tokens (rare, but possible)
+
+**Verification Endpoint Must Handle Both Formats**
+
+### The Problem
+If `/api/auth/token/verify` ONLY uses provider-specific verification (e.g., Keycloak JWKS lookup):
+- Local HS256 JWTs FAIL with "Incorrect key type" or "No matching key found for kid: None"
+- Because local JWTs have NO `kid` header and are signed with HMAC, not RSA
+
+### Solution: Try Local First, Fall Back to Provider
+```python
+from utils.jwt_utils import verify_token as verify_local_jwt
+from auth_providers.factory import create_auth_provider
+
+async def verify_token_endpoint(token: str):
+    # PATH 1: Verify as LOCAL JWT (fast path, most common)
+    try:
+        payload = verify_local_jwt(token)  # Uses JWT_SECRET + HS256
+        user = {
+            "uid": payload.get("sub"),
+            "email": payload.get("email"),
+            "role": payload.get("role", "user"),
+        }
+        return {"valid": True, "user": user}
+    except Exception as e:
+        logger.debug(f"Local JWT verification failed, trying provider: {e}")
+    
+    # PATH 2: Fall back to PROVIDER-specific verification (slow path)
+    provider = create_auth_provider(os.getenv("AUTH_PROVIDER", "keycloak"))
+    result = await provider.verify_token(token)
+    
+    if result.success:
+        return {"valid": True, "user": result.user}
+    else:
+        raise HTTPException(status_code=result.error.status_code, detail=result.error.message)
+```
+
+### Why Order Matters
+- **Local JWTs are MORE COMMON** — issued after every login/refresh cycle
+- **Provider tokens are RARE** — only sent if frontend explicitly forwards IdP token
+- Checking local first avoids expensive JWKS fetches for the majority case
+- Logging the failure helps debug misconfigured clients sending wrong token type
+
+### Anti-Pattern: Single-Path Verification
+❌ DON'T do this:
+```python
+# WRONG: Assumes all tokens are provider-signed
+result = await keycloak_provider.verify_token(token)
+# Fails for local HS256 JWTs with cryptic error
+```
+
+✅ DO this:
+```python
+# RIGHT: Check local format first, fall back gracefully
+try:
+    payload = verify_local_jwt(token)
+except:
+    payload = await provider.verify_token(token)
+```
+
+### Testing Dual-Path Verification
+Create test fixtures for both token types:
+```bash
+# Generate local JWT
+curl -X POST http://localhost:8001/api/auth/login \
+  -d '{"email":"test@example.com","password":"pass"}' \
+  | jq -r '.token' > /tmp/local_jwt.txt
+
+# Get Keycloak token via ROPC
+curl -X POST http://localhost:8083/realms/myrealm/protocol/openid-connect/token \
+  -d 'grant_type=password&client_id=myapp&username=test@test.com&password=pass' \
+  | jq -r '.access_token' > /tmp/keycloak_jwt.txt
+
+# Verify both work
+curl -X POST http://localhost:8001/api/auth/token/verify \
+  -H "Content-Type: application/json" \
+  -d "{\"token\":\"$(cat /tmp/local_jwt.txt)\"}"  # Should succeed
+
+curl -X POST http://localhost:8001/api/auth/token/verify \
+  -H "Content-Type: application/json" \
+  -d "{\"token\":\"$(cat /tmp/keycloak_jwt.txt)\"}"  # Should also succeed
+```
+
+### Common Failure Modes
+| Symptom | Cause | Fix |
+|---------|-------|-----|
+| "Incorrect key type. Expected: 'oct', Received: RSA" | Passing JWKS dict directly to `jwt.decode()` instead of constructing proper key objects | Iterate JWKS keys, find matching `kid`, construct individual key with `jwk.construct()` |
+| "No matching key found for kid: None" | Verifying local HS256 JWT as if it were Keycloak RSA JWT | Add dual-path verification (local first, then provider) |
+| 401 on valid local token | Forgot to check local JWT path before provider path | Reorder verification: local → provider |
+| Slow verification for all tokens | Always doing expensive JWKS fetch even for local tokens | Cache JWKS per-provider-instance, check local first |
+
+### Performance Considerations
+- **Local JWT verification**: O(1) HMAC signature check (~0.1ms)
+- **Provider JWT verification**: O(n) JWKS lookup + RSA signature check (~5-50ms depending on network latency)
+- **Optimization**: Cache JWKS in memory per provider instance (already done in `KeycloakAuthProvider._jwks_cache`)
+- **Cache invalidation**: Refresh JWKS every hour or on 401 from IdP
 
 ## Common Pitfalls
 

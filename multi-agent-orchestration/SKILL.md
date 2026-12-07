@@ -176,6 +176,55 @@ hermes mcp reload
 
 See `references/mcp-setup.md` for detailed MCP configuration patterns.
 
+## Pattern 9: Bulk Profile Rollout
+
+When setting up many profiles simultaneously (e.g., 9 engineering roles), use **symlink-based skill distribution** instead of copying:
+
+### Why Symlinks Beat Duplication
+
+| Aspect | Copy Method | Symlink Method |
+|--------|-------------|----------------|
+| Disk usage | N× skill size | Single copy |
+| Updates | Modify N places | Modify once |
+| Consistency | Drift inevitable | Guaranteed uniform |
+| Speed | Slow (copy overhead) | Instant |
+
+### Dynamic Skill Discovery
+
+Never hardcode skill paths. Skills nest unpredictably:
+```python
+import os
+
+skill_map = {}
+for root, dirs, files in os.walk('~/.hermes/skills'):
+    if 'SKILL.md' in files:
+        rel = os.path.relpath(root, '~/.hermes/skills')
+        leaf = rel.split('/')[-1]
+        skill_map[leaf] = rel
+```
+
+This catches BOTH top-level (`deep-research/`) AND nested (`devops/docker-troubleshooting/`) skills.
+
+### Archive Before Recreate
+
+Preserve historical state before bulk migration:
+```bash
+mv ~/.hermes/profiles ~/.hermes/profiles_archive_$(date +%Y%m%d_%H%M%S)/
+mkdir ~/.hermes/profiles_new
+```
+
+Allows instant rollback if assignments prove incorrect.
+
+### Verification Checklist
+
+Post-creation sanity checks:
+- All expected directories present (skills/, memories/, cron/, etc.)
+- Zero broken symlinks (`os.readlink()` succeeds)
+- SOUL.md exists for every profile
+- Expected skill count per profile matches assignment matrix
+
+See `references/bulk-profile-rollout.md` for complete implementation code and anti-patterns.
+
 ## Pattern 7: Automation with Cron
 
 Automate recurring operations:
@@ -242,10 +291,12 @@ The `deep-research` skill's `research_data.json` is **overwritten** on each run.
 - **Overlapping agent permissions** — don't give every agent write access to every directory. Principle of least privilege per role.
 - **Cross-project coupling** — minimize dependencies between projects. When they must connect, document it in the architect's design.
 - **MCP server connectivity** — MCP servers require a new session after configuration. Use `hermes mcp reload` or start a new session.
+- **execute_code working directory** — Hermes kernel cells run in unpredictable cwd. Always compute absolute paths (`os.path.expanduser('~/.hermes/...')`) for file operations rather than assuming the repo root persists between cells.
 
 ## See Also
 
 - `references/profile-templates.md` — SOUL.md templates for all 5 default profiles
+- `references/bulk-profile-rollout.md` — Efficient bulk creation pattern with symlink distribution (NEW)
 - `references/project-role-soul-template.md` — Project-level `.agent/` role SOUL.md template with full example
 - `references/agents-template.md` — AGENTS.md template for per-project context
 - `references/mcp-setup.md` — MCP server configuration patterns

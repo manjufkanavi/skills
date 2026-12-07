@@ -115,10 +115,11 @@ rules (derived from the deep-research report).
 | Flag | Resolution | Frames | Time on M4 Max (36 GB RAM) | Mac tier |
 |------|------------|--------|------------------------------|----------|
 | `1.3b` | 448×832 (480p) | 77 (~5s @16fps) | ~110s | Entry (fanless MacBook Air OK) |
-| `5b`   | 704×1280 (720p) | 121 (~7.5s @16fps) | ~151s (47s with `--fast`) | Mid MacBook Pro / Studio |
+| `5b`   | 704×1280 (720p) | 121 (~5s @24fps) | ~137s observed on M4 Max | Mid MacBook Pro / Studio |
 
-Both need 16 GB+ RAM. The `5b` model produces longer clips (~7.5s); the skill still targets a
-~5s single hero shot — keep prompts tight and motion subtle to avoid morphing.
+⚠ **Pitfall:** on this machine 1.3b consistently fails with `[METAL] Command buffer execution failed: Insufficient Memory` during denoising (3/3 attempts despite free RAM). If 1.3b fails, switch to `--model 5b` rather than retrying — it runs `--fast` with reduced denoising resolution and completes reliably.
+
+Both need 16 GB+ RAM. The `5b` model produces longer clips (~7.5s at 16fps; ~5s at 24fps observed); the skill still targets a ~5s single hero shot — keep prompts tight and motion subtle to avoid morphing.
 
 ## Common Pitfalls
 

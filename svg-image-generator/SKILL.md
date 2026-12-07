@@ -1,3 +1,9 @@
+---
+name: svg-image-generator
+description: Generate SVG icons, art, and illustrations from prompts; rasterize to PNG and deliver via chat.
+version: 1.1.0
+---
+
 # SVG Image Generator Skill
 
 ## Purpose
@@ -55,40 +61,36 @@ Generate the SVG code using the enhanced prompt. Follow these rules:
 
 Present the SVG code to the user in a code block.
 
-### Step 4: JPEG Conversion and Save
+### Step 4: Convert and Save
 
-After generating the SVG:
+Rasterize the SVG. Prefer whichever converter is actually installed — check before assuming:
 
-1. Run the conversion script:
+1. **rsvg-convert** (librsvg; via Homebrew on macOS) — renders SVG filters, gradients, and blur reliably:
+   ```bash
+   rsvg-convert -w 1024 -h 1024 -o icon.png icon.svg
+   ```
+2. **The bundled script** (requires cairosvg + Pillow in the `python3` that runs it):
    ```bash
    python3 skills/svg-image-generator/scripts/svg_to_jpeg.py "<svg_content>"
    ```
-2. The script saves the JPEG to `skills/svg-image-generator/generated_images/` with a timestamped filename
-3. Report the generated JPEG path to the user
+   If it fails with `ModuleNotFoundError: No module named 'cairosvg'`, don't fight it — use rsvg-convert, or `pip install cairosvg Pillow` once.
+3. Output **PNG** when the image will be sent over chat or used as an app asset — PNG preserves alpha/transparency; JPEG flattens transparency to a solid background. Use JPEG only for photo-like output.
+4. Report the output path to the user.
 
-### Step 5: GitHub Upload
+### Step 5: Deliver to the User
 
-After generating the JPEG:
+Deliver the image over the chat platform the user is on — don't assume a git repo:
 
-1. Add the generated image to git:
-   ```bash
-   git add skills/svg-image-generator/generated_images/*.jpg
-   ```
-2. Commit with a descriptive message:
-   ```bash
-   git commit -m "feat: generate JPEG for [description of image]"
-   ```
-3. Push to remote:
-   ```bash
-   git push
-   ```
-4. Report the commit URL to the user
+1. Send it as a native attachment: a `MEDIA:<absolute path>` line (Telegram/WhatsApp) or the platform's file mechanism.
+2. When presenting multiple variants for the user to pick from, compose a labeled contact sheet first (PIL: paste each variant on a card with a caption, dark neutral background so colored icons pop) and send it, then the individual files.
+3. Only commit/push generated images to a repo if the user explicitly asks.
 
 ## Files
 
 - `creative-director-persona.md` — The unified Creative Director persona (prompt engineer + graphic designer)
 - `scripts/svg_to_jpeg.py` — Converts SVG strings to JPEG images
-- `generated_images/` — Directory where generated JPEGs are saved
+- `references/3d-icon-recipes.md` — Layering recipe for faking 3D in SVG (gradient stack, specular, rim light, shadow) + contact-sheet composition for variant selection
+- `generated_images/` — Directory where generated images are saved
 
 ## Requirements
 
@@ -109,5 +111,6 @@ Before presenting output:
 - [ ] No duplicate IDs
 - [ ] Proper use of self-closing tags
 - [ ] Accessibility attributes present
-- [ ] JPEG generated and saved to `generated_images/`
-- [ ] Image committed and pushed to GitHub
+- [ ] Image converted and saved (PNG when transparency matters)
+- [ ] Render verified before delivery: if a vision tool is available, inspect the output; otherwise sample the raster programmatically (PIL: check region colors and alpha). Weight by alpha when auditing colors — naive RGB counts make semi-transparent shadow pixels look "dominant".
+- [ ] Image delivered to the user via the chat platform (`MEDIA:` line), not committed to a repo unless asked

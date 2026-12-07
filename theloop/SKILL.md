@@ -59,6 +59,7 @@ A single closed loop where the **executing model plays every role**: planner, wr
        --ingest --ascii-fallback --iter N --out runs/<id>/critiqueNN.json
    ```
    `final_score = ascii_score`. `judge_mode = "ascii-fallback"`.
+   If the vision/inspection tool errors (e.g. connection refused), do NOT retry more than once or twice — fall back to the ASCII path immediately and keep the loop going. ASCII scores are a legitimate judge, not a broken run; do not spend iterations fighting the tool.
 
    **3-5. Check thresholds.**
    - `overall_score = average(final_score per criterion)`
@@ -206,6 +207,8 @@ At iteration N+1, before writing the SVG:
 ---
 
 ## Pixel-perfect generation
+
+> **Hand-author vs adapters:** for a simple illustrated scene (a cat, a mascot, a diagram), hand-author the `<svg>` with explicit coordinates — fastest path, no adapter needed. Use `svgwrite_adapter.py` / `spec_to_svg.py` when geometry must be synthesised from an intent (many repeating shapes, precise repeatable layout). Either way, apply fixes surgically (patch/sed), never a rewrite.
 
 Generate geometry **programmatically** via `svgwrite_adapter.py` (structured intent JSON → exact SVG). Trace rasters deterministically with Potrace. Clean with SVGO / svgcleaner / xmllint. See `references/pixel-perfect-svg.md`.
 

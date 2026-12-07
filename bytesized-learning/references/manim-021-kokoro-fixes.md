@@ -88,14 +88,33 @@ ffmpeg -y -f concat -safe 0 -i concat.txt -c:v libx264 -pix_fmt yuv420p -profile
 **Fix:** bake the weight into the constructor: `Text('x', font=MONO, weight=BOLD)` (works in 0.21).
 
 ## Kokoro `speed` is nonlinear — calibrate empirically
-**Observation (kokoro_onnx, af_bella):** a 143-word script measures 54.5s @ speed=1.0, 58.6s @ 0.9, 70s @ 0.8, 35s @ 1.5 — duration-vs-speed is a steep nonlinear curve (stepped AR loops), not 1/speed.
+**Mechanism:** duration-vs-speed is a steep nonlinear curve (stepped AR loops), not 1/speed — and the speed→seconds mapping is machine/model specific. Any tabulated "N words at speed X → Y seconds" numbers do not transfer between hosts; the same 143-word script measured several seconds longer on a different machine at the same speed. The only reliable method is to measure.
 
-**Fix:** before building, synthesize all segments at a trial speed, measure the total, and pick the speed that lands ~58–60s (143 words -> 0.9 -> ~59.8s with padding). Do not assume 2.4 wps or linear scaling.
+**Fix:** before building, synthesize all segments at a trial speed, measure the total, and pick the speed that lands in the target window (e.g. 58.5–60.5s for a 60s Pulse). Do not assume 2.4 wps or linear scaling.
+
+**Calibration loop pattern:**
+```python
+for speed in (1.04, 1.02, 1.0, 1.06, 0.98):  # ordered around the expected sweet spot
+    wavs, total = synthesize(speed)  # regenerate all scene wavs at this speed
+    if LO <= total <= HI:
+        break
+```
+Each regeneration takes ~30–60s; order the candidate list so the first entry is the most likely to land in the window.
+
+**Note:** the established split is a custom parameterized narration script for TTS (`k.create(text, voice, speed)` + 0.12s pad per side, per-scene wav + concat) and `produce.py`'s `pad_and_stitch`/`run_critic_checks` for the later steps. Do not assume a fixed speed (e.g. 1.0) lands in the window — measure.
 
 **Voices path:** `scripts/produce.py`'s `VOICES_DEFAULT` points at `assets/kokoro/voices-v1.0.bin` — the file actually lives at `assets/voices-v1.0.bin` (one level up). Pass the correct path explicitly.
 
-## Venv location (this machine)
-Manim 0.21.0 + kokoro_onnx venv: `~/.venvs/bytesized-learning` (Python 3.12; `manim` binary inside it, no pip). Kokoro assets: `~/.hermes/skills/voice-bridge/assets/kokoro/model.onnx` + `~/.hermes/skills/voice-bridge/assets/voices-v1.0.bin`. `~/.hermes/skills` is a symlink to `~/.hermes/git_clone_dir/skills`.
+## Venv discovery and verification (never trust a hardcoded path)
+The agent shell often exports a `PYTHONPATH` pointing at another interpreter's site-packages (e.g. a bundled python3.14). That silently shadows venv imports and produces confusing `ModuleNotFoundError`s (`click.custom_version_option`, `numpy._core._multiarray_umath`) that look like broken installs but are path pollution.
+
+**Verify any candidate venv in a clean environment before building:**
+```bash
+env -u PYTHONPATH -u VIRTUAL_ENV <venv>/bin/python3 -c "import manim, kokoro_onnx; print('OK')"
+```
+If imports fail only when PYTHONPATH is set, the venv is fine — run the whole pipeline with `env -u PYTHONPATH -u VIRTUAL_ENV` instead of reinstalling packages. Pin the venv to Python 3.10–3.12 (see the version section above).
+
+**Kokoro assets (verified working):** `~/.hermes/skills/voice-bridge/assets/kokoro/model.onnx` + `~/.hermes/skills/voice-bridge/assets/voices-v1.0.bin`. `~/.hermes/skills` is a symlink to `~/.hermes/git_clone_dir/skills`.
 
 ## Text overflowing container boxes / cards
 **Error/Symptom:** Code or explanatory text spills horizontally or vertically outside surrounding rectangles, cards, or boxes.

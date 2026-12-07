@@ -43,6 +43,8 @@ When the user asks "is there drift between ansible and running services", "compa
 
 Common patterns: evolution without migration (hand-written file is newer), dual infrastructure (both files used), retrospective Ansible (templates written after deployment).
 
+**Pitfall — fail-open verification scripts.** A drift/health/deploy-verification script must never report "all clear" when its probe failed. An SSH wrapper that redirects stderr to /dev/null and never checks the exit code (`run_ssh() { ssh user@ip "$@" 2>/dev/null; }`) turns "couldn't connect" into `[OK]`, so the script prints "no drift" for a host it never reached. Rules: (1) pass an explicit identity file (`ssh -i "$SSH_KEY" -o BatchMode=yes`) so auth doesn't depend on ambient ~/.ssh/config; (2) propagate and check the exit code of every probe; (3) treat a failed probe as a failure (non-zero exit), never a default-OK. See `references/compose-drift-detection.md` for the mechanism and a correct wrapper.
+
 ## Core Architecture Philosophy
 
 **Ansible generates, Docker orchestrates.** Ansible writes the `docker-compose.yml`
