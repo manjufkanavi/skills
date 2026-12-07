@@ -1,0 +1,128 @@
+{
+  "topic": "japan-dark-realities-indians",
+  "collected_at": "2026-12-07T23:05+05:30",
+  "method": "lean manual fallback: web_search waves + web_extract; titles/URLs classified by producing query group",
+  "groups": {
+    "japan_dark_side_general": [
+      {"title": "Foreigners in Japan: what's the downside (AskReddit)", "url": "https://www.reddit.com/r/AskReddit/comments/1spzz1a/foreigners_in_japan_whats_the_downside_of_living/"},
+      {"title": "For Gaijin, It's Always Sunny in Kyoto (Substack)", "url": "https://wesphillipson.substack.com/p/for-gaijin-its-always-sunny-in-kyoto"},
+      {"title": "Do you know the Dark Side of Japan? (SukiDesu)", "url": "https://skdesu.com/en/the-dark-side-of-japan/"},
+      {"title": "Why I'd Never Move to Japan Again (Heart My Backpack, JET)", "url": "https://www.heartmybackpack.com/blog/life-teaching-living-japan/"},
+      {"title": "Living In Japan As a Foreigner (Backpacking Man)", "url": "https://backpackingman.com/living-japan-american-woman/"},
+      {"title": "ABC Foreign Correspondent: Living Lonely and Loveless in Japan", "url": "https://www.youtube.com/watch?v=SORthIsoLP0"}
+    ],
+    "karoshi_workCulture": [
+      {"title": "Japan logs record compensation payouts for karoshi (Japan Times, Jul 2026)", "url": "https://www.japantimes.co.jp/news/2026-07-15/japan/science-health/japan-karoshi-overwork-record/"},
+      {"title": "JILPT: Karoshi and Overwork-Related Health Problems (Winter 2026 PDF)", "url": "https://www.jil.go.jp/english/jli/documents/2026/056-06.pdf"},
+      {"title": "MHLW White Paper on Measures to Prevent Karoshi FY2025 summary PDF", "url": "https://www.mhlw.go.jp/content/11200000/2025Summary.pdf"},
+      {"title": "Deaths and suicides due to overwork on the rise (Japan Press Weekly)", "url": "https://www.japan-press.co.jp/s/news/?id=16406"},
+      {"title": "Japan's PM promised to work, work, work — red flag (CSM)", "url": "https://www.csmonitor.com/World/Asia-Pacific/2025/1205/Japan-work-culture-Takaichi-karoshi"},
+      {"title": "Are Software Engineers in Japan Really Overworked? (JapanTechCareers)", "url": "https://www.techjpcareers.com/en/blog/s-japanese-software-engineer-overworked"},
+      {"title": "Software Engineer Salaries in Japan (Paul Roberts)", "url": "https://paulroberts.jp/understanding-software-engineer-salaries-in-japan"}
+    ],
+    "kodokushi_loneliness_suicide_bullying": [
+      {"title": "Some 77,000 people found dead alone in 2025 (Japan Times)", "url": "https://japantimes.co.jp/news/2026-04-17/japan/society/japan-solitary-deaths"},
+      {"title": "Saving Japan's elderly from lonely deaths (DW)", "url": "https://dw.com/en/saving-japans-elderly-people-from-lonely-deaths/a-77160864"},
+      {"title": "Japan's solitary deaths epidemic (Guardian)", "url": "https://www.theguardian.com/world/article/2024/jul/01/life-at-the-heart-of-japans-solitary-deaths-epidemic"},
+      {"title": "Kodokushi (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Kodokushi"},
+      {"title": "Prevalence of kodokushi in Tokyo metro (Springer)", "url": "https://link.springer.com/article/10.1007/s43545-021-00169-8"},
+      {"title": "Suicides below 20,000; student record 538 (Mainichi)", "url": "https://mainichi.jp/english/articles/20261026/p2a/00m/0li/011000c"},
+      {"title": "Suicides drop overall, record among schoolchildren (Asahi)", "url": "https://www.asahi.com/ajw/articles/16339083"},
+      {"title": "Bullying and youth suicide national emergency (ARA)", "url": "https://en.ara.cat/international/bullying-and-youth-suicide-become-national-emergency-in-japan_130_5753794.html"},
+      {"title": "School absenteeism record 359,424 FY2025 (Mainichi/Kyodo)", "url": "https://mainichi.jp/english/articles/20261126/p2g/00m/0na/031000c"},
+      {"title": "Record suicides among minors (ARA)", "url": "https://en.ara.cat/international/record-of-suicides-in-japan-among-minors_1_5911118.html"},
+      {"title": "Gender gap 2026: Japan 117/146 (WEF)", "url": "https://weforum.org/publications/global-gender-gap-report-2026/benchmarking-gender-gaps-2026"},
+      {"title": "Japan worst in G7 gender gap (Japan Times)", "url": "https://japantimes.co.jp/news/2026-09-17/japan/japan-gender-equality-ranking"},
+      {"title": "Japan rises one place, still bottom G7 (Nippon.com)", "url": "https://nippon.com/en/articles/-/54890"},
+      {"title": "Why Japan ranks so low for gender equality (BBC)", "url": "https://www.bbc.co.uk/programmes/p0pjsl2m"}
+    ],
+    "demographics_disasters": [
+      {"title": "Japan's Empty Homes Time Bomb (SLGuardian)", "url": "https://slguardian.org/japans-empty-homes-crisis-how-a-shrinking-population-is-leaving-towns-full-of-abandoned-houses/"},
+      {"title": "Nankai megaquake: 298k deaths, ¥292T (Science Japan)", "url": "https://sj.jst.go.jp/stories/2025/s0519-01p.html"},
+      {"title": "Japan warns megaquake could kill nearly 300,000 (Bloomberg)", "url": "https://www.bloomberg.com/news/articles/2025-04-01/japan-warns-potential-megaquake-could-kill-nearly-300-000"},
+      {"title": "Nankai probability revision: two estimates (Science Japan)", "url": "https://sj.jst.go.jp/stories/2025/s1126-01p.html"},
+      {"title": "723 municipalities told to prepare (Asahi)", "url": "https://www.asahi.com/ajw/articles/15879560"},
+      {"title": "ERJC Nankai long-term evaluation summary (JP)", "url": "https://www.jishin.go.jp/evaluation/long_term_evaluation/subduction_fault/summary_nankai/"}
+    ],
+    "xenophobia_enforcement_foreign_workers": [
+      {"title": "Justice Ministry eyes tougher online hate-speech measures (Yomiuri)", "url": "https://japannews.yomiuri.co.jp/society/general-news/20251003-284176"},
+      {"title": "Rising anti-Kurd hate in Saitama (Mainichi)", "url": "https://mainichi.jp/english/articles/20250111/p2a/00m/0na/013000c"},
+      {"title": "Truth about Japan's rising anti-foreign sentiment (Asia Times)", "url": "https://asiatimes.com/2025/12/the-truth-about-japans-rising-anti-foreign-sentiment"},
+      {"title": "Hate speech law 10 yrs old, xenophobia rampant (Mainichi)", "url": "https://mainichi.jp/english/articles/20260707/p2a/00m/0op/025000c"},
+      {"title": "Politicians fuelling anti-foreigner sentiment (Mainichi editorial)", "url": "https://mainichi.jp/english/articles/20250712/p2a/00m/0op/008000c"},
+      {"title": "Japan faces rising wave of xenophobia (Le Monde)", "url": "https://lemonde.fr/en/international/article/2025/09/21/japan-faces-a-rising-wave-of-xenophobia_6745598_4.html"},
+      {"title": "Aging Japan attracts talent; foreign workers' harsh conditions (Mainichi)", "url": "https://mainichi.jp/english/articles/20241029/p2a/00m/0na/016000c"},
+      {"title": "Labour migration reforms leave foreign workers vulnerable (East Asia Forum)", "url": "https://eastasiaforum.org/2026-04-25/japans-labour-migration-reforms-leave-foreign-workers-vulnerable/"},
+      {"title": "Legal Japanese work visa, illegal job (NHK)", "url": "https://www3.nhk.or.jp/nhkworld/en/news/backstories/4608/"},
+      {"title": "TITP structural contradictions: ¥542k fees, debt traps (ISVD)", "url": "https://isvd.or.jp/en/columns/foreign-trainee-system-structural-contradiction"},
+      {"title": "Foreign workers' plight exposes human-rights disregard (Global Times)", "url": "https://www.globaltimes.cn/page/202606/1363250.shtml"},
+      {"title": "NHI arrears & visa renewal: 2027 changes (Yixin Law)", "url": "https://yx-law.com/en/column/national-health-insurance-arrears-visa-renewal-japan/"},
+      {"title": "Govt to tighten screening via My Number tax info (Yomiuri)", "url": "https://japannews.yomiuri.co.jp/politics/politics-government/20251127-295128/"},
+      {"title": "Foreigners face visa denials over secretly shared premium records (Asahi)", "url": "https://www.asahi.com/ajw/articles/16635757"},
+      {"title": "Welfare crackdown targets foreign residents (Pension Policy Intl)", "url": "https://www.pensionpolicyinternational.com/japans-welfare-crackdown-targets-foreign-residents-over-unpaid-pensions-health-insurance/"},
+      {"title": "Stricter measures on unpaid taxes/medical expenses (Yomiuri)", "url": "https://japannews.yomiuri.co.jp/politics/politics-government/20250607-260781/"},
+      {"title": "PR application: pension/health/tax review windows (Touch)", "url": "https://touch.or.jp/eizyu/en/eiju-nennkinnandhoken/"}
+    ],
+    "housing_rent_discrimination": [
+      {"title": "Rent an apartment as a foreigner: costs & discrimination stats (Atarashift)", "url": "https://atarashift.com/blog/rent-apartment-japan-foreigner"},
+      {"title": "Renting in Tokyo as a Foreigner 2026 (Aikagi)", "url": "https://aikagi-jpn.com/content-rent-tokyo"},
+      {"title": "How Foreigners Rent Apartments in Tokyo (Anyplace)", "url": "https://www.anyplace.com/blog/posts/how-foreigners-rent-apartments-in-tokyo"},
+      {"title": "Renting in Japan: upfront costs and approval (Living in Japan Guide)", "url": "https://livinginjapanguide.com/moving/renting"},
+      {"title": "How to Rent an Apartment in Japan as a Foreigner (Tokyo Homebase)", "url": "https://tokyohomebase.com/rent/how-to-rent-apartment-japan"},
+      {"title": "Rent Apartment Tokyo step-by-step (A Realty)", "url": "https://arealty.jp/blog/rent-apartment-tokyo-step-by-step-foreigners-2026/"}
+    ],
+    "indians_specific": [
+      {"title": "Indians in Japan: Work, Life, and Racism (The Diplomat)", "url": "https://thediplomat.com/2024/04/indians-in-japan-work-life-and-racism/"},
+      {"title": "Indians in Japan (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Indians_in_Japan"},
+      {"title": "Indians living in Japan: racism experience (r/IndiansInJapan)", "url": "https://www.reddit.com/r/IndiansInJapan/comments/1y3lzpo/indians_living_in_japan_how_has_your_experience/"},
+      {"title": "Indian man opens up about racism and food in Japan (Economic Times)", "url": "https://m.economictimes.com/magazines/panache/random-fights-rude-strangers-indian-man-opens-up-about-racism-and-food-choices-in-japan/articleshow/118808935.cms"},
+      {"title": "Same story (Indian Express)", "url": "https://indianexpress.com/article/trending/trending-globally/indian-man-in-japan-opens-up-about-racism-and-food-struggle-in-viral-video-9875736"},
+      {"title": "Indian tourist racism at Shizuoka 7-Eleven (NDTV)", "url": "https://www.ndtv.com/offbeat/indian-tourists-alleges-he-faced-racism-at-japan-convenience-store-she-called-police-11875596"},
+      {"title": "'I said I'm from India, she called the police' (Hindustan Times)", "url": "https://hindustantimes.com/nri/i-said-im-from-india-she-called-the-police-indian-traveler-alleges-he-faced-racism-at-japan-store-101786000076216.html"},
+      {"title": "Tourist alleges racist treatment in Japan (LiveMint)", "url": "https://livemint.com/news/trends/tourist-alleges-racist-treatment-in-japan-i-said-im-from-india-she-called-video-11786032145772.html"},
+      {"title": "'They spat on me': YouTuber Dhairya Shah racist attack Shibuya (News24)", "url": "https://news24online.com/trending/they-spat-on-me-indian-youtuber-dhairya-shah-youtube-fafdaboy-fafdabhay-faces-racist-attack-in-japan-tokyo-shibuya-narrates-ordeal-in-viral-video-who-is-he/957563"},
+      {"title": "Dhairya Shah alleges racial harassment in Tokyo (NDTV Profit)", "url": "https://ndtvprofit.com/trending/indian-youtuber-dhairya-shah-alleges-racial-harassment-in-tokyo-shares-video-of-incident-12367509"},
+      {"title": "Asian students defeated by kanji, culture, costs (Nippon.com)", "url": "https://www.nippon.com/en/articles/-/16413"},
+      {"title": "Same piece, topical URL (Nippon.com)", "url": "https://www.nippon.com/en/japan-topics/g02497/success-often-elusive-for-asian-students-in-japan-many-dreamers-defeated-by-kanji-culture-.html"},
+      {"title": "Japanese Language Schools for Indians: Honest Guide (Komichi)", "url": "https://www.komichijapan.com/article/japanese-language-schools-for-indians-honest-guide"},
+      {"title": "Study in Japan After 12th: Language School Route (JapanWithAdi)", "url": "https://www.japanwithadi.com/blog/japan-after-12th-language-school"},
+      {"title": "Language School Admission for Indian Students (JapanVisaWithChetan)", "url": "https://www.japanvisawithchetan.com/japan-visa-guide/japan-language-school-admission-for-indian-students"},
+      {"title": "Study and Work in Japan: 5 Routes for Indian Students 2026 (JapanCalling)", "url": "https://www.japancalling.in/post/study-work-japan-indian-students-2026"},
+      {"title": "Choosing a Japanese language school (Galvanize)", "url": "https://galvanizetestprep.com/blogs/study-japanese-in-japan-language-school"},
+      {"title": "Moving to Japan: Challenges and Solutions for Indians (TechJobJapan)", "url": "https://blog.techjobjapan.dev/moving-to-japan-challenges-and-solutions-for-indians-ccc902e9d41a"},
+      {"title": "Prof. Ramgopal Rao on Indian immigrant dilemmas (LinkedIn)", "url": "https://www.linkedin.com/posts/ramgopalrao_japan-activity-7367807922141089793-NZy4"},
+      {"title": "Quora: reasons an Indian should not settle in Japan", "url": "https://www.quora.com/Are-there-any-good-reasons-why-an-Indian-citizen-should-not-go-and-settle-down-permanently-in-Japan"}
+    ],
+    "jobs_language_visas_pr": [
+      {"title": "Japan engineer visa requirements 2026 (Koboshi)", "url": "https://koboshi.app/blog/japan-engineer-specialist-visa-2026"},
+      {"title": "Do You Need Japanese to Work as an Engineer? (HonneDev)", "url": "https://honnedev.com/work-culture/do-you-need-japanese-engineer-japan"},
+      {"title": "IT Jobs in Japan for Foreigners (JapanEasy)", "url": "https://japaneasy.io/work/professions/it"},
+      {"title": "Work visa and JLPT N2: what changes (Abbeal)", "url": "https://abbeal.com/en/insights/visa-japon-jlpt-n2-ce-qui-change-pour-les-ingenieurs"},
+      {"title": "Is JLPT N2 required for software engineers? (Nihongo Career)", "url": "https://nihongo-career.com/tips/2026-08-13/is-jlpt-n2-required-to-work-in-japan-as-a-software-engineer"},
+      {"title": "How Much Japanese Do You Need to Get Hired? (HelloWorldJapan)", "url": "https://helloworldjapan.com/en/articles/how-much-japanese-do-you-need-japan-jobs"},
+      {"title": "ISA Guidelines for Permission for Permanent Residence rev. Oct 2026 (JP)", "url": "https://www.moj.go.jp/isa/10_00279.html?lang=en"},
+      {"title": "PR vs Citizenship 2026 comparison (VisaJapan EN)", "url": "https://english.visajapan.jp/qa/qa_eiju6.html"},
+      {"title": "MOJ Nationality Q&A", "url": "https://www.moj.go.jp/EN/MINJI/minji78.html"},
+      {"title": "Permanent Residency in Japan 2026 + Apr 2027 changes (Selectra)", "url": "https://selectra.jp/en/life-in-japan/permanent-residency"},
+      {"title": "Immigration to Japan 2026 — PR & Naturalization (Japan-Visa.com)", "url": "https://japan-visa.com/immigration"},
+      {"title": "Japan PR & Naturalization language criteria (LanguageSkills)", "url": "https://languageskills.net/citizenship-and-pr/japan"},
+      {"title": "Ellis Porter: dual citizenship check India/Japan", "url": "https://www.ellisporter.com/articles/what-countries-allow-dual-citizenship/"},
+      {"title": "CGI Chicago: surrender of Indian passport / OCI", "url": "https://www.cgichicago.gov.in/page/renunciation-of-indian-citizenship-certificate-declaration-of-renunciation-of-citizenship-of-india/"}
+    ],
+    "it_seS_pyramid_macro": [
+      {"title": "IT下請けの誤算 — offshore dependence & low wages (Gendai)", "url": "https://gendai.media/articles/-/58816"},
+      {"title": "悪徳SESの実態 — rogue margin rates (Biz-Journal)", "url": "https://biz-journal.jp/it/post_360970.html"},
+      {"title": "多重下請けの闇 — pin-hane symposium (Nikkei CrossTech)", "url": "https://xtech.nikkei.com/atcl/nxt/column/18/02209/093000008/"},
+      {"title": "外国人エンジニアのSES生存戦略 (JapanLifeStart JP)", "url": "https://japanlifestart.com/ja/work-study/foreign-engineer-ses-guide"},
+      {"title": "Foreign Engineer Salary Japan 2026: SES vs In-House (JapanLifeStart EN)", "url": "https://japanlifestart.com/en/work-study/foreign-engineer-salary-reality-2026"},
+      {"title": "多重下請け構造であえいでいるエンジニア (AtMarkit)", "url": "https://atmarkit.itmedia.co.jp/ait/articles/1810/09/news005.html"},
+      {"title": "Japan's economy unexpectedly shrinks (Reuters)", "url": "https://www.reuters.com/business/japans-economy-unexpectedly-shrinks-july-september-consumption-falters-2026-11-16/"},
+      {"title": "Household spending falls 9th month (Japan Times FB)", "url": "https://www.facebook.com/thejapantimes/posts/1522152646616985/"}
+    ]
+  },
+  "stats": {
+    "unique_urls": 98,
+    "queries_run": 18,
+    "waves": 3
+  }
+}

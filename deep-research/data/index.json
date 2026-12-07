@@ -753,5 +753,16 @@
     "total_queries": 5,
     "rounds": 1,
     "timestamp": "2026-12-03T23:58:33.265303"
+  },
+  "japan-dark-realities-indians": {
+    "raw_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/raw/japan-dark-realities-indians",
+    "synthesized_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/synthesized/japan-dark-realities-indians",
+    "report_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/reports/japan-dark-realities-indians-20261207-230542",
+    "pages_count": 98,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 18,
+    "rounds": 3,
+    "timestamp": "2026-12-07T23:05:42+05:30"
   }
 }

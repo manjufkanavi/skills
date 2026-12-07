@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Japan Behind the Postcard — Dark Truths, Harsh Realities & the Indian Migrant's Hard Road</title>
+<style>
+  :root{
+    --bg:#0b0e14; --bg2:#11151f; --panel:#161b28; --panel2:#1c2333;
+    --ink:#e8e6e1; --dim:#9aa3b2; --faint:#6b7385;
+    --red:#e5484d; --gold:#d9a441; --jade:#3fb27f; --indigo:#7c8ce0; --rose:#e07a94;
+    --line:#232b3d;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.72;font-size:16.5px}
+  .sans{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+  /* HERO */
+  .hero{position:relative;padding:90px 24px 70px;text-align:center;background:
+    radial-gradient(1200px 500px at 50% -10%, rgba(229,72,77,.16), transparent 60%),
+    radial-gradient(900px 400px at 85% 10%, rgba(124,140,224,.10), transparent 60%),
+    linear-gradient(180deg,#0d1119 0%, var(--bg) 100%);border-bottom:1px solid var(--line)}
+  .hero .sun{width:120px;height:120px;margin:0 auto 28px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #ff6b6b, #c92a2a 60%, #8f1d1d);
+    box-shadow:0 0 80px rgba(229,72,77,.45), inset -8px -10px 30px rgba(0,0,0,.45)}
+  .hero h1{font-size:clamp(1.9rem,4.6vw,3.2rem);letter-spacing:-.5px;line-height:1.18;max-width:900px;margin:0 auto 18px}
+  .hero h1 em{font-style:normal;color:var(--red)}
+  .hero p.sub{max-width:760px;margin:0 auto;color:var(--dim);font-size:1.05rem}
+  .meta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .chip{font-family:-apple-system,sans-serif;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;
+    padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:var(--dim);background:rgba(255,255,255,.02)}
+  .chip b{color:var(--gold);font-weight:600}
+  /* LAYOUT */
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px}
+  section{padding:56px 0 8px}
+  h2{font-size:1.75rem;line-height:1.25;margin-bottom:6px;letter-spacing:-.3px}
+  h2 .num{color:var(--red);font-family:-apple-system,sans-serif;font-weight:700;margin-right:10px}
+  h3{font-size:1.18rem;margin:34px 0 10px;color:var(--ink)}
+  .kicker{font-family:-apple-system,sans-serif;font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  .rule{height:1px;background:linear-gradient(90deg,var(--red),transparent);margin:14px 0 26px;opacity:.5}
+  p{margin-bottom:14px;color:#d6d3cc}
+  ul{margin:0 0 16px 22px}
+  li{margin-bottom:9px;color:#d6d3cc}
+  li::marker{color:var(--red)}
+  strong{color:#fff}
+  .lead{font-size:1.12rem;color:var(--dim)}
+  /* TAGS */
+  .tag{display:inline-block;font-family:-apple-system,sans-serif;font-size:.62rem;font-weight:700;letter-spacing:.1em;
+    padding:2px 8px;border-radius:4px;vertical-align:middle;margin-left:8px;text-transform:uppercase}
+  .t-confirm{background:rgba(63,178,127,.15);color:var(--jade);border:1px solid rgba(63,178,127,.4)}
+  .t-reported{background:rgba(217,164,65,.13);color:var(--gold);border:1px solid rgba(217,164,65,.4)}
+  .t-testimony{background:rgba(124,140,224,.14);color:var(--indigo);border:1px solid rgba(124,140,224,.4)}
+  .t-incident{background:rgba(224,122,148,.14);color:var(--rose);border:1px solid rgba(224,122,148,.4)}
+  /* STAT GRID */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:26px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 16px;position:relative;overflow:hidden}
+  .stat::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,var(--red),var(--gold))}
+  .stat .v{font-family:-apple-system,sans-serif;font-size:1.7rem;font-weight:800;color:#fff;letter-spacing:-.5px}
+  .stat .v small{font-size:.95rem;color:var(--dim);font-weight:600}
+  .stat .l{font-family:-apple-system,sans-serif;font-size:.78rem;color:var(--dim);margin-top:6px;line-height:1.45}
+  /* CALLOUT */
+  .callout{background:var(--panel);border-left:4px solid var(--red);border-radius:0 12px 12px 0;padding:18px 22px;margin:22px 0}
+  .callout.gold{border-left-color:var(--gold)}
+  .callout.jade{border-left-color:var(--jade)}
+  .callout p:last-child{margin-bottom:0}
+  .callout .ct{font-family:-apple-system,sans-serif;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:8px;font-weight:700}
+  .callout.gold .ct{color:var(--gold)} .callout.jade .ct{color:var(--jade)}
+  /* TABLES */
+  .tblwrap{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-family:-apple-system,sans-serif;font-size:.85rem;min-width:640px}
+  th{background:var(--panel2);color:var(--gold);text-align:left;padding:11px 14px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+  td{padding:11px 14px;border-bottom:1px solid var(--line);color:#d6d3cc;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+  .sev-h{color:var(--red);font-weight:700}.sev-m{color:var(--gold);font-weight:700}.sev-c{color:var(--rose);font-weight:700}
+  /* TOC */
+  .toc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin:34px 0}
+  .toc h4{font-family:-apple-system,sans-serif;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+  .toc ol{columns:2;column-gap:34px;margin-left:20px}
+  .toc li{margin-bottom:7px;font-size:.92rem;break-inside:avoid}
+  .toc a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--faint)}
+  .toc a:hover{color:var(--red);border-color:var(--red)}
+  @media(max-width:680px){.toc ol{columns:1}}
+  /* PART DIVIDER */
+  .divider{text-align:center;margin:64px 0 10px}
+  .divider .glyph{font-size:1.6rem;color:var(--red);letter-spacing:.5em;margin-bottom:10px}
+  .divider h2{font-size:2rem}
+  .divider p{color:var(--dim);max-width:640px;margin:10px auto 0}
+  /* PLAYBOOK */
+  .steps{counter-reset:s;margin:20px 0}
+  .step{display:flex;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+  .step::before{counter-increment:s;content:counter(s);flex:0 0 34px;height:34px;border-radius:50%;
+    background:linear-gradient(135deg,var(--red),#8f1d1d);color:#fff;display:flex;align-items:center;justify-content:center;
+    font-family:-apple-system,sans-serif;font-weight:800;font-size:.95rem}
+  .step div{font-size:.95rem;color:#d6d3cc}
+  .step b{color:#fff}
+  /* REFS */
+  .refs{font-family:-apple-system,sans-serif;font-size:.8rem;color:var(--dim);columns:2;column-gap:30px;margin:18px 0}
+  .refs li{break-inside:avoid;margin-bottom:8px}
+  .refs a{color:var(--indigo);text-decoration:none;word-break:break-all}
+  @media(max-width:680px){.refs{columns:1}}
+  footer{border-top:1px solid var(--line);margin-top:70px;padding:34px 22px 50px;text-align:center;color:var(--faint);font-family:-apple-system,sans-serif;font-size:.8rem}
+  footer .disc{max-width:720px;margin:0 auto 12px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="sun"></div>
+  <h1>Japan Behind the <em>Postcard</em><br>Dark Truths, Harsh Realities &amp; the Indian Migrant's Hard Road</h1>
+  <p class="sub">A deep-research synthesis of what Japan's structural shadows — overwork, isolation, demographic decline, seismic risk and rising xenophobia — mean for anyone migrating there, and specifically for Indian nationals.</p>
+  <div class="meta sans">
+    <span class="chip"><b>7 Dec 2026</b> · Research date</span>
+    <span class="chip"><b>~40</b> sources scanned</span>
+    <span class="chip"><b>3</b> search waves</span>
+    <span class="chip">Evidence-tagged: <b>CONFIRMED / REPORTED / TESTIMONY</b></span>
+  </div>
+</div>
+
+<div class="wrap">
+
+<nav class="toc sans">
+  <h4>Contents</h4>
+  <ol>
+    <li><a href="#summary">Executive Summary</a></li>
+    <li><a href="#karoshi">1 · Karōshi: Death by Overwork</a></li>
+    <li><a href="#kodokushi">2 · Kodokushi: Dying Alone</a></li>
+    <li><a href="#youth">3 · Youth in Free-Fall</a></li>
+    <li><a href="#gender">4 · Gender Equality: Last in G7</a></li>
+    <li><a href="#demo">5 · Demographic Doom Loop</a></li>
+    <li><a href="#quake">6 · The Megaquake Nobody Can Prevent</a></li>
+    <li><a href="#xeno">7 · Xenophobia Goes Mainstream</a></li>
+    <li><a href="#labour">8 · The Debt-Funded Labour Machine</a></li>
+    <li><a href="#housing">9 · Housing: The First Closed Door</a></li>
+    <li><a href="#guest">10 · The Guest Who Never Arrives</a></li>
+    <li><a href="#indians">II · What Indians Specifically Face</a></li>
+    <li><a href="#matrix">Verdict Matrix</a></li>
+    <li><a href="#balance">Balanced Perspective</a></li>
+    <li><a href="#playbook">India Playbook</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section id="summary">
+  <div class="kicker sans">Overview</div>
+  <h2>Executive Summary</h2>
+  <div class="rule"></div>
+  <p class="lead">Japan's polished surface — safety, punctuality, politeness — masks deep structural strain. For an Indian national weighing migration, the question is not "is Japan nice to visit?" (it is extraordinary) but "does this country, its labour market and its bureaucracy reward me — and on what terms?"</p>
+  <div class="stats">
+    <div class="stat"><div class="v">1,310</div><div class="l">karōshi (overwork) compensation approvals in FY2025 — a <strong>fourth straight record</strong>; 6,212 total requests</div></div>
+    <div class="stat"><div class="v">76,941</div><div class="l">people died alone and were found late in FY2025 — an all-time high, ~5% of all deaths</div></div>
+    <div class="stat"><div class="v">538</div><div class="l">student suicides in 2025 — a record since 1980, even as national suicides fell below 20,000</div></div>
+    <div class="stat"><div class="v">~80%</div><div class="l">probability of a Nankai Trough megaquake within 30 years; worst case 298,000 dead</div></div>
+    <div class="stat"><div class="v">94.2%</div><div class="l">of foreigner-oriented job ads in Japan require business-level Japanese or higher</div></div>
+    <div class="stat"><div class="v">19.4%</div><div class="l">of foreign residents report discrimination in <strong>housing</strong> — the top reported domain</div></div>
+    <div class="stat"><div class="v">46,262</div><div class="l">Indian nationals in Japan (2023) — mostly Tokyo, mostly IT &amp; creative sectors</div></div>
+    <div class="stat"><div class="v">10 yrs</div><div class="l">baseline residence for permanent residency — discretionary, with new language &amp; income gates from Apr 2027</div></div>
+  </div>
+  <div class="callout">
+    <div class="ct sans">The core finding</div>
+    <p>Nothing in this report makes Japan unreachable — it makes <strong>preparation decisive</strong>. Successful migrants follow an identifiable playbook: tier-1/2 employer, JLPT N2 before arrival, immaculate tax/insurance compliance, realistic 10-year horizons. Failure modes cluster just as predictably: language-school drift, SES subcontracting pyramids, agent-fee debt traps, and compliance neglect that now feeds directly into visa decisions.</p>
+  </div>
+</section>
+
+<div class="divider">
+  <div class="glyph sans">❦ ❦ ❦</div>
+  <h2>Part I — Japan's Structural Dark Side</h2>
+  <p>Ten interconnected strains that predate any individual migrant — and shape everything an newcomer inherits.</p>
+</div>
+
+<section id="karoshi">
+  <h2><span class="num sans">1</span>Karōshi: Death by Overwork at Record Highs<span class="tag t-confirm sans">Confirmed</span></h2>
+  <div class="rule"></div>
+  <ul>
+    <li>FY2025: a record <strong>6,212 compensation requests</strong> for overwork-related death and illness; <strong>1,310 approved</strong> — the fourth consecutive record year (MHLW, via Japan Times/Bloomberg, Jul 2026).</li>
+    <li><strong>1,086</strong> approved work-related mental-disorder cases (also a record); <strong>224</strong> stroke/heart-disease deaths.</li>
+    <li>Approval is brutal: only <strong>28.4%</strong> of karōshi and <strong>35.8%</strong> of karō-jisatsu (overwork-suicide) claims are recognized — grieving families must prove causation against employer records.</li>
+    <li><strong>69.3%</strong> of approved cardio/cerebrovascular cases involved employees averaging ≥80 hours of overtime per month; transport, food service and manufacturing dominate.</li>
+    <li>Political direction is regressing: the Takaichi administration's "<strong>work, work, work</strong>" agenda is moving to ease working-hour regulation even as claims hit records (Christian Science Monitor, Dec 2025).</li>
+    <li>Victim advocates say official counts understate reality badly — the certified numbers are the tip of an iceberg of untreated overwork illness.</li>
+  </ul>
+</section>
+
+<section id="kodokushi">
+  <h2><span class="num sans">2</span>Kodokushi: The Dying-Alone Epidemic<span class="tag t-confirm sans">Confirmed</span></h2>
+  <div class="rule"></div>
+  <ul>
+    <li><strong>76,941</strong> people died alone at home and were found late in FY2025 — an all-time high, roughly <strong>5% of all deaths</strong> in Japan (National Police Agency).</li>
+    <li><strong>76.6%</strong> were aged 65+; men account for <strong>3.8×</strong> the isolated deaths of women.</li>
+    <li><strong>22,222</strong> bodies lay undiscovered for 8+ days (<em>koritsushi</em>); <strong>7,148</strong> for over a month; <strong>208</strong> for over a year.</li>
+    <li>This is not only an elderly phenomenon: the tally includes <strong>57 teenagers and 753 people in their 20s</strong>.</li>
+    <li>Drivers: collapsed multi-generational family structures, hyper-individualization, and single-person households now at ~38% of all homes. The state created a <strong>Minister for Loneliness (2021)</strong> and a Loneliness &amp; Isolation Countermeasures Act (2024) — the scale of the policy response is itself the diagnosis.</li>
+  </ul>
+  <div class="callout gold">
+    <div class="ct sans">Migration relevance</div>
+    <p>Isolation is the common denominator of Japan's quietest crises — and the most common complaint among foreign residents who leave. Anyone moving to Japan must <strong>manufacture community deliberately</strong>; no institution will do it for you.</p>
+  </div>
+</section>
+
+<section id="youth">
+  <h2><span class="num sans">3</span>Youth in Free-Fall Under Falling Totals<span class="tag t-confirm sans">Confirmed</span></h2>
+  <div class="rule"></div>
+  <p>National suicides fell <strong>below 20,000 for the first time</strong> in 2025 (19,188) — a decades-long public-health success story. Beneath it, a different curve:</p>
+  <ul>
+    <li><strong>Student suicides hit a record 538</strong> in 2025 — the highest since statistics began in 1980. Including university students: <strong>1,074+</strong> young people died.</li>
+    <li>Suicide is now the <strong>leading cause of death for adolescents and young people</strong> in Japan.</li>
+    <li>Bullying (<em>ijime</em>) reached a record <strong>791,784 cases</strong>; "serious situations" rose to 1,798 (+394 y/y) — and in 34.9% of serious cases, bullying went unidentified until the student was severely harmed.</li>
+    <li>A record <strong>359,424</strong> students were absent 30+ days (<em>futoko</em>) — rising for the 13th straight year.</li>
+    <li>Suicide mortality for women aged 20–29 jumped from <strong>10.2 to 13.7 per 100,000</strong> between 2019 and 2025; ~60% of young women who self-harm do so repeatedly.</li>
+  </ul>
+  <p>For migrant families with school-age children, this is the most immediate daily-risk domain: exam pressure, homogeneity enforcement and school cover-up cultures are documented, systemic, and worsening.</p>
+</section>
+
+<section id="gender">
+  <h2><span class="num sans">4</span>Gender Equality: Last in the G7<span class="tag t-confirm sans">Confirmed</span></h2>
+  <div class="rule"></div>
+  <ul>
+    <li>WEF Global Gender Gap Report 2026: Japan ranks <strong>117th of 146</strong> — the <strong>worst in the G7</strong>, behind China (96th) and South Korea (101st).</li>
+    <li>The economic-participation score actually <strong>fell</strong> year-on-year (0.613 → 0.609); political empowerment remains the widest gap dimension.</li>
+    <li>Japan elected its <strong>first female Prime Minister (Sanae Takaichi)</strong> — and the ranking barely moved, illustrating how shallow and symbolic the ceiling is.</li>
+    <li>Women-only subway cars exist because of assault prevalence; one cited study pegs Japan's rape reporting rate at ~5% <span class="tag t-testimony sans">Testimony-adjacent</span>.</li>
+  </ul>
+</section>
+
+<section id="demo">
+  <h2><span class="num sans">5</span>The Demographic Doom Loop<span class="tag t-confirm sans">Confirmed</span></h2>
+  <div class="rule"></div>
+  <div class="stats">
+    <div class="stat"><div class="v">~9M</div><div class="l">vacant homes (<em>akiya</em>) — about <strong>1 in 7</strong> dwellings; ~14% of all residential buildings empty</div></div>
+    <div class="stat"><div class="v">−900k<small>/yr</small></div><div class="l">annual population decline; births at record lows</div></div>
+    <div class="stat"><div class="v">½</div><div class="l">of Japan's 20 major cities face shrinking populations; projected share of single-person households by 2040</div></div>
+  </div>
+  <p>This is not a recession — it is <strong>terminal contraction for large swaths of the country</strong>: school closures, service collapse and abandoned districts across the countryside, while the tax and pension burden concentrates on an ever-smaller young minority. It is also the engine pulling Japan toward foreign labour — the tension at the heart of everything in Part II.</p>
+</section>
+
+<section id="quake">
+  <h2><span class="num sans">6</span>The Megaquake Nobody Can Prevent<span class="tag t-confirm sans">Confirmed</span></h2>
+  <div class="rule"></div>
+  <ul>
+    <li>Nankai Trough M8–9 earthquake: <strong>~80% probability within 30 years</strong> (Earthquake Research Committee, Jan 2025). A Sep 2025 revision published two coexisting estimates (60–90%+ and 20–50%) — both remain the highest risk rank. The committee's own line: <em>"it could occur at any time."</em></li>
+    <li>Cabinet Office worst-case projection (Mar 2025): up to <strong>298,000 direct deaths</strong>, plus <strong>26,000–52,000 disaster-related deaths</strong> in evacuation shelters; <strong>2.35 million buildings destroyed</strong>; <strong>12.3 million evacuees</strong> (~10% of the population).</li>
+    <li>Economic damage: up to <strong>¥292 trillion — nearly half of Japan's nominal GDP</strong>. The Tōkaidō and Sanyō Shinkansen, Tōmei Expressway, and Kansai/Chubu airports would be crippled for extended periods.</li>
+    <li>Twelve years of countermeasures since 2012 cut the projected death toll by <strong>less than 10%</strong> against an official goal of 80%.</li>
+    <li>In some cities, 1-meter-plus tsunamis arrive in <strong>2 minutes</strong>; 10m+ waves are projected across 13 prefectures from Kantō to Kyūshū.</li>
+  </ul>
+  <div class="callout">
+    <div class="ct sans">Migration relevance</div>
+    <p>If you settle in the Tōkai corridor, Kantō, or any coastal plain from Shizuoka to Kyūshū, this is a <strong>low-frequency, civilization-scale risk</strong> you inherit on day one. Know your municipality's tsunami evacuation map, keep a grab bag, and practise the route — in Japanese.</p>
+  </div>
+</section>
+
+<section id="xeno">
+  <h2><span class="num sans">7</span>Xenophobia Goes Mainstream<span class="tag t-confirm sans">Confirmed</span></h2>
+  <div class="rule"></div>
+  <ul>
+    <li><strong>Sanseito's "Japanese First"</strong> anti-foreigner platform made major gains in the July 2025 upper-house election — a Western-style nativist rupture in a country that long kept its fringe marginal.</li>
+    <li>Polls now show <strong>68%</strong> of respondents agreeing that more foreign residents worsen public security, and 63% citing cultural friction — even though foreigner-committed crime has been essentially flat for ~15 years and illegal overstays (~75,000) are under a quarter of their peak.</li>
+    <li>Online hate speech exploded: internet-based hate experiences <strong>doubled since 2022</strong>; the 2016 hate-speech law carries <strong>no penalties</strong>, and street campaigning migrated online where anonymity breeds volume.</li>
+    <li>Hate crimes persist: the 2021 Kyoto arson and 2022 Korea International School vandalism targeting ethnic Koreans remain unresolved scars.</li>
+    <li><strong>Enforcement is tightening in parallel:</strong> My Number-linked tax and insurance visibility for immigration screening is planned from 2027; 115+ municipalities already covertly share national-health-insurance arrears data with immigration; visa renewals are being denied on privately-shared premium records (Asahi, Jun 2026).</li>
+  </ul>
+</section>
+
+<section id="labour">
+  <h2><span class="num sans">8</span>The Debt-Funded Labour Machine<span class="tag t-confirm sans">Confirmed</span></h2>
+  <div class="rule"></div>
+  <ul>
+    <li>The Technical Intern Training Program charges sending agencies an average of <strong>¥542,311</strong> per trainee; most arrive with <strong>~¥1 million in debt</strong> — a structure that makes fleeing abuse nearly impossible, because the debt follows you home either way.</li>
+    <li><strong>More than half</strong> of TITP workplaces are found in breach of labour regulations each year; <strong>7,000+ trainees went missing</strong> over the programme's life.</li>
+    <li>Visa-fraud rings documented by NHK: legal work visas glued to illegal jobs, <strong>$7,000+ commissions</strong> paid to brokers, abrupt firings and unpaid wages when workers resist.</li>
+    <li>From April 2027, TITP is replaced by the "Employment for Skill Development" program — more employer mobility on paper, but <strong>stricter language requirements and admission caps</strong>. The residency track (SSW2) has captured only <strong>~2%</strong> of Specified Skilled Worker holders.</li>
+  </ul>
+  <div class="callout jade">
+    <div class="ct sans">Rule zero for any blue-collar route</div>
+    <p><strong>Never pay an agent for a Japan job.</strong> Legitimate employers and registered supporting organisations do not charge workers placement fees in Japan. Any route demanding money upfront is a debt trap wearing a visa.</p>
+  </div>
+</section>
+
+<section id="housing">
+  <h2><span class="num sans">9</span>Housing: The First Closed Door<span class="tag t-confirm sans">Confirmed surveys</span></h2>
+  <div class="rule"></div>
+  <ul>
+    <li>Housing is the <strong>#1 reported discrimination domain</strong> for foreign residents: <strong>19.4%</strong> (2025 Immigration Services Agency survey), 17.4% in 2024 — ahead of workplace (14.2%) and job-hunting (12.4%).</li>
+    <li>An older Ministry of Justice survey found that of foreigners who sought housing, <strong>39.3% were refused because they were foreign</strong>, and 41.2% for lacking a Japanese guarantor.</li>
+    <li>Move-in economics are punishing for everyone, worse for newcomers: <strong>4.5–6 months' rent upfront</strong> — deposit, non-refundable <em>reikin</em> (key money), agency fee, guarantor-company fee, insurance, lock change.</li>
+    <li>About <strong>60% of landlords</strong> report hesitancy toward foreign tenants; screening often excludes applicants before any conversation happens.</li>
+  </ul>
+  <p>Mitigations exist — foreigner-friendly agencies, guarantor companies that accept foreign files, share houses, and patience until a 3/5-year residence card strengthens your file — but the friction is real and taxed heavily in cash.</p>
+</section>
+
+<section id="guest">
+  <h2><span class="num sans">10</span>The Guest Who Never Arrives<span class="tag t-testimony sans">Testimony</span></h2>
+  <div class="rule"></div>
+  <p>Across years of expat forums and long-form essays, one texture recurs with startling consistency:</p>
+  <ul>
+    <li>Polite service, but <strong>belonging is never automatic</strong>. <em>Gaijin seats</em> — commuters physically clearing space around a foreigner on a packed train — are a documented micro-ritual of othering.</li>
+    <li>Establishment refusals (bars, hotels, gyms, apartments) and the same exoticizing questions recycled indefinitely: where are you <em>really</em> from, can you eat Japanese food, etc.</li>
+    <li>The sense that <strong>one mistake sticks for years</strong> — a public misstep, a legal brush, even a family scandal can stain reputation long after forgetting should kick in.</li>
+    <li>Japan has <strong>no comprehensive anti-discrimination law</strong>; racism is not criminalized. The country's first-ever anti-racism lawsuit was filed only in <strong>January 2024</strong> — by three foreign-born residents, one of them Indian.</li>
+    <li>Constitution Article 14 guarantees equality before the law. Social membership remains discretionary.</li>
+  </ul>
+</section>
+
+<div class="divider">
+  <div class="glyph sans">❦ ❦ ❦</div>
+  <h2>Part II — What Indian Nationals Specifically Face</h2>
+  <p>46,262 Indian nationals live in Japan (2023, MOJ) — a small, IT-heavy, Tokyo-centric community. Here is the friction stack they navigate.</p>
+</div>
+
+<section id="indians">
+  <h3 style="margin-top:0">Who and how many<span class="tag t-confirm sans">Confirmed</span></h3>
+  <ul>
+    <li><strong>46,262 Indian nationals</strong> in Japan (2023, Ministry of Justice) — dwarfed by Chinese, Vietnamese and Korean populations. Concentrated in Tokyo; mostly <strong>IT and creative sectors</strong>. Nishi-Kasai in Edogawa, Tokyo is dubbed "Little India."</li>
+    <li>Historical depth: <strong>Bodhisena</strong>, the Indian monk credited with shaping Esoteric Buddhism in Japan, arrived in <strong>736 CE</strong>. A fountain in Yokohama's Yamashita Park memorializes 90+ Indians who died in the 1923 Great Kantō earthquake.</li>
+    <li>New routes are opening: <strong>Indian nurses</strong> recruited from 2023 at salaries reported ~8× India levels; the first construction-worker batch arrived Dec 2019. But only <strong>434 Indians hold Specified Skilled Worker status</strong> — blue-collar routes remain negligible so far.</li>
+  </ul>
+
+  <h3>The language wall<span class="tag t-confirm sans">Confirmed</span></h3>
+  <ul>
+    <li>A 2024 analysis of ~19,000 foreigner-oriented job postings: <strong>94.2% require business-level Japanese or higher</strong>; 92% of actual hires possessed it.</li>
+    <li><strong>JLPT N2 is the practical unlock</strong> — the level where most doors open; N1 unlocks client-facing and management tracks. The US FSI ranks Japanese as a Category-V language: ~2,200 class hours (88 weeks) to professional proficiency. An 18-month path to N2 from zero is realistic, not pessimistic.</li>
+    <li>From <strong>15 April 2026</strong>, the Engineer/Specialist/Humanities (技人国 gijinkoku) visa — held by ~475,000 people — requires <strong>CEFR B2 proof (JLPT N2 or BJT 400+)</strong> for language-heavy interpersonal roles at SME-class employers. The wall is being codified into immigration policy itself.</li>
+    <li>Without Japanese you can live in an English-team bubble (global firms, some startups), but HR, contracts, clinics, administration and social life stay gated. With N2, both doors and pay-tiers multiply.</li>
+  </ul>
+
+  <h3>The student-route gamble<span class="tag t-reported sans">Confirmed + Reported</span></h3>
+  <ul>
+    <li>The most common entry is a Japanese-language school: first-year cost <strong>~₹11–19 lakh</strong> — tuition ¥700–900k, admission/materials ¥100–400k often billed upfront in chunks, living costs ¥90–160k/month — plus proof of funds for the visa. Families earning ₹12–20L/yr are the realistic sponsor bracket.</li>
+    <li>Part-time work is capped at <strong>28 hours/week</strong> (8h/day in long vacations) and requires a special permission. The Immigration Services Agency explicitly warns that agents' claims you can "earn your way through" are <strong>not realistic</strong> — work supplements living costs; it does not fund tuition.</li>
+    <li>Attendance of 80–90%+ is a visa condition, and from the <strong>October 2026 intake</strong> a 150-hour study certificate alone no longer proves basic Japanese — a CEFR A1 test (JLPT N5 / JFT-Basic / NAT) is required.</li>
+    <li>Outcome reality, per Nippon.com's reporting from Tokyo language schools: many dreamers are <strong>"defeated by kanji, culture, costs"</strong> and go home; loans deepen the hole; convenience-store and newspaper-delivery rounds compete destructively with study time.</li>
+    <li>Critical sequencing trap: a language-school diploma alone does <strong>not</strong> qualify for the post-study job-hunting extension — that requires a university or vocational-college degree. Plan step two before committing to step one.</li>
+  </ul>
+
+  <h3>The IT trap: two Japans, one engineer<span class="tag t-reported sans">Reported</span></h3>
+  <p>Indians cluster in IT — exactly where Japan's darkest labour structure lives: <strong>multi-layered subcontracting (SES)</strong>, a pyramid inherited from the post-Lehman cost-cutting era.</p>
+  <div class="tblwrap"><table>
+    <tr><th>Tier</th><th>Employer type</th><th>Japanese needed</th><th>Realistic salary</th></tr>
+    <tr><td><strong>1</strong></td><td>Global FAANG / unicorns</td><td>None / basic</td><td>¥8M – ¥25M</td></tr>
+    <tr><td><strong>2</strong></td><td>Japanese mega-ventures (Rakuten, Mercari…)</td><td>Business</td><td>¥5.5M – ¥12M</td></tr>
+    <tr><td><strong>3</strong></td><td>Mid-size product firms</td><td>N2–N1</td><td>¥4.5M – ¥8M</td></tr>
+    <tr><td><strong>4–5</strong></td><td>Independent SIers / subcontracting software houses</td><td>N1 / native</td><td>¥3M – ¥5M (take-home can be ¥200–250k/month)</td></tr>
+  </table></div>
+  <ul>
+    <li>The margin cascade: a client paying ¥1.2M/month for your work flows prime → 2nd tier → 3rd tier → your firm, and the engineer's salary lands near <strong>¥350k</strong>. Same code, <strong>3–4× pay swing purely by tier</strong>.</li>
+    <li>Rogue SES firms exploit a legal grey zone: advertising "75% payout rates" while netting ~40% after deductions. SES sits <strong>outside the Worker Dispatch Act</strong>, so there is no mandated margin transparency — unlike dispatch work.</li>
+    <li><strong>"Project gacha"</strong> assignments: engineers are placed by sales convenience, not skill. Even N1-fluent hires get locked into Excel data entry or night-shift server monitoring for years — résumé hollowing the industry itself calls "career suicide."</li>
+    <li>The <strong>language-tax paradox</strong>: fluent Japanese often channels Indian engineers into low-pay SIers, because Japanese-fluent foreign labour is priced as commodity labour in that segment. Better Japanese can mean <em>worse</em> outcomes if the target tier is wrong.</li>
+    <li>Net effect: an Indian engineer can spend five years in Japan earning less — in purchasing-power terms and career trajectory — than peers riding India's own GCC/tech boom, unless they deliberately target tier 1/2 from day one.</li>
+  </ul>
+
+  <h3>Everyday racism: documented incidents<span class="tag t-incident sans">Incident reports</span> <span class="tag t-testimony sans">Testimony</span></h3>
+  <ul>
+    <li><strong>Nov 2026, Shibuya:</strong> Indian streamer Dhairya Shah ("Fafdabhay") was confronted mid-livestream by a group of young men using racist language; one returned and <strong>spat on his tripod</strong>. He says police declined to act on his complaint.</li>
+    <li><strong>Aug 2026, Shizuoka:</strong> Indian traveller "Anant" asked a 7-Eleven staffer to reheat his food; the store manager grew aggressive, demanded his nationality, and <strong>called the police on him</strong>. Police reviewed footage, cleared Anant, and reprimanded the owner — an unusual outcome that went viral (~1M views).</li>
+    <li>A viral interview with Mumbai-native Nikhil Tripathi documented random shoulder-bumps in crowds, a teenage girl ordering him to "shut up" on a train, and vegetarian survival anchored on <em>kappa maki</em> cucumber rolls; commenters corroborated identical experiences.</li>
+    <li>Structural context (The Diplomat, 2024): a 2022 survey found <strong>63% of sampled foreign residents had been racially profiled and stopped by police</strong> multiple times — carrying documents advised. The US Embassy issued a similar carry-documents advisory in Dec 2021 amid detention drives.</li>
+    <li>The pattern is low-grade, diffuse and rarely punished: not a spike in violent crime, but a persistent temperature of othering — with police response inconsistently protective (Shizuoka) versus indifferent (Shibuya).</li>
+  </ul>
+
+  <h3>Food, comfort and invisible labour<span class="tag t-testimony sans">Testimony</span></h3>
+  <ul>
+    <li>Vegetarian and halal infrastructure is thin outside the metros; many Indians self-cater, and dining-out defaults to kappa maki or Japanese-"Indian" curry chains that owe little to actual Indian cuisine.</li>
+    <li>The community is small but organised: temple associations, alumni networks, and CBSE-curriculum schools (India International School Tokyo, GIIS) for children — the latter expensive.</li>
+    <li>The emotional tax: perpetual-guest status, recycled conversation scripts, narrower cross-cultural dating and marriage paths, and support networks that remain informal diaspora groups rather than institutions.</li>
+  </ul>
+
+  <h3>The compliance tightrope<span class="tag t-confirm sans">Confirmed</span></h3>
+  <ul>
+    <li>National Health Insurance, National Pension and resident tax are compulsory and <strong>not auto-managed across job changes</strong> — coverage gaps open between exits and enrollments, and resident tax chases you for years (payroll-collected from year two).</li>
+    <li>Collection rates expose the scale of neglect: foreigner NHI payment ~<strong>63%</strong> vs 93% overall; pension contribution ~<strong>49.7%</strong>. The state is responding with teeth.</li>
+    <li><strong>115+ municipalities</strong> covertly share "egregious arrears" lists with immigration; by spring 2025, <strong>27 reported individuals were denied permission to remain</strong>. My Number-linked direct visibility is planned from 2027.</li>
+    <li>PR review is merciless on this axis: resident tax examined over <strong>5 years</strong>, pension and health insurance over <strong>2 years</strong> — and lateness counts against you <strong>even if fully settled before applying</strong>. A lawyer quoted in Asahi calls the regime "excessively harsh compared with what Japanese citizens face."</li>
+    <li>For first-generation migrants unfamiliar with Japanese bureaucracy, this is the most underestimated failure mode: <strong>one ignored envelope can cost a visa renewal or years of PR eligibility.</strong></li>
+  </ul>
+
+  <h3>The 10-year marathon and the citizenship dead-end<span class="tag t-confirm sans">Confirmed</span></h3>
+  <ul>
+    <li><strong>Permanent residency</strong> — the realistic long-term goal — requires in principle <strong>10 years' continuous residence</strong> including 5+ years on a work status, good conduct, income at or above the Japanese household average for your household size, the longest available period of stay, and an impeccable public-obligation record.</li>
+    <li>Guidelines revised <strong>1 Oct 2026</strong> (binding applications from <strong>1 Apr 2027</strong>) add gates: <strong>Japanese at B1 level or above</strong>, a pension-sufficiency test modelled on 30 years of average earnings, school attendance for school-age children, and absence limits — a single 6-month absence abroad, or 2.5 years cumulative within 10, counts against you.</li>
+    <li>Shortcuts exist: <strong>Highly Skilled Professional 70 points → PR in 3 years; 80 points → 1 year</strong> (plus the J-Skip fast lane). JLPT N1 = +15 points, N2 = +10. Language is literally a PR accelerant.</li>
+    <li><strong>Naturalization</strong>: the statute says 5 years' domicile, but Tokyo Legal Affairs Bureau guidance (Apr 2026) effectively expects <strong>10+ years</strong> and daily-life Japanese — and Japan requires <strong>renunciation of former nationality</strong>. India forbids dual citizenship (the OCI card is a life-long visa, not citizenship). Becoming Japanese therefore means <strong>irrevocably surrendering the Indian passport</strong> — a one-way door very few Indians walk through.</li>
+    <li>Practical consequence: most Indian migrants live as <strong>long-term temporary residents</strong> — PR without citizenship, renewed periodically against a discretionary desk.</li>
+  </ul>
+
+  <h3>Macro headwinds<span class="tag t-confirm sans">Confirmed</span></h3>
+  <ul>
+    <li>The <strong>weak yen</strong> erodes remittance value home and shrinks Japan's salary appeal versus US/Gulf offers and India's own tech boom; East Asia Forum documents FX-driven remittance degradation for migrant workers generally.</li>
+    <li>Japan's economy <strong>unexpectedly contracted in Q3 2026</strong> (Reuters, 16 Nov 2026) as inflation squeezes households; wages are rising but real spending fell for nine straight months.</li>
+    <li>The countervailing force is demography: foreign residents hit a record <strong>3.77 million (end-2024, 3% of population)</strong>. Japan needs workers — the fight is over terms, not existence.</li>
+  </ul>
+</section>
+
+<section id="matrix">
+  <div class="kicker sans">Synthesis</div>
+  <h2>Verdict Matrix</h2>
+  <div class="rule"></div>
+  <div class="tblwrap"><table>
+    <tr><th>Issue</th><th>Severity</th><th>Trend</th><th>Hit hardest</th><th>Mitigation</th></tr>
+    <tr><td>Karōshi culture</td><td class="sev-h">High</td><td>Worsening (deregulation push)</td><td>All employees</td><td>Choose tier-1/2 employers; read contracts; log hours</td></tr>
+    <tr><td>Kodokushi / isolation</td><td class="sev-h">High</td><td>Worsening</td><td>Singles, middle-aged men</td><td>Build community deliberately, early</td></tr>
+    <tr><td>Youth crisis (ijime / futoko)</td><td class="sev-c">Critical for families</td><td>Worsening</td><td>School-age children</td><td>Watch absence &amp; mood signals; know escalation rights</td></tr>
+    <tr><td>Gender gap (G7-last)</td><td class="sev-m">Moderate-High</td><td>Stagnant</td><td>Dual-career couples</td><td>Realistic planning; audit employer flexibility</td></tr>
+    <tr><td>Nankai megaquake</td><td class="sev-c">Existential</td><td>Static ~80%/30yr</td><td>Tokai/Kansai/coastal corridors</td><td>Evacuation kits; municipal tsunami maps; drills</td></tr>
+    <tr><td>Xenophobia → enforcement</td><td class="sev-h">Rising</td><td>Sharpening post-2025</td><td>All foreigners, esp. brown-skinned</td><td>Carry documents; log incidents; low-profile visibility</td></tr>
+    <tr><td>Labour-machine exploitation</td><td class="sev-h">High (blue-collar)</td><td>Structural</td><td>TITP/SSW entrants</td><td>Never pay agent fees; verify registering bodies</td></tr>
+    <tr><td>Housing discrimination</td><td class="sev-h">High</td><td>Slowly improving</td><td>New arrivals</td><td>Foreigner-friendly agencies; guarantor cos.; wait for 3/5-yr card</td></tr>
+    <tr><td>Language wall</td><td class="sev-c">Decisive</td><td>Codifying (2026 rules)</td><td>Everyone outside English bubbles</td><td>N2 before arrival; N1 for PR points</td></tr>
+    <tr><td>IT SES pyramid</td><td class="sev-h">High (Indian IT mass)</td><td>Persistent</td><td>SES-hired engineers</td><td>Decode subcontracting depth; demand margin transparency; target direct employment</td></tr>
+    <tr><td>Compliance tightrope</td><td class="sev-c">Fatal if ignored</td><td>Worsening (2027 My Number)</td><td>All residents</td><td>Calendar every payment; keep 5 years of receipts</td></tr>
+    <tr><td>PR / citizenship deadlock</td><td class="sev-m">Chronic</td><td>Tightening (Apr 2027 gates)</td><td>Everyone</td><td>Maximize HSP points; 10-yr baseline; decide naturalization early</td></tr>
+    <tr><td>Weak yen / remittances</td><td class="sev-m">Moderate</td><td>Cyclical</td><td>Remitters, salary negotiators</td><td>Negotiate in tier markets; plan FX exposure</td></tr>
+  </table></div>
+</section>
+
+<section id="balance">
+  <div class="kicker sans">Fairness check</div>
+  <h2>Balanced Perspective</h2>
+  <div class="rule"></div>
+  <p>Intellectual honesty cuts both ways. Japan's darkness here is <strong>structural, not chaotic</strong>:</p>
+  <ul>
+    <li>Street-level safety, transit precision, public honesty, healthcare access and disaster-preparedness culture are real and largely unmatched anywhere on earth.</li>
+    <li>Work-style reform since 2018 put legal overtime caps in place; averages are drifting down, and IT is bifurcating toward global practice — the karōshi image persists partly from the 1980s–90s memory and the Dentsu tragedy's shadow.</li>
+    <li>Younger cohorts are measurably more open to foreigners; with foreign residents at a record high, integration politics will define the 2030s — restriction (enforcement) and necessity (labour) pulling simultaneously.</li>
+    <li>Suicides fell below 20,000 for the first time in 2025; the youth reversal is real but the adult trend is genuinely improving.</li>
+  </ul>
+  <div class="callout jade">
+    <div class="ct sans">Bottom line</div>
+    <p>For a prepared Indian professional — N2 in hand, a tier-1/2 offer, an immaculate compliance ledger, a realistic 10-year horizon — Japan remains one of the safest and most functional places in Asia to build a life. <strong>This report is a navigation chart, not a verdict.</strong></p>
+  </div>
+</section>
+
+<section id="playbook">
+  <div class="kicker sans">Actionable</div>
+  <h2>The India Playbook — Condensed</h2>
+  <div class="rule"></div>
+  <div class="steps">
+    <div class="step"><div><b>Target employer tier before title or headline salary.</b> In interviews, decode the subcontracting depth (ask who the end client is and how many layers sit between you). Tier 1/2 or bust for Indian IT mass hires.</div></div>
+    <div class="step"><div><b>Reach JLPT N2 before arrival; treat N1 as a PR accelerant.</b> +10/+15 Highly-Skilled-Professional points convert directly into a 3-year or 1-year permanent-residency route.</div></div>
+    <div class="step"><div><b>Calendar every NHI, pension and resident-tax payment.</b> Keep five years of receipts. Never let a municipality discover you through a collection agency — arrears data now flows covertly to immigration.</div></div>
+    <div class="step"><div><b>Reject any route requiring agent fees.</b> TITP-style debt traps average ¥542k in sending fees. Use only ISA-registered supporting organisations for SSW/ESD paths.</div></div>
+    <div class="step"><div><b>Plan housing defensively:</b> agencies experienced with foreign tenants, guarantor companies that accept foreign files, share houses initially; upgrade once a 3/5-year residence card lands.</div></div>
+    <div class="step"><div><b>Decide the citizenship question early.</b> PR-without-citizenship is the rational default for most; naturalization irreversibly forfeits the Indian passport (no dual nationality on either side).</div></div>
+    <div class="step"><div><b>Build community before you need it</b> — temple associations, alumni networks, diaspora groups. Isolation is the common denominator of every dark statistic in Part I.</div></div>
+    <div class="step"><div><b>Learn disaster basics in Japanese</b> and know your municipality's evacuation routes on day one. If living in the Tōkai/Kansai corridor, treat the ~80%/30-year Nankai probability as a planning parameter, not trivia.</div></div>
+  </div>
+</section>
+
+<section id="refs">
+  <div class="kicker sans">Sources</div>
+  <h2>References — Selected Top Sources</h2>
+  <div class="rule"></div>
+  <ol class="refs sans">
+    <li>Japan Times/Bloomberg — record karōshi compensation FY2025 (Jul 2026) — japantimes.co.jp/news/2026-07-15</li>
+    <li>JILPT — Karoshi &amp; Overwork-Related Health Problems, Winter 2026 (PDF) — jil.go.jp/english/jli/documents/2026/056-06.pdf</li>
+    <li>MHLW — White Paper on Measures to Prevent Karoshi, FY2025 summary (PDF) — mhlw.go.jp/content/11200000/2025Summary.pdf</li>
+    <li>Japan Press Weekly — karōshi/karō-jisatsu claim &amp; recognition rates (Jul 2026) — japan-press.co.jp/s/news/?id=16406</li>
+    <li>Christian Science Monitor — Takaichi "work, work, work" red flag (Dec 2025) — csmonitor.com</li>
+    <li>Japan Times — 76,941 solitary deaths in 2025 (Apr 2026) — japantimes.co.jp/news/2026-04-17</li>
+    <li>Deutsche Welle — Saving Japan's elderly from lonely deaths (May 2026) — dw.com</li>
+    <li>Mainichi — Suicides below 20,000; record 538 students (Oct 2026) — mainichi.jp</li>
+    <li>Mainichi/Kyodo — Record absenteeism 359,424 &amp; bullying 791,784, FY2025 (Nov 2026) — mainichi.jp</li>
+    <li>WEF — Global Gender Gap Report 2026: Japan 117/146 — weforum.org</li>
+    <li>Japan Times — Japan worst in G7 gender gap (Sep 2026) — japantimes.co.jp</li>
+    <li>Science Japan — Nankai megaquake: 298k deaths, ¥292T (May 2025) — sj.jst.go.jp/stories/2025/s0519-01p.html</li>
+    <li>Bloomberg — Japan warns megaquake could kill nearly 300,000 (Apr 2025)</li>
+    <li>Asahi — 723 municipalities designated for Nankai preparations — asahi.com/ajw/articles/15879560</li>
+    <li>ERJC — Nankai long-term evaluation revision (Sep 2025) — jishin.go.jp</li>
+    <li>SL Guardian &amp; others — Japan's ~9M empty homes crisis</li>
+    <li>Mainichi — Foreign workers' harsh conditions, Kitakyushu (Oct 2024) — mainichi.jp</li>
+    <li>East Asia Forum — Labour migration reforms leave foreign workers vulnerable (Apr 2026) — eastasiaforum.org</li>
+    <li>ISVD — TITP structural contradictions: ¥542k fees, debt traps — isvd.or.jp</li>
+    <li>NHK World — Legal visa, illegal job: $7k commission fraud rings — nhk.or.jp/nhkworld</li>
+    <li>ISA surveys via Anyplace / Living in Japan Guide / Atarashift — housing discrimination 19.4%/17.4%; move-in cost tables</li>
+    <li>The Diplomat — Indians in Japan: Work, Life, and Racism (Apr 2024) — thediplomat.com</li>
+    <li>Wikipedia — Indians in Japan (46,262 nationals 2023; 434 SSW; Bodhisena; FOG document fraud)</li>
+    <li>Economic Times / Indian Express — Nikhil Tripathi racism &amp; food interview (Mar 2025)</li>
+    <li>NDTV / Hindustan Times / LiveMint — Shizuoka 7-Eleven incident (Aug 2026)</li>
+    <li>News24 / NDTV Profit — Dhairya Shah Shibuya livestream incident (Nov 2026)</li>
+    <li>Nippon.com — Asian students defeated by kanji, culture, costs (Apr 2025) — nippon.com/en/articles/-/16413</li>
+    <li>Komichi Japan / JapanWithAdi / JapanVisaWithChetan / Galvanize — language-school costs ₹11–19L; 28h rule; Oct 2026 A1 requirement</li>
+    <li>HonneDev / JapanEasy / HelloWorldJapan / Abbeal — 94.2% business-Japanese ad analysis; Apr 2026 B2 visa rule; HSP points tables</li>
+    <li>Biz-Journal / Nikkei CrossTech / Modern Business / JapanLifeStart / AtMarkit — SES pyramid, rogue margin rates, language tax, tier salary map</li>
+    <li>Asahi — Foreigners denied residency over covertly shared premium records (Jun 2026) — asahi.com/ajw/articles/16635757</li>
+    <li>Yomiuri — My Number-linked screening from 2027; stricter coexistence measures (Jun/Nov 2025)</li>
+    <li>Touch Administrative Scrivanes — PR payment-record review windows (2y pension/health; 5y resident tax) — touch.or.jp</li>
+    <li>ISA — Guidelines for Permission for Permanent Residence, rev. 1 Oct 2026 — moj.go.jp/isa/10_00279.html</li>
+    <li>Selectra / VisaJapan EN — PR vs naturalization comparison; Apr 2027 changes</li>
+    <li>MOJ — Nationality Q&amp;A (naturalization conditions; renunciation) — moj.go.jp/EN/MINJI/minji78.html</li>
+    <li>Ellis Porter / CGI Chicago — India &amp; Japan dual-citizenship prohibitions; OCI ≠ citizenship</li>
+    <li>Reuters — Japan's economy unexpectedly shrinks; inflation squeezes households (16 Nov 2026)</li>
+    <li>Asia Times / Le Monde / Mainichi — rising anti-foreign sentiment; Sanseito; hate-speech law at ten years</li>
+    <li>Yomiuri — Justice Ministry to strengthen online hate-speech measures (Oct 2025)</li>
+  </ol>
+</section>
+
+<footer>
+  <p class="disc">Compiled 7 December 2026 via multi-wave web research (~40 sources scanned, 3 search waves). Claims are tagged by evidence tier: <strong>CONFIRMED</strong> (official statistics / mainstream press), <strong>REPORTED</strong> (industry &amp; investigative journalism), <strong>TESTIMONY</strong> (first-person expat/community accounts). Personal experiences vary widely; nothing here is legal, immigration or financial advice. Verify current rules with the Immigration Services Agency of Japan before acting.</p>
+  <p>Deep Research · japan-dark-realities-indians-20261207-230542</p>
+</footer>
+
+</div>
+</body>
+</html>

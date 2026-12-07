@@ -1,0 +1,114 @@
+{
+  "topic": "japan-dark-realities-indians",
+  "generated_at": "2026-12-07T23:05+05:30",
+  "themes": [
+    {
+      "theme": "Overwork & karoshi at record highs",
+      "cluster": "work_culture",
+      "evidence": ["1,310 karoshi approvals FY2025 (4th straight record)", "6,212 total requests; 1,086 mental-disorder cases", "recognition rate only 28.4%/35.8%", "69.3% of CCVD cases >=80h OT/month", "Takaichi deregulation push 'work work work'"],
+      "sources": ["japantimes.co.jp/news/2026-07-15", "jil.go.jp/english/jli/documents/2026/056-06.pdf", "mhlw.go.jp/content/11200000/2025Summary.pdf", "japan-press.co.jp/s/news/?id=16406", "csmonitor.com"]
+    },
+    {
+      "theme": "Loneliness epidemic: kodokushi, hikikomori, isolation",
+      "cluster": "social_isolation",
+      "evidence": ["76,941 solitary deaths FY2025 (~5% of deaths)", "22,222 undiscovered >=8 days; 208 >1 year", "men 3.8x women; 57 teenagers included", "Minister for Loneliness 2021; Loneliness Act 2024", "~38% single-person households"],
+      "sources": ["japantimes.co.jp/news/2026-04-17", "dw.com/a-77160864", "theguardian.com", "springer.com/article/10.1007/s43545-021-00169-8"]
+    },
+    {
+      "theme": "Youth mental-health emergency under falling totals",
+      "cluster": "youth_crisis",
+      "evidence": ["national suicides <20,000 first time (19,188)", "record 538 student suicides; 1,074+ incl. uni", "ijime record 791,784; futoko record 359,424", "women 20-29 suicide rate 10.2->13.7 per 100k"],
+      "sources": ["mainichi.jp/english/articles/20261026", "asahi.com/ajw/articles/16339083", "mainichi.jp/english/articles/20261126", "en.ara.cat"]
+    },
+    {
+      "theme": "Gender equality worst in G7",
+      "cluster": "gender",
+      "evidence": ["WEF 2026: 117/146", "economic participation fell 0.613->0.609", "first female PM yet ranking stagnant", "behind China 96th, Korea 101st"],
+      "sources": ["weforum.org Global Gender Gap 2026", "japantimes.co.jp/news/2026-09-17", "nippon.com/en/articles/-/54890", "bbc.co.uk/programmes/p0pjsl2m"]
+    },
+    {
+      "theme": "Demographic contraction & empty nation",
+      "cluster": "demographics",
+      "evidence": ["~9M vacant homes (1 in 7)", "-900k pop/yr", "half of 20 major cities shrinking", "~half population single by 2040"],
+      "sources": ["slguardian.org", "facebook/dailylaughplug (9M homes)", "reddit r/MrInteresting"]
+    },
+    {
+      "theme": "Nankai Trough megaquake existential risk",
+      "cluster": "disaster",
+      "evidence": ["~80% prob within 30 years (dual estimates 60-90%+/20-50%)", "worst case 298,000 direct + 26-52k related deaths", "¥292T damage ~ half GDP", "12.3M evacuees; <10% casualty reduction achieved vs 80% goal", "2-minute tsunami warnings in places"],
+      "sources": ["sj.jst.go.jp/stories/2025/s0519-01p.html", "bloomberg.com", "asahi.com/ajw/articles/15879560", "jishin.go.jp summary_nankai", "bousai.go.jp nankaitrough_keikaku_honbun.pdf"]
+    },
+    {
+      "theme": "Rising xenophobia converted to enforcement",
+      "cluster": "xenophobia_policy",
+      "evidence": ["Sanseito 'Japanese First' upper-house gains Jul 2025", "68% poll: foreign residents worsen security", "online hate doubled since 2022; 2016 law no penalties", "My Number tax/insurance visibility from 2027", "115+ municipalities share NHI arrears; 27 denied remain"],
+      "sources": ["asiatimes.com/2025/12", "lemonde.fr", "mainichi.jp editorials", "japannews.yomiuri.co.jp 20251003 & 20251127", "asahi.com/ajw/articles/16635757", "pensionpolicyinternational.com"]
+    },
+    {
+      "theme": "Debt-funded labour machine & visa fraud",
+      "cluster": "labour_exploitation",
+      "evidence": ["TITP avg fees ¥542,311; ~¥1M arrival debt", ">half workplaces in breach yearly; 7,000+ missing", "$7k+ commission fraud rings (NHK)", "ESD 2027: stricter language + caps; SSW2 only ~2%"],
+      "sources": ["isvd.or.jp", "nhk.or.jp/nhkworld/en/news/backstories/4608/", "eastasiaforum.org/2026-04-25", "globaltimes.cn"]
+    },
+    {
+      "theme": "Housing discrimination & move-in cost wall",
+      "cluster": "housing",
+      "evidence": ["19.4% housing discrimination (2025 ISA), top domain", "39.3% refused as foreign / 41.2% no guarantor (older MOJ)", "4.5-6 months rent upfront", "~60% landlord hesitancy"],
+      "sources": ["anyplace.com", "livinginjapanguide.com/moving/renting", "atarashift.com", "aikagi-jpn.com", "tokyohomebase.com", "arealty.jp"]
+    },
+    {
+      "theme": "Soft bigotry: gaijin seats, no anti-discrimination law",
+      "cluster": "social_exclusion",
+      "evidence": ["gaijin-seat testimonies", "first anti-racism lawsuit Jan 2024", "racism not criminalized", "US Embassy carry-documents advisory Dec 2021"],
+      "sources": ["backpackingman.com", "heartmybackpack.com", "skdesu.com", "thediplomat.com/2024/04", "reddit AskReddit threads"]
+    },
+    {
+      "theme": "Indian community profile & history",
+      "cluster": "indians_profile",
+      "evidence": ["46,262 Indian nationals 2023 (MOJ)", "Tokyo-centric; IT & creative", "Nishi-Kasai 'Little India'", "Bodhisena 736 CE; 1923 earthquake memorial", "nurses route 2023 (~8x India salary); 434 SSW Indians"],
+      "sources": ["wikipedia.org/wiki/Indians_in_Japan", "thediplomat.com/2024/04/indians-in-japan-work-life-and-racism/"]
+    },
+    {
+      "theme": "Language wall & 2026 visa codification",
+      "cluster": "language_barrier",
+      "evidence": ["94.2% of foreigner job ads need business Japanese", "N2 = practical unlock; FSI Cat V 2,200 hrs", "15 Apr 2026: B2/N2 proof for gijinkoku SME interpersonal roles", "HSP points: N1 +15, N2 +10"],
+      "sources": ["honnedev.com", "japaneasy.io/work/professions/it", "abbeal.com", "koboshi.app", "nihongo-career.com", "helloworldjapan.com"]
+    },
+    {
+      "theme": "Student-route economics & dropout reality",
+      "cluster": "students",
+      "evidence": ["year-1 ~Rs 11-19L; upfront billing; proof of funds", "28h/week cap; ISA warns earn-it-all claims unrealistic", "attendance 80-90% visa condition; Oct 2026 A1 test", "'defeated by kanji, culture, costs' dropouts", "language-school diploma lacks job-hunting extension eligibility"],
+      "sources": ["komichijapan.com", "japanwithadi.com", "japanvisawithchetan.com", "japancalling.in", "galvanizetestprep.com", "nippon.com/en/articles/-/16413"]
+    },
+    {
+      "theme": "IT SES pyramid & language-tax paradox",
+      "cluster": "it_labour_trap",
+      "evidence": ["tier map: global ¥8-25M vs SES ¥3-5M", "margin cascade ¥1.2M client -> ¥350k salary", "rogue SES '75% payout' nets ~40%; outside Dispatch Act", "project gacha misassignments; career suicide", "N1 fluency channels into low-pay SIers"],
+      "sources": ["japanlifestart.com/en/work-study/foreign-engineer-salary-reality-2026", "biz-journal.jp/it/post_360970.html", "xtech.nikkei.com", "gendai.media/articles/-/58816", "atmarkit.itmedia.co.jp"]
+    },
+    {
+      "theme": "Anti-Indian incidents & policing inconsistency",
+      "cluster": "indians_racism_incidents",
+      "evidence": ["Dhairya Shah spat-on Nov 2026 Shibuya; police unhelpful", "Anant 7-Eleven Shizuoka Aug 2026; police cleared him", "Tripathi: shoulder bumps, 'shut up' on train, kappa-maki vegetarianism", "63% of sampled foreigners racially profiled (2022 survey)"],
+      "sources": ["news24online.com", "ndtvprofit.com", "ndtv.com/offbeat", "hindustantimes.com", "livemint.com", "indianexpress.com", "economictimes.com", "thediplomat.com"]
+    },
+    {
+      "theme": "Compliance tightrope: NHI/pension/tax -> visa fate",
+      "cluster": "compliance",
+      "evidence": ["foreigner NHI collection 63% vs 93%; pension 49.7%", "covert arrears sharing 115+ municipalities; 27 denials", "PR review: 5y resident tax, 2y pension/health; lateness counts even if settled", "lawyer: 'excessively harsh vs Japanese citizens'"],
+      "sources": ["asahi.com/ajw/articles/16635757", "yx-law.com", "touch.or.jp/eizyu/en/eiju-nennkinnandhoken/", "pensionpolicyinternational.com", "japannews.yomiuri.co.jp"]
+    },
+    {
+      "theme": "PR marathon & citizenship dead-end",
+      "cluster": "pr_citizenship",
+      "evidence": ["PR: 10y residence + 5y work status, discretionary", "Oct 2026 guidelines (apps from Apr 2027): B1 Japanese, pension sufficiency, school attendance, absence limits", "HSP 70pts->3y, 80pts->1y", "naturalization requires renunciation; India bans dual citizenship; OCI != citizenship", "Tokyo LAB 2026: effectively 10+ yrs expected"],
+      "sources": ["moj.go.jp/isa/10_00279.html", "selectra.jp/en/life-in-japan/permanent-residency", "english.visajapan.jp/qa/qa_eiju6.html", "moj.go.jp/EN/MINJI/minji78.html", "ellisporter.com", "cgichicago.gov.in", "languageskills.net", "japan-visa.com/immigration"]
+    },
+    {
+      "theme": "Macro squeeze: weak yen, contracting economy",
+      "cluster": "macro",
+      "evidence": ["Q3 2026 unexpected contraction (Reuters 16 Nov 2026)", "household spending down 9 straight months", "weak yen erodes remittances & salary appeal", "foreign residents record 3.77M (end-2024)"],
+      "sources": ["reuters.com", "facebook.com/thejapantimes", "eastasiaforum.org", "mainichi.jp/editorial"]
+    }
+  ]
+}
