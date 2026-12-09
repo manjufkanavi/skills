@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qwen4-35B-A3B MLX Quantization Deep Research — 64 GB Mac Studio M4 Max</title>
+<style>
+  :root{
+    --bg:#090c12; --bg2:#0f141e; --panel:#151b28; --panel2:#1b2334;
+    --ink:#eef1f6; --dim:#9aa5b8; --faint:#657086; --line:#252f44;
+    --cyan:#38bdf8; --emerald:#34d399; --amber:#fbbf24; --rose:#f87171; --violet:#a78bfa;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.65;font-size:15.5px}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.88em}
+  code{background:rgba(56,189,248,.1);color:var(--cyan);padding:2px 6px;border-radius:5px;border:1px solid rgba(56,189,248,.18)}
+  .hero{padding:64px 24px 52px;text-align:center;background:
+    radial-gradient(900px 400px at 50% -10%,rgba(56,189,248,.18),transparent 65%),
+    radial-gradient(700px 350px at 85% 20%,rgba(52,211,153,.12),transparent 60%),
+    linear-gradient(180deg,#0c111b 0%,var(--bg) 100%);border-bottom:1px solid var(--line)}
+  .badge{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);
+    border:1px solid rgba(56,189,248,.35);background:rgba(56,189,248,.08);padding:5px 14px;border-radius:999px;margin-bottom:18px;font-weight:700}
+  .hero h1{font-size:clamp(1.75rem,3.8vw,2.75rem);line-height:1.18;max-width:920px;margin:0 auto 14px;letter-spacing:-.02em}
+  .hero h1 span{background:linear-gradient(90deg,var(--cyan),var(--emerald));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .hero p.sub{max-width:760px;margin:0 auto;color:var(--dim);font-size:1.02rem}
+  .chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .chip{font-size:.74rem;padding:5px 13px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:rgba(255,255,255,.02)}
+  .chip b{color:var(--ink)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px 72px}
+  section{padding-top:46px}
+  .kicker{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:6px}
+  h2{font-size:1.55rem;letter-spacing:-.015em;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+  h2 .n{color:var(--cyan);font-size:1.1rem}
+  .rule{height:1px;background:linear-gradient(90deg,var(--cyan),transparent);opacity:.45;margin-bottom:22px}
+  h3{font-size:1.12rem;margin:24px 0 10px;color:#fff}
+  p{margin-bottom:13px;color:#d6dce8}
+  ul{margin:0 0 14px 20px}
+  li{margin-bottom:7px;color:#d6dce8}
+  li::marker{color:var(--cyan)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;margin:20px 0}
+  .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:22px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;position:relative;overflow:hidden}
+  .card.win{border-color:rgba(52,211,153,.5);background:linear-gradient(180deg,rgba(52,211,153,.08),var(--panel))}
+  .card.alt{border-color:rgba(56,189,248,.45);background:linear-gradient(180deg,rgba(56,189,248,.07),var(--panel))}
+  .card.warn{border-color:rgba(248,113,113,.45);background:linear-gradient(180deg,rgba(248,113,113,.07),var(--panel))}
+  .stat .v{font-size:1.65rem;font-weight:800;color:#fff;letter-spacing:-.02em}
+  .stat .v small{font-size:.88rem;color:var(--dim);font-weight:600}
+  .stat .l{font-size:.8rem;color:var(--dim);margin-top:5px}
+  .pill{display:inline-block;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:3px 9px;border-radius:5px;margin-bottom:10px}
+  .p-win{background:rgba(52,211,153,.16);color:var(--emerald);border:1px solid rgba(52,211,153,.4)}
+  .p-alt{background:rgba(56,189,248,.16);color:var(--cyan);border:1px solid rgba(56,189,248,.4)}
+  .p-warn{background:rgba(248,113,113,.16);color:var(--rose);border:1px solid rgba(248,113,113,.4)}
+  .p-gold{background:rgba(251,191,36,.15);color:var(--amber);border:1px solid rgba(251,191,36,.4)}
+  .tblwrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:720px}
+  th{background:var(--panel2);color:var(--cyan);text-align:left;padding:11px 12px;font-size:.73rem;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+  td{padding:10px 12px;border-bottom:1px solid var(--line);color:#d6dce8;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+  tr.hl td{background:rgba(52,211,153,.08)}
+  .ok{color:var(--emerald);font-weight:700}
+  .mid{color:var(--amber);font-weight:700}
+  .bad{color:var(--rose);font-weight:700}
+  .callout{background:var(--panel);border-left:4px solid var(--cyan);border-radius:0 12px 12px 0;padding:16px 20px;margin:18px 0}
+  .callout.em{border-left-color:var(--emerald)}
+  .callout.am{border-left-color:var(--amber)}
+  .callout.ro{border-left-color:var(--rose)}
+  .callout .ct{font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;color:var(--cyan)}
+  .callout.em .ct{color:var(--emerald)} .callout.am .ct{color:var(--amber)} .callout.ro .ct{color:var(--rose)}
+  .bar-row{margin:10px 0}
+  .bar-lbl{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:4px;color:var(--dim)}
+  .bar-lbl b{color:var(--ink)}
+  .bar-track{height:10px;background:#0b0f17;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .bar-fill{height:100%;border-radius:999px}
+  .refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;font-size:.84rem}
+  .ref-item{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 14px;color:var(--dim)}
+  .ref-item a{color:var(--cyan);text-decoration:none;word-break:break-all}
+  .ref-item a:hover{text-decoration:underline}
+  footer{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:.8rem;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="badge">Deep Research Report 01 · MLX &amp; Splash Quantization</div>
+  <h1>Best Quantization of <span>Qwen4-35B-A3B</span> for Mac (64 GB M4 Max)</h1>
+  <p class="sub">Comprehensive evaluation of MLX and Splash-compatible quantizations: balancing ultra-low resident RAM, minimal KL divergence, and zero reasoning loops in Hermes Agent.</p>
+  <div class="chips">
+    <div class="chip"><b>Target Hardware:</b> Mac Studio M4 Max · 64 GB UMA</div>
+    <div class="chip"><b>Engine:</b> Splash (1.7.6 / 1.8.0)</div>
+    <div class="chip"><b>Sources Analyzed:</b> 28 verified repos, PRs &amp; benchmarks</div>
+    <div class="chip"><b>Date:</b> 2026-12-09</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <div class="kicker">01 · Executive Verdict</div>
+  <h2><span class="n">#1</span> Which MLX Quant Wins on 64 GB M4 Max?</h2>
+  <div class="rule"></div>
+
+  <div class="grid2">
+    <div class="card win">
+      <span class="pill p-win">Best Low-RAM + High-Accuracy Winner (4-Bit Class)</span>
+      <h3><code>mlx-community/Qwen4-35B-A3B-oQ4e-mtp</code></h3>
+      <p><strong>Resident RAM: 20.9 GiB</strong> (+0.79 GiB DFlash2 draft; 11.92 GiB PLE table streams from SSD). Disk: 32.80 GiB.</p>
+      <ul>
+        <li><strong>Sensitivity-allocated precision:</strong> 8-bit g64 on <code>embed_tokens</code>, GDN <code>linear_attn</code>, QSA <code>q_proj</code>, hyper-connections, and PLE projections; 8-bit g128 on <code>shared_expert</code>; 6-bit g64 on <code>lm_head</code>; 4-bit g64 on routed experts.</li>
+        <li><strong>oQe Calibration:</strong> 1024×512 importance matrix + weighted least-squares scale/bias refit + MACaQ Flip-Refinement (<code>jundot/omlx#5292</code>).</li>
+        <li><strong>Verified Qwen4 KL vs BF16:</strong> Code KL <strong>0.034</strong>, Prose KL <strong>0.057</strong>, FLORES KL <strong>0.073</strong>.</li>
+        <li><strong>Splash native:</strong> Explicitly supported in <code>SafetensorsImage.cpp</code> (handles <code>oQ</code> unit PLE scale).</li>
+      </ul>
+    </div>
+
+    <div class="card alt">
+      <span class="pill p-alt">Best Near-Lossless 64 GB Sweet Spot (6-Bit Class)</span>
+      <h3><code>mlx-community/Qwen4-35B-A3B-oQ6e-mtp</code></h3>
+      <p><strong>Resident RAM: 28.7 GiB</strong> (+0.79 GiB DFlash2 draft; 16.69 GiB PLE streams from SSD). Disk: 45.38 GiB.</p>
+      <ul>
+        <li><strong>6-bit Experts + 8-bit Backbone:</strong> Every routed expert &amp; router upgraded to 6-bit g64; all attention, GDN, HC, <code>embed_tokens</code>, <code>lm_head</code>, and <code>shared_expert</code> stay 8-bit.</li>
+        <li><strong>Fits 64 GB M4 Max effortlessly:</strong> Inside a <code>44G</code> Metal cap, leaves <strong>~14.5 GiB</strong> for KV cache (&gt;2.2M NVFP4 token slots in Splash 1.8.0) and <strong>20 GiB</strong> for macOS + Hermes.</li>
+        <li><strong>Zero quant-induced fragility:</strong> Ideal if maximizing coding/agentic stability over raw 4-bit tok/s.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid4">
+    <div class="card stat">
+      <div class="v">0.3356 <small>KLD</small></div>
+      <div class="l"><code>mlx-community/4bit</code> uniform naive quant (79.44% Top-1, +21% PPL) — <strong>why it loops</strong></div>
+    </div>
+    <div class="card stat">
+      <div class="v">0.0432 <small>KLD</small></div>
+      <div class="l"><code>unsloth/MLX-4bit</code> dynamic mixed quant (92.80% Top-1, <strong>-87% KLD</strong>)</div>
+    </div>
+    <div class="card stat">
+      <div class="v">0.034 <small>Code KL</small></div>
+      <div class="l"><code>oQ4e-mtp</code> measured directly on Qwen4-35B-A3B (20.9 GiB resident)</div>
+    </div>
+    <div class="card stat">
+      <div class="v">28.7 <small>GiB</small></div>
+      <div class="l"><code>oQ6e-mtp</code> resident weights on 64 GB Mac (45.38 GiB w/ SSD PLE)</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">02 · Why Naive 4-Bit Fails</div>
+  <h2><span class="n">#2</span> Root Cause of Loops &amp; Accuracy Collapse</h2>
+  <div class="rule"></div>
+
+  <p>Your real-world observation in Hermes + Splash — <em><code>mlx-community/Qwen4-35B-A3B-4bit</code> is faster but enters loops, while <code>unsloth/Qwen4-35B-A3B-MLX-4bit</code> is slightly slower and more stable</em> — has <strong>two independent root causes</strong> confirmed across Unsloth benchmarks, oMLX PRs, Duckets' 2026-12-09 Splash RCA, and Splash issues <code>#1050</code> and <code>#326</code>:</p>
+
+  <div class="callout ro">
+    <div class="ct">Factor A — Architecture Sensitivity in Naive 4-Bit MLX</div>
+    <p><strong>Qwen4-35B-A3B</strong> is not a standard Transformer: it pairs <strong>30 Gated DeltaNet (GDN)</strong> recurrent layers with <strong>10 Qwen Sparse Attention (QSA)</strong> layers, <strong>4-stream Gated Residual hyper-connections</strong>, <strong>256 routed experts</strong> + 1 always-on shared expert, and a <strong>160M-row PLE n-gram table</strong>. Uniformly crushing GDN projections, hyper-connection mixers, routers, and <code>lm_head</code> to <code>affine:4b:g64</code> without an imatrix drives <strong>p99 KLD to 3.316</strong>, destabilizing recurrent state updates and <code>&lt;/think&gt;</code> closure probabilities.</p>
+  </div>
+
+  <div class="callout am">
+    <div class="ct">Factor B — Agent Replayed-Reasoning Loop Trigger (Splash #1050, #326 &amp; Duckets 2026-12-09)</div>
+    <p>Controlled 15-turn replays prove that <strong>replaying prior <code>&lt;think&gt;</code> reasoning into prompt history</strong> triggers infinite self-reinforcing planning loops even on BF16/GGUF weights in <code>llama.cpp</code>. Notably, your <code>~/.hermes/config.yaml</code> still has top-level <code>agent.preserve_thinking: true</code> (despite <code>providers.splash.extra_body.preserve_thinking: false</code>), and Splash 1.7.6 lacks 1.7.8's <code>--strict-thinking</code> flag. <strong>Best-in-class quant + clean reasoning history + Splash 1.8.0 controls</strong> are all required together.</p>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">03 · Complete Comparison</div>
+  <h2><span class="n">#3</span> MLX &amp; Splash-Compatible Quantization Matrix</h2>
+  <div class="rule"></div>
+
+  <p>Every candidate below was inspected directly via Hugging Face <code>config.json</code>, <code>model.safetensors.index.json</code>, and Splash's <code>SafetensorsImage.cpp</code> / <code>ModelDescriptor.mm</code> loader rules (verified 2026-12-09).</p>
+
+  <div class="tblwrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Hugging Face Repo</th>
+          <th>Disk Size</th>
+          <th>Resident RAM (PLE SSD)</th>
+          <th><code>embed</code> / <code>lm_head</code></th>
+          <th><code>GDN</code> / <code>QSA</code> / <code>HC</code></th>
+          <th><code>shared_exp</code> / <code>router</code></th>
+          <th>Routed Experts</th>
+          <th>Splash Support &amp; Verdict</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>mlx-community/Qwen4-35B-A3B-4bit</code></td>
+          <td>29.97 GiB</td>
+          <td>~18.5 GiB</td>
+          <td>4b g64</td>
+          <td>4b g64</td>
+          <td>4b g64</td>
+          <td>4b g64</td>
+          <td class="bad">Avoid — KLD 0.3356, loops (#1050)</td>
+        </tr>
+        <tr>
+          <td><code>Duckets/Qwen4-35B-A3B-Splash-4bit</code></td>
+          <td>28.35 GiB</td>
+          <td>~17.5 GiB</td>
+          <td>mxfp4 g32</td>
+          <td>mxfp4 g32</td>
+          <td>mxfp4 / 8b g64</td>
+          <td>mxfp4 g32</td>
+          <td class="mid">Fastest 4b, no imatrix, still loops</td>
+        </tr>
+        <tr class="hl">
+          <td><strong><code>mlx-community/Qwen4-35B-A3B-oQ4e-mtp</code></strong></td>
+          <td><strong>32.80 GiB</strong></td>
+          <td><strong>20.9 GiB</strong></td>
+          <td><strong>8b / 6b g64</strong></td>
+          <td><strong>8b g64</strong></td>
+          <td><strong>8b g128 / 4b g64</strong></td>
+          <td><strong>4b g64</strong></td>
+          <td class="ok">Winner (Low RAM + High Accuracy)</td>
+        </tr>
+        <tr>
+          <td><code>nace-ai/Qwen4-35B-A3B-MLX-4bit</code></td>
+          <td>32.93 GiB</td>
+          <td>~21.0 GiB</td>
+          <td>8b g64</td>
+          <td>8b g64</td>
+          <td>8b g64 / 8b g64</td>
+          <td>4b g64</td>
+          <td class="ok">Good (KL 0.091, 8b routers)</td>
+        </tr>
+        <tr>
+          <td><code>unsloth/Qwen4-35B-A3B-MLX-4bit</code></td>
+          <td>33.03 GiB</td>
+          <td>~21.5 GiB</td>
+          <td>8b g64</td>
+          <td>8b g64</td>
+          <td>8b g64 / 4b g64</td>
+          <td>4b + 5b <code>down</code></td>
+          <td class="ok">Strong (KLD 0.0432, installed)</td>
+        </tr>
+        <tr>
+          <td><code>mlx-community/Qwen4-35B-A3B-oQ5e-mtp</code></td>
+          <td>38.99 GiB</td>
+          <td>~24.4 GiB</td>
+          <td>8b g64</td>
+          <td>8b / 6b(QSA) / 8b</td>
+          <td>8b g128 / 5b g64</td>
+          <td>5b g64</td>
+          <td class="mid">Middle tier (QSA drops to 6b)</td>
+        </tr>
+        <tr class="hl">
+          <td><strong><code>mlx-community/Qwen4-35B-A3B-oQ6e-mtp</code></strong></td>
+          <td><strong>45.38 GiB</strong></td>
+          <td><strong>28.7 GiB</strong></td>
+          <td><strong>8b g64</strong></td>
+          <td><strong>8b g64</strong></td>
+          <td><strong>8b g128 / 6b g64</strong></td>
+          <td><strong>6b g64</strong></td>
+          <td class="ok">Winner (64 GB Max Accuracy)</td>
+        </tr>
+        <tr>
+          <td><code>Duckets/Qwen4-35B-A3B-Splash-8bit</code></td>
+          <td>54.20 GiB</td>
+          <td>~35.0 GiB</td>
+          <td>mxfp8 g32</td>
+          <td>mxfp8 g32</td>
+          <td>mxfp8 / 8b g64</td>
+          <td>mxfp8 g32</td>
+          <td class="mid">Crowds KV cache in 44G budget</td>
+        </tr>
+        <tr>
+          <td><code>mlx-community/Qwen4-35B-A3B-oQ8e-mtp</code></td>
+          <td>57.80 GiB</td>
+          <td>36.3 GiB</td>
+          <td>8b g64 / g128</td>
+          <td>8b g128/64</td>
+          <td>8b g128 / 8b g64</td>
+          <td>8b g64</td>
+          <td class="mid">Too heavy for 4-lane 64G serving</td>
+        </tr>
+        <tr>
+          <td><code>Youssofal/Qwen4-35B-A3B-MTPLX-*</code></td>
+          <td>34.9–48.6 GiB</td>
+          <td>22.9–36.7 GiB</td>
+          <td>8b g64</td>
+          <td>8b g64</td>
+          <td>8b g64</td>
+          <td>4b g32 / 8b g64</td>
+          <td class="bad">Incompatible — external PLE file</td>
+        </tr>
+        <tr>
+          <td><code>oQ3h</code> / <code>oQh</code> (Trellis v2)</td>
+          <td>28.90 GiB</td>
+          <td>~17.0 GiB</td>
+          <td>Trellis + 8b HC</td>
+          <td>Trellis</td>
+          <td>Trellis</td>
+          <td>Trellis</td>
+          <td class="bad">Incompatible — Splash lacks trellis</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">04 · KL Divergence &amp; Accuracy Data</div>
+  <h2><span class="n">#4</span> Verified Fidelity Benchmarks Against BF16</h2>
+  <div class="rule"></div>
+
+  <div class="card">
+    <h3>Mean KL Divergence vs BF16 (Lower = Closer to Unquantized Model)</h3>
+    <div class="bar-row">
+      <div class="bar-lbl"><span><code>mlx_lm.convert -q</code> 4-bit (Unsloth 11-set)</span><b class="bad">0.3356 KLD (79.4% Top-1)</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--rose)"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-lbl"><span><code>oQ3e-mtp</code> (oMLX FLORES 7-lang)</span><b class="mid">0.1620 KLD</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:48%;background:var(--amber)"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-lbl"><span><code>nace-ai/Qwen4-35B-A3B-MLX-4bit</code> (32.7K tokens)</span><b class="mid">0.0910 KLD (91.2% Top-1)</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:27%;background:var(--amber)"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-lbl"><span><code>oQ4e-mtp</code> (oMLX FLORES / Prose / Code)</span><b class="ok">0.073 FLORES · 0.057 Prose · 0.034 Code</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:21%;background:var(--emerald)"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-lbl"><span><code>unsloth/Qwen4-35B-A3B-MLX-4bit</code> (Unsloth 11-set)</span><b class="ok">0.0432 KLD (92.8% Top-1)</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:13%;background:var(--cyan)"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-lbl"><span>GGUF <code>UD-Q4_K_XL</code> Reference (Unsloth 11-set)</span><b class="ok">0.0375 KLD (93.2% Top-1 · 95.0% Acc)</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:11%;background:var(--violet)"></div></div>
+    </div>
+  </div>
+
+  <div class="callout em">
+    <div class="ct">Why <code>oQ4e-mtp</code> &amp; <code>oQ6e-mtp</code> Outperform Same-Bit Competitors</div>
+    <p>In <code>jundot/omlx#4930</code>, at an identical <strong>4.79 bpw</strong> on Qwen3.6-35B-A3B (same GDN+MoE architecture), <code>oQ4e</code> beat Unsloth's <code>UD-MLX-4bit</code> across all metrics (Chat KL <strong>0.0107 vs 0.0132</strong>, Aya KL <strong>0.0126 vs 0.0159</strong>, MMLU-ProX same-answer <strong>89.1% vs 88.0%</strong>). Then <code>jundot/omlx#5292</code> added MACaQ Flip-Refinement, cutting Qwen3.6-35B-A3B oQ4e error by a further <strong>5.3–9.1%</strong>. Stepping up to <code>oQ6e-mtp</code> lifts all 256 routed experts and routers from 4-bit to 6-bit while staying at <strong>28.7 GiB</strong> resident.</p>
+  </div>
+
+  <div class="callout">
+    <div class="ct">Splash Architecture Note: MLX vs Unsloth Dynamic GGUF</div>
+    <p>Unlike <code>mlx-lm</code> or <code>llama.cpp</code>, Splash compiles <strong>both</strong> MLX checkpoints and GGUFs into its identical internal <code>MDGG0001</code> Metal kernels (<code>SafetensorsImage.cpp</code>). The practical difference is PLE SSD layout: a GGUF IQ4_NL PLE table (e.g., <code>unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL</code>, 95.0% accuracy vs 95.3% BF16) reads 1 SSD span per row, whereas an MLX PLE table reads 3 spans (codes, scales, biases) — which Splash 1.8.0's <code>--ple-file-cache on</code> mitigates to 1 SSD read.</p>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">05 · Actionable Selection Guide</div>
+  <h2><span class="n">#5</span> Final Recommendation by Priority</h2>
+  <div class="rule"></div>
+  <div class="tblwrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Your Priority on 64 GB M4 Max</th>
+          <th>Recommended Model</th>
+          <th>Resident Weights</th>
+          <th>KV + OS Headroom (44G Cap)</th>
+          <th>Expected Behavior</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hl">
+          <td><strong>Lowest RAM + Fast Decode + High Accuracy</strong></td>
+          <td><code>mlx-community/Qwen4-35B-A3B-oQ4e-mtp</code></td>
+          <td><strong>20.9 GiB</strong> (+0.79G draft)</td>
+          <td>~22 GiB KV + 20 GiB OS</td>
+          <td>Fastest high-stability 4-bit MLX; imatrix + WLS + Flip-Refinement</td>
+        </tr>
+        <tr class="hl">
+          <td><strong>Highest Accuracy + Zero Quant Loops (64 GB)</strong></td>
+          <td><code>mlx-community/Qwen4-35B-A3B-oQ6e-mtp</code></td>
+          <td><strong>28.7 GiB</strong> (+0.79G draft)</td>
+          <td>~14.5 GiB KV + 20 GiB OS</td>
+          <td>Near-BF16 fidelity; 6-bit experts/PLE + 8-bit critical layers</td>
+        </tr>
+        <tr>
+          <td><strong>Zero Re-Download (Keep Existing Model)</strong></td>
+          <td><code>unsloth/Qwen4-35B-A3B-MLX-4bit</code></td>
+          <td>~21.5 GiB (+0.79G draft)</td>
+          <td>~21.7 GiB KV + 20 GiB OS</td>
+          <td>Already KLD 0.0432; apply Report 02 Splash 1.8.0 + Hermes fixes</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">06 · References</div>
+  <h2><span class="n">#6</span> Grounded Sources (Top Citations)</h2>
+  <div class="rule"></div>
+  <div class="refs">
+    <div class="ref-item"><strong>1.</strong> Qwen4-35B-A3B Base Card — <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">huggingface.co/Qwen/Qwen4-35B-A3B</a></div>
+    <div class="ref-item"><strong>2.</strong> oQ4e-mtp Card — <a href="https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp">huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp</a></div>
+    <div class="ref-item"><strong>3.</strong> oQ6e-mtp Card — <a href="https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ6e-mtp">huggingface.co/mlx-community/Qwen4-35B-A3B-oQ6e-mtp</a></div>
+    <div class="ref-item"><strong>4.</strong> Unsloth Qwen4 Guide &amp; KLD — <a href="https://unsloth.ai/docs/models/qwen4">unsloth.ai/docs/models/qwen4</a></div>
+    <div class="ref-item"><strong>5.</strong> oMLX PR #4930 (oQe bit alloc) — <a href="https://github.com/jundot/omlx/pull/4930">github.com/jundot/omlx/pull/4930</a></div>
+    <div class="ref-item"><strong>6.</strong> oMLX PR #5292 (Flip-Refinement) — <a href="https://github.com/jundot/omlx/pull/5292">github.com/jundot/omlx/pull/5292</a></div>
+    <div class="ref-item"><strong>7.</strong> oMLX PR #6211 (Qwen4 KL table) — <a href="https://github.com/jundot/omlx/pull/6211">github.com/jundot/omlx/pull/6211</a></div>
+    <div class="ref-item"><strong>8.</strong> Duckets Splash-4bit (Loop RCA) — <a href="https://huggingface.co/Duckets/Qwen4-35B-A3B-Splash-4bit">huggingface.co/Duckets/Qwen4-35B-A3B-Splash-4bit</a></div>
+    <div class="ref-item"><strong>9.</strong> Splash Issue #1050 (4-bit loops) — <a href="https://github.com/incoai/splash/issues/1050">github.com/incoai/splash/issues/1050</a></div>
+    <div class="ref-item"><strong>10.</strong> Splash Issue #326 (Repetition) — <a href="https://github.com/incoai/splash/issues/326">github.com/incoai/splash/issues/326</a></div>
+    <div class="ref-item"><strong>11.</strong> Splash PR #1020 (Strict Thinking) — <a href="https://github.com/incoai/splash/pull/1020">github.com/incoai/splash/pull/1020</a></div>
+    <div class="ref-item"><strong>12.</strong> Splash SafetensorsImage.cpp — <a href="https://github.com/incoai/splash/blob/main/runtime/model/SafetensorsImage.cpp">github.com/incoai/splash/blob/main/runtime/model/SafetensorsImage.cpp</a></div>
+  </div>
+</section>
+
+<footer>
+  Generated by Deep Research Skill · Verified against Hugging Face API metadata, GitHub PRs, and Splash 1.7.6/1.8.0 source · 2026-12-09
+</footer>
+
+</main>
+</body>
+</html>

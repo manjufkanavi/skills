@@ -1,0 +1,62 @@
+{
+  "topic": "qwen4-35b-a3b-mlx-best-quant",
+  "generated_at": "2026-12-09T19:35:00+05:30",
+  "themes": [
+    {
+      "theme": "Why mlx-community 4-bit loops & drifts",
+      "cluster": "quantization_failure_mode",
+      "evidence": [
+        "Uniform affine 4-bit group 64 across all projections (no imatrix)",
+        "Mean KLD 0.3356 vs BF16, 99th-pct KLD 3.316, Top-1 agreement 79.44%, PPL +21.04%",
+        "Splash #1050 confirms severe <think> infinite loops in mlx-community/Qwen4-35B-A3B-4bit"
+      ],
+      "sources": [
+        "unsloth.ai/docs/models/qwen4",
+        "github.com/incoai/splash/issues/1050"
+      ]
+    },
+    {
+      "theme": "Replayed reasoning is the primary agent loop trigger",
+      "cluster": "loop_root_cause",
+      "evidence": [
+        "Duckets 2026-12-09 controlled battery: 15-turn replayed reasoning looped 800/800 tokens at temp 0; stripped reasoning terminated normally",
+        "Splash #326 confirmed Qwen loops even on GGUF in llama.cpp when replaying reasoning / temp 0.25",
+        "Hermes config.yaml has agent.preserve_thinking: true while providers.splash.extra_body has preserve_thinking: false"
+      ],
+      "sources": [
+        "huggingface.co/Duckets/Qwen4-35B-A3B-Splash-4bit",
+        "github.com/incoai/splash/issues/326",
+        "github.com/incoai/splash/pull/1020"
+      ]
+    },
+    {
+      "theme": "oQ4e-mtp and oQ6e-mtp: Best MLX Splash-compatible quants for 64 GB Mac",
+      "cluster": "optimal_mlx_quants",
+      "evidence": [
+        "mlx-community/Qwen4-35B-A3B-oQ4e-mtp: 20.9 GiB resident (32.80 GiB disk), 8-bit GDN/QSA/HC/embed/shared_exp + imatrix + WLS + Flip-Refinement; FLORES KL 0.073, Code KL 0.034",
+        "mlx-community/Qwen4-35B-A3B-oQ6e-mtp: 28.7 GiB resident (45.38 GiB disk), 6-bit experts/PLE + 8-bit critical layers; fits cleanly in 44G Metal budget on 64 GB Mac",
+        "Splash SafetensorsImage.cpp explicitly supports oQ ngram_embedding.weight_scale=1.0; MTPLX & oQh trellis do not load in Splash"
+      ],
+      "sources": [
+        "huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp",
+        "huggingface.co/mlx-community/Qwen4-35B-A3B-oQ6e-mtp",
+        "github.com/jundot/omlx/pull/6211",
+        "github.com/incoai/splash/blob/main/runtime/model/SafetensorsImage.cpp"
+      ]
+    },
+    {
+      "theme": "Unsloth MLX-4bit vs MXFP4 vs GGUF UD-Q4_K_XL in Splash",
+      "cluster": "alternative_formats",
+      "evidence": [
+        "unsloth/Qwen4-35B-A3B-MLX-4bit: Mean KLD 0.0432 (-87% vs naive 4-bit), Top-1 92.80%, 5-bit expert down_proj, ~21.5 GiB resident",
+        "Duckets MXFP4 Splash-4bit: ~17.5 GiB resident, 191-202 tok/s on M5 Max, but symmetric E2M1 without imatrix",
+        "Splash compiles both MLX and GGUF to MDGG0001 Metal kernels; UD-Q4_K_XL achieves 0.0375 KLD and 1-read-per-row IQ4_NL PLE"
+      ],
+      "sources": [
+        "unsloth.ai/docs/models/qwen4",
+        "huggingface.co/Duckets/Qwen4-35B-A3B-Splash-4bit",
+        "github.com/incoai/splash/blob/main/docs/performance.md"
+      ]
+    }
+  ]
+}

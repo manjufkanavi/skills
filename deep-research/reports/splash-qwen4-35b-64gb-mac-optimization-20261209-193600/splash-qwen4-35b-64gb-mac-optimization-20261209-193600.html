@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Splash 1.8.0 Optimization Guide — Qwen4-35B-A3B on 64 GB Mac Studio M4 Max</title>
+<style>
+  :root{
+    --bg:#080b10; --bg2:#0e131d; --panel:#141a26; --panel2:#1a2232;
+    --ink:#eef2f7; --dim:#98a4b8; --faint:#647086; --line:#242e42;
+    --indigo:#818cf8; --cyan:#22d3ee; --emerald:#34d399; --amber:#fbbf24; --rose:#f87171;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.65;font-size:15.5px}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.86em}
+  code{background:rgba(129,140,248,.12);color:var(--indigo);padding:2px 6px;border-radius:5px;border:1px solid rgba(129,140,248,.22)}
+  pre{background:#0b0f17;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow-x:auto;color:#d6e0f0;line-height:1.55;margin:16px 0}
+  .hero{padding:64px 24px 52px;text-align:center;background:
+    radial-gradient(900px 420px at 50% -10%,rgba(129,140,248,.2),transparent 65%),
+    radial-gradient(700px 350px at 15% 20%,rgba(34,211,238,.12),transparent 60%),
+    linear-gradient(180deg,#0c101b 0%,var(--bg) 100%);border-bottom:1px solid var(--line)}
+  .badge{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--indigo);
+    border:1px solid rgba(129,140,248,.38);background:rgba(129,140,248,.1);padding:5px 14px;border-radius:999px;margin-bottom:18px;font-weight:700}
+  .hero h1{font-size:clamp(1.75rem,3.8vw,2.75rem);line-height:1.18;max-width:940px;margin:0 auto 14px;letter-spacing:-.02em}
+  .hero h1 span{background:linear-gradient(90deg,var(--indigo),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .hero p.sub{max-width:780px;margin:0 auto;color:var(--dim);font-size:1.02rem}
+  .chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .chip{font-size:.74rem;padding:5px 13px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:rgba(255,255,255,.02)}
+  .chip b{color:var(--ink)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px 72px}
+  section{padding-top:46px}
+  .kicker{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:6px}
+  h2{font-size:1.55rem;letter-spacing:-.015em;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+  h2 .n{color:var(--indigo);font-size:1.1rem}
+  .rule{height:1px;background:linear-gradient(90deg,var(--indigo),transparent);opacity:.45;margin-bottom:22px}
+  h3{font-size:1.12rem;margin:22px 0 10px;color:#fff}
+  p{margin-bottom:13px;color:#d6dce8}
+  ul{margin:0 0 14px 20px}
+  li{margin-bottom:7px;color:#d6dce8}
+  li::marker{color:var(--indigo)}
+  .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin:20px 0}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;margin:18px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card.hi{border-color:rgba(34,211,238,.45);background:linear-gradient(180deg,rgba(34,211,238,.07),var(--panel))}
+  .stat .v{font-size:1.68rem;font-weight:800;color:#fff;letter-spacing:-.02em}
+  .stat .v small{font-size:.86rem;color:var(--dim);font-weight:600}
+  .stat .l{font-size:.8rem;color:var(--dim);margin-top:5px}
+  .tblwrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:720px}
+  th{background:var(--panel2);color:var(--cyan);text-align:left;padding:11px 12px;font-size:.73rem;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+  td{padding:10px 12px;border-bottom:1px solid var(--line);color:#d6dce8;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+  tr.hl td{background:rgba(52,211,153,.08)}
+  .ok{color:var(--emerald);font-weight:700}
+  .mid{color:var(--amber);font-weight:700}
+  .bad{color:var(--rose);font-weight:700}
+  .callout{background:var(--panel);border-left:4px solid var(--indigo);border-radius:0 12px 12px 0;padding:16px 20px;margin:18px 0}
+  .callout.em{border-left-color:var(--emerald)}
+  .callout.am{border-left-color:var(--amber)}
+  .callout.ro{border-left-color:var(--rose)}
+  .callout .ct{font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;color:var(--indigo)}
+  .callout.em .ct{color:var(--emerald)} .callout.am .ct{color:var(--amber)} .callout.ro .ct{color:var(--rose)}
+  .membar{display:flex;height:28px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:12px 0 8px}
+  .membar div{display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:#080b10;white-space:nowrap;overflow:hidden}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--dim);margin-bottom:14px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;font-size:.84rem}
+  .ref-item{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 14px;color:var(--dim)}
+  .ref-item a{color:var(--cyan);text-decoration:none;word-break:break-all}
+  .ref-item a:hover{text-decoration:underline}
+  footer{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:.8rem;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="badge">Deep Research Report 02 · Splash 1.8.0 Engine Tuning</div>
+  <h1><span>Splash Inference Optimization</span> for Qwen4-35B-A3B on 64 GB M4 Max</h1>
+  <p class="sub">Complete hardware-tailored inference configuration to maximize prefill &amp; decode throughput, fit within 64 GB Unified Memory alongside macOS &amp; Hermes Agent, and maintain peak accuracy without loops.</p>
+  <div class="chips">
+    <div class="chip"><b>Mac Studio:</b> M4 Max (Apple9 · 40-Core GPU · 546 GB/s)</div>
+    <div class="chip"><b>Installed vs Target:</b> Splash 1.7.6 → 1.8.0 (2026-12-09)</div>
+    <div class="chip"><b>Sources Analyzed:</b> 19 official Splash PRs, docs &amp; audits</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <div class="kicker">01 · Headline Gains</div>
+  <h2><span class="n">#1</span> Why Upgrading 1.7.6 → 1.8.0 Transforms Qwen4 Throughput</h2>
+  <div class="rule"></div>
+
+  <div class="grid4">
+    <div class="card stat">
+      <div class="v">+16.5% <small>Decode</small></div>
+      <div class="l">Faster Qwen4 agent decode with <code>incoai/Qwen4-35B-A3B-DFlash2</code> (<code>PR #1103</code>)</div>
+    </div>
+    <div class="card stat">
+      <div class="v">-57% <small>PLE Stage</small></div>
+      <div class="l">MLX PLE decode stage cut via <code>--ple-file-cache on</code> (+6.2% wall tok/s, <code>PR #1111</code>)</div>
+    </div>
+    <div class="card stat">
+      <div class="v">+71% <small>KV Slots</small></div>
+      <div class="l">More KV capacity in RAM via native QAT <code>--kv-format nvfp4</code> (<code>PR #1098</code>)</div>
+    </div>
+    <div class="card stat">
+      <div class="v">54 <small>ms TTFT</small></div>
+      <div class="l">Median follow-up TTFT (down from 129 ms; 5.2× less prefill via <code>PR #988</code> &amp; <code>#1105</code>)</div>
+    </div>
+  </div>
+
+  <div class="callout am">
+    <div class="ct">Audit Finding on Your Current Setup (2026-12-09)</div>
+    <p>Your Mac Studio currently runs <strong>Splash 1.7.6</strong> with the older <code>RadixArk/Qwen4-35B-A3B-Dflash2</code> draft, reserves <strong>3.5 GiB</strong> unnecessarily (<code>--ple-memory 1536M --sparse-kv-memory 2G</code>), misses Apple9 prefill tiles + <code>--ple-file-cache on</code> + <code>--kv-format nvfp4</code> + <code>--strict-thinking</code>, and carries <code>agent.preserve_thinking: true</code> at the top level of <code>~/.hermes/config.yaml</code>.</p>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">02 · Configuration Audit</div>
+  <h2><span class="n">#2</span> Current <code>ai.inco.splash.plist</code> vs Splash 1.8.0 Optimal</h2>
+  <div class="rule"></div>
+
+  <div class="tblwrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Flag / Setting</th>
+          <th>Current Value</th>
+          <th>Optimal Value</th>
+          <th>Measured Effect on 64 GB M4 Max</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hl">
+          <td>Splash Binary</td>
+          <td><code>1.7.6</code></td>
+          <td><strong><code>1.8.0</code></strong></td>
+          <td>Apple9 prefill tiles, fused HC mix, reply-state fold, aligned PLE</td>
+        </tr>
+        <tr class="hl">
+          <td><code>--draft-model</code></td>
+          <td>Local <code>RadixArk</code> copy</td>
+          <td><strong><code>incoai/Qwen4-35B-A3B-DFlash2</code></strong></td>
+          <td>+16.5% agent decode, +26.3% tool-call acceptance (<code>PR #1103</code>)</td>
+        </tr>
+        <tr class="hl">
+          <td><code>--ple-file-cache</code></td>
+          <td><em>(not in 1.7.6)</em></td>
+          <td><strong><code>on</code></strong></td>
+          <td>-57% PLE stage latency; 1 SSD read/row vs 3 (<code>PR #1111</code>)</td>
+        </tr>
+        <tr class="hl">
+          <td><code>--kv-format</code></td>
+          <td><code>int8</code> (11,040 B/tok)</td>
+          <td><strong><code>nvfp4</code> (6,400 B/tok)</strong></td>
+          <td>1.71× KV slots in RAM; native QAT parity (<code>PR #1098</code>)</td>
+        </tr>
+        <tr>
+          <td><code>--ple-memory</code></td>
+          <td><code>1536M</code></td>
+          <td><strong><code>auto</code></strong> (~199–256 MiB)</td>
+          <td>Reclaims <strong>~1.3 GiB</strong> Metal budget with identical hit rate</td>
+        </tr>
+        <tr>
+          <td><code>--sparse-kv-memory</code></td>
+          <td><code>2G</code></td>
+          <td><strong><code>auto</code></strong></td>
+          <td>Frees 2 GiB static hold when KV fits in RAM</td>
+        </tr>
+        <tr>
+          <td><code>--state-format</code></td>
+          <td><code>fp32</code> (64 MiB/lane)</td>
+          <td><strong><code>bf16</code></strong> (32 MiB/lane)</td>
+          <td>Halves GDN state RAM &amp; bandwidth; lower cold-reply KL (<code>PR #988</code>)</td>
+        </tr>
+        <tr>
+          <td><code>--cached-states</code></td>
+          <td><code>int8</code> (20 MiB)</td>
+          <td><strong><code>int8</code></strong></td>
+          <td>3.25× more cached turns in RAM/SSD; negligible <code>1.1e-4</code> KL</td>
+        </tr>
+        <tr>
+          <td><code>--activations</code></td>
+          <td><em>(default <code>bf16</code>)</em></td>
+          <td><strong><code>bf16</code></strong></td>
+          <td>Keep <code>bf16</code> on M4 Max (INT8 mats only faster on M5+)</td>
+        </tr>
+        <tr>
+          <td><code>--strict-thinking</code></td>
+          <td><em>(off)</em></td>
+          <td><strong><code>--strict-thinking</code></strong></td>
+          <td>Stops premature <code>&lt;|endoftext|&gt;</code> mid-thought (<code>PR #1020</code>)</td>
+        </tr>
+        <tr>
+          <td><code>--sampling-default</code></td>
+          <td><code>temp=0.6, pres=0.15, rep=1.15</code></td>
+          <td><strong><code>temp=0.85, pres=1.0, rep=1.0</code></strong></td>
+          <td>Breaks reasoning loops without <code>rep_penalty</code> syntax corruption</td>
+        </tr>
+        <tr>
+          <td>Hermes <code>preserve_thinking</code></td>
+          <td><code>agent: true</code> / <code>splash: false</code></td>
+          <td><strong>Both <code>false</code></strong></td>
+          <td>Prevents replayed reasoning fuel in multi-turn agent prompts</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">03 · 64 GB Memory Architecture</div>
+  <h2><span class="n">#3</span> Fitting Model + Context + OS Cleanly in 64 GB UMA</h2>
+  <div class="rule"></div>
+
+  <p>On a <strong>64 GB Mac Studio</strong>, setting <code>--max-memory 44G</code> caps Splash's Metal allocations at <strong>44 GiB</strong>, guaranteeing <strong>20 GiB</strong> remains unwired for macOS 27.0, Hermes Agent, and <code>--ple-file-cache on</code> (1.3–2.7 GiB of clean OS file-cache pages that macOS can reclaim instantly). All 256 routed experts stay <strong>100% GPU-resident</strong> under <code>--expert-memory auto</code>.</p>
+
+  <div class="card">
+    <h3>64 GiB Unified Memory Allocation — Option A: <code>oQ4e-mtp</code> (Total = 64 GiB)</h3>
+    <div class="membar">
+      <div style="width:32.7%;background:#34d399" title="20.9 GiB Model + Draft">20.9G Model+Draft</div>
+      <div style="width:2.0%;background:#fbbf24" title="1.2 GiB PLE Cache + States + Arenas">1.2G</div>
+      <div style="width:34.2%;background:#38bdf8" title="21.9 GiB NVFP4 KV (~3.4M tok)">21.9G NVFP4 KV (~3.4M tok)</div>
+      <div style="width:31.1%;background:#475569;color:#eef2f7" title="20.0 GiB macOS + Hermes + File Cache">20.0G OS + File Cache</div>
+    </div>
+    <h3>64 GiB Unified Memory Allocation — Option B: <code>oQ6e-mtp</code> (Total = 64 GiB)</h3>
+    <div class="membar">
+      <div style="width:44.8%;background:#818cf8" title="28.7 GiB Model + Draft">28.7G Model+Draft</div>
+      <div style="width:2.0%;background:#fbbf24" title="1.2 GiB PLE Cache + States + Arenas">1.2G</div>
+      <div style="width:22.0%;background:#22d3ee" title="14.1 GiB NVFP4 KV (~2.2M tok)">14.1G NVFP4 KV (~2.2M tok)</div>
+      <div style="width:31.2%;background:#475569;color:#eef2f7" title="20.0 GiB macOS + Hermes + File Cache">20.0G OS + File Cache</div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:#34d399"></i> 4-bit Resident Weights + DFlash2</span>
+      <span><i class="dot" style="background:#818cf8"></i> 6-bit Resident Weights + DFlash2</span>
+      <span><i class="dot" style="background:#fbbf24"></i> PLE Row Cache (auto) + BF16 States + Arenas</span>
+      <span><i class="dot" style="background:#38bdf8"></i> Resident NVFP4 KV Pool (auto-spills to SSD at 1M+)</span>
+      <span><i class="dot" style="background:#475569"></i> macOS 27 + Hermes + Clean PLE File Cache</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">04 · Throughput Engineering</div>
+  <h2><span class="n">#4</span> Maximizing Prefill &amp; Decode Speed Without Losing Accuracy</h2>
+  <div class="rule"></div>
+
+  <div class="grid2">
+    <div class="card hi">
+      <h3>Prompt Processing (Prefill) Optimizations</h3>
+      <ul>
+        <li><strong>Apple9 65–128 Row Decode Tiles (<code>PR #1095</code>):</strong> Splash 1.8.0 switches Apple9 (M3/M4) medium prefill chunks onto staged decode tiles, improving projection speed <strong>7–72%</strong> and end-to-end short prompt prefill <strong>4.6–9.4%</strong>.</li>
+        <li><strong>Fused Hyper-Connection Prefill (<code>PR #1094</code> / <code>#1104</code>):</strong> Eliminates 162 dispatches per 2K chunk by fusing <code>up_proj</code> + <code>HyperMix</code> (<strong>-2.9% to -4.5%</strong> prefill time, bit-exact).</li>
+        <li><strong>Reply-Boundary State Fold (<code>PR #988</code>):</strong> Agent turns now resume <em>after</em> the previous assistant reply instead of re-prefilling it — cutting prefill tokens <strong>5.2×</strong> (5,306 → 1,015) and median TTFT from <strong>129 ms → 54 ms</strong>.</li>
+        <li><strong>Junction Preservation (<code>PR #1105</code>):</strong> Fixes state eviction when Hermes appends ephemeral reminders, cutting lost states from <strong>58 → 0</strong> and mean TTFT by <strong>20%</strong>.</li>
+        <li><strong>Keep <code>--persistent-cache</code> + <code>--cache-history-spacing 4K</code>:</strong> Persists prefix states across restarts and bounds retry/edit recomputation.</li>
+      </ul>
+    </div>
+
+    <div class="card hi">
+      <h3>Decode Throughput &amp; Stability Optimizations</h3>
+      <ul>
+        <li><strong><code>incoai/Qwen4-35B-A3B-DFlash2</code> (<code>PR #1103</code>):</strong> Long-context fine-tuned drafter boosts Qwen4 agent decode <strong>+16.5%</strong> and tool-call acceptance <strong>+26.3%</strong>. <em>Never</em> use a patched <code>is_causal: false</code> draft config (~30–47% slower).</li>
+        <li><strong><code>--ple-file-cache on</code> (<code>PR #1111</code>):</strong> Caches MLX PLE scales &amp; biases in OS file cache, cutting 3 random SSD reads/row down to 1 (<strong>-57% PLE stage</strong>, <strong>+6.2% wall decode</strong>).</li>
+        <li><strong>Aligned PLE Reads + Draft-Parallel Prefetch (<code>PR #1107</code>):</strong> Hashes known verify rows while DFlash2 runs on GPU (<strong>-3.6% to -4.7%</strong> cycle time on MLX 4-bit).</li>
+        <li><strong><code>--kv-format nvfp4</code> (<code>PR #1098</code>):</strong> Native Qwen4 QAT 4-bit KV keeps multi-hundred-K contexts resident in RAM instead of hitting SSD KV spill.</li>
+        <li><strong><code>--max-concurrent-requests 3</code> &amp; <code>--decode-share 0.5</code>:</strong> Matches Hermes <code>max_concurrent_children: 2</code> + main turn, saving 1 verify lane of scratch/state while protecting decode smoothness.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">05 · Production Configuration</div>
+  <h2><span class="n">#5</span> Ready-to-Use Splash 1.8.0 Launch Command &amp; Hermes Fixes</h2>
+  <div class="rule"></div>
+
+  <h3>1. Upgrade Splash &amp; Fetch Inco DFlash2 Draft</h3>
+  <pre>brew update &amp;&amp; brew upgrade splash
+# Ensure incoai/Qwen4-35B-A3B-DFlash2 (0.79 GB) is cached for --offline launches</pre>
+
+  <h3>2. Optimal <code>splash serve</code> Arguments for <code>ai.inco.splash.plist</code></h3>
+  <pre>/opt/homebrew/bin/splash serve \
+  --model mlx-community/Qwen4-35B-A3B-oQ4e-mtp \
+  --draft-model incoai/Qwen4-35B-A3B-DFlash2 \
+  --max-context 1024K \
+  --max-memory 44G \
+  --max-concurrent-requests 3 \
+  --queue-size 128 \
+  --decode-share 0.5 \
+  --default-reasoning-effort high \
+  --state-format bf16 \
+  --cached-states int8 \
+  --kv-format nvfp4 \
+  --ple-memory auto \
+  --ple-file-cache on \
+  --expert-memory auto \
+  --sparse-kv-memory auto \
+  --verify-rows auto \
+  --activations bf16 \
+  --persistent-cache \
+  --max-cache-disk 48G \
+  --cache-history-spacing 4K \
+  --idle-release 30m \
+  --thinking-token-budget 16384 \
+  --strict-thinking \
+  --sampling-default temperature=0.85 \
+  --sampling-default top_p=0.95 \
+  --sampling-default top_k=20 \
+  --sampling-default min_p=0.0 \
+  --sampling-default presence_penalty=1.0 \
+  --sampling-default repetition_penalty=1.0 \
+  --host 127.0.0.1 \
+  --port 8000</pre>
+
+  <div class="callout em">
+    <div class="ct">Hermes <code>~/.hermes/config.yaml</code> Adjustments</div>
+    <p>1. Set top-level <code>agent.preserve_thinking: false</code> (currently <code>true</code> at line 37) to match <code>providers.splash.extra_body.preserve_thinking: false</code>.<br>
+    2. Set <code>agent.reasoning_effort: high</code> (or keep <code>xhigh</code> only for hard coding turns) — Qwen4's default is <code>high</code>, cutting excess thinking tokens while preserving accuracy.<br>
+    3. Swap <code>--model</code> to <code>mlx-community/Qwen4-35B-A3B-oQ6e-mtp</code> with the exact same flags if you prefer maximum 6-bit precision inside <code>44G</code>.</p>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">06 · References</div>
+  <h2><span class="n">#6</span> Grounded Sources (Splash 1.8.0 &amp; Local Audit)</h2>
+  <div class="rule"></div>
+  <div class="refs">
+    <div class="ref-item"><strong>1.</strong> Splash 1.8.0 Release Notes — <a href="https://github.com/incoai/splash/releases/tag/1.8.0">github.com/incoai/splash/releases/tag/1.8.0</a></div>
+    <div class="ref-item"><strong>2.</strong> Splash 1.7.8 Release Notes — <a href="https://github.com/incoai/splash/releases/tag/1.7.8">github.com/incoai/splash/releases/tag/1.7.8</a></div>
+    <div class="ref-item"><strong>3.</strong> Splash 1.8.0 Server Reference — <a href="https://github.com/incoai/splash/blob/1.8.0/docs/server.md">github.com/incoai/splash/blob/1.8.0/docs/server.md</a></div>
+    <div class="ref-item"><strong>4.</strong> Splash PR #1103 (incoai DFlash2) — <a href="https://github.com/incoai/splash/pull/1103">github.com/incoai/splash/pull/1103</a></div>
+    <div class="ref-item"><strong>5.</strong> Splash PR #1098 (NVFP4 KV) — <a href="https://github.com/incoai/splash/pull/1098">github.com/incoai/splash/pull/1098</a></div>
+    <div class="ref-item"><strong>6.</strong> Splash PR #1111 (--ple-file-cache) — <a href="https://github.com/incoai/splash/pull/1111">github.com/incoai/splash/pull/1111</a></div>
+    <div class="ref-item"><strong>7.</strong> Splash PR #1107 (Aligned MLX PLE) — <a href="https://github.com/incoai/splash/pull/1107">github.com/incoai/splash/pull/1107</a></div>
+    <div class="ref-item"><strong>8.</strong> Splash PR #1095 (Apple9 Prefill Tiles) — <a href="https://github.com/incoai/splash/pull/1095">github.com/incoai/splash/pull/1095</a></div>
+    <div class="ref-item"><strong>9.</strong> Splash PR #1094 (Fused HC Mix) — <a href="https://github.com/incoai/splash/pull/1094">github.com/incoai/splash/pull/1094</a></div>
+    <div class="ref-item"><strong>10.</strong> Splash PR #1105 (Junction Cache) — <a href="https://github.com/incoai/splash/pull/1105">github.com/incoai/splash/pull/1105</a></div>
+    <div class="ref-item"><strong>11.</strong> Splash PR #988 (Reply-State Fold) — <a href="https://github.com/incoai/splash/pull/988">github.com/incoai/splash/pull/988</a></div>
+    <div class="ref-item"><strong>12.</strong> Splash PR #1020 (--strict-thinking) — <a href="https://github.com/incoai/splash/pull/1020">github.com/incoai/splash/pull/1020</a></div>
+  </div>
+</section>
+
+<footer>
+  Generated by Deep Research Skill · Audited against Mac Studio M4 Max (64 GB) &amp; Splash 1.7.6/1.8.0 · 2026-12-09
+</footer>
+
+</main>
+</body>
+</html>

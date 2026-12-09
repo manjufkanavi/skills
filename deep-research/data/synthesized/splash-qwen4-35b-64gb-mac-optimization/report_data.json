@@ -1,0 +1,170 @@
+{
+  "topic": "splash-qwen4-35b-64gb-mac-optimization",
+  "generated_at": "2026-12-09T19:35:00+05:30",
+  "queries": [
+    "Splash 1.7.7 1.7.8 1.8.0 release notes Qwen4-35B-A3B",
+    "Splash PR 1103 incoai Qwen4-35B-A3B-DFlash2 agent decode throughput",
+    "Splash PR 1098 nvfp4 KV cache Qwen4-35B-A3B memory capacity",
+    "Splash PR 1111 1107 ple-file-cache MLX PLE table streaming",
+    "Splash PR 1095 1094 1104 Apple9 M4 Max prefill decode tiles",
+    "Splash server.md 64 GB Mac Studio M4 Max memory plan & Hermes anti-loop settings"
+  ],
+  "pages": [
+    {
+      "title": "Splash 1.8.0 Release Notes (Agent decode, NVFP4 KV, Apple9 tiles)",
+      "url": "https://github.com/incoai/splash/releases/tag/1.8.0",
+      "group": "splash_1_8_0_throughput_releases"
+    },
+    {
+      "title": "Splash 1.7.8 Release Notes (--strict-thinking, concurrency)",
+      "url": "https://github.com/incoai/splash/releases/tag/1.7.8",
+      "group": "splash_1_8_0_throughput_releases"
+    },
+    {
+      "title": "Splash 1.7.7 Release Notes (Reply-state fold, community GGUF)",
+      "url": "https://github.com/incoai/splash/releases/tag/1.7.7",
+      "group": "splash_1_8_0_throughput_releases"
+    },
+    {
+      "title": "Splash Server Configuration Reference (1.8.0)",
+      "url": "https://github.com/incoai/splash/blob/1.8.0/docs/server.md",
+      "group": "splash_1_8_0_throughput_releases"
+    },
+    {
+      "title": "Splash Performance Benchmarks",
+      "url": "https://github.com/incoai/splash/blob/main/docs/performance.md",
+      "group": "splash_1_8_0_throughput_releases"
+    },
+    {
+      "title": "incoai/Qwen4-35B-A3B-DFlash2 (Long-context fine-tuned drafter)",
+      "url": "https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2",
+      "group": "dflash2_and_kv_nvfp4"
+    },
+    {
+      "title": "RadixArk/Qwen4-35B-A3B-Dflash2 (Original DFlash2 drafter)",
+      "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2",
+      "group": "dflash2_and_kv_nvfp4"
+    },
+    {
+      "title": "Splash PR #1103: incoai DFlash2 draft (+16.5% agent decode)",
+      "url": "https://github.com/incoai/splash/pull/1103",
+      "group": "dflash2_and_kv_nvfp4"
+    },
+    {
+      "title": "Splash PR #1098: --kv-format nvfp4 (+71% Qwen4 KV capacity)",
+      "url": "https://github.com/incoai/splash/pull/1098",
+      "group": "dflash2_and_kv_nvfp4"
+    },
+    {
+      "title": "Splash PR #1111: --ple-file-cache on (-57% PLE decode stage)",
+      "url": "https://github.com/incoai/splash/pull/1111",
+      "group": "mlx_ple_streaming_and_apple9_m4_max"
+    },
+    {
+      "title": "Splash PR #1107: Aligned MLX PLE reads & verify prefetch",
+      "url": "https://github.com/incoai/splash/pull/1107",
+      "group": "mlx_ple_streaming_and_apple9_m4_max"
+    },
+    {
+      "title": "Splash PR #1095: Apple9 (M3/M4) 65-128 row prefill decode tiles",
+      "url": "https://github.com/incoai/splash/pull/1095",
+      "group": "mlx_ple_streaming_and_apple9_m4_max"
+    },
+    {
+      "title": "Splash PR #1094: Fused hyper-connection prefill up-proj + mix",
+      "url": "https://github.com/incoai/splash/pull/1094",
+      "group": "mlx_ple_streaming_and_apple9_m4_max"
+    },
+    {
+      "title": "Splash PR #1104: Separate staged loop for Apple9 hyper-mix tile",
+      "url": "https://github.com/incoai/splash/pull/1104",
+      "group": "mlx_ple_streaming_and_apple9_m4_max"
+    },
+    {
+      "title": "Splash PR #1097: Narrower draft head arena planning on Apple9",
+      "url": "https://github.com/incoai/splash/pull/1097",
+      "group": "mlx_ple_streaming_and_apple9_m4_max"
+    },
+    {
+      "title": "Splash PR #988: Reply-boundary state fold for Qwen4",
+      "url": "https://github.com/incoai/splash/pull/988",
+      "group": "agent_state_cache_and_hermes_tuning"
+    },
+    {
+      "title": "Splash PR #1105: Preserve resumed junction state in long chats",
+      "url": "https://github.com/incoai/splash/pull/1105",
+      "group": "agent_state_cache_and_hermes_tuning"
+    },
+    {
+      "title": "Splash PR #1045: KV cache placement & scan optimizations (Tier 0)",
+      "url": "https://github.com/incoai/splash/pull/1045",
+      "group": "agent_state_cache_and_hermes_tuning"
+    },
+    {
+      "title": "splash-m4-max-deployment Architecture Reference (Local)",
+      "url": "https://github.com/manjufkanavi/splash-m4-max-deployment",
+      "group": "agent_state_cache_and_hermes_tuning"
+    }
+  ],
+  "themes": [
+    {
+      "theme": "Upgrade Splash 1.7.6 -> 1.8.0 and switch to incoai DFlash2",
+      "cluster": "engine_and_draft_upgrade",
+      "evidence": [
+        "Local Mac Studio runs Splash 1.7.6 with RadixArk DFlash2; Splash 1.8.0 released 2026-12-09",
+        "PR #1103 incoai/Qwen4-35B-A3B-DFlash2 yields +16.5% faster Qwen4 agent decode (+26.3% acceptance on tool calls)",
+        "PR #988 reply-state fold cuts follow-up TTFT from 129 ms to 54 ms and prefill tokens 5.2x; PR #1105 cuts long-chat lost states 58 -> 0 (-20% TTFT)"
+      ],
+      "sources": [
+        "github.com/incoai/splash/releases/tag/1.8.0",
+        "github.com/incoai/splash/pull/1103",
+        "github.com/incoai/splash/pull/988",
+        "github.com/incoai/splash/pull/1105"
+      ]
+    },
+    {
+      "theme": "Apple9 (M4 Max) prefill & MLX PLE streaming acceleration",
+      "cluster": "m4_max_throughput",
+      "evidence": [
+        "PR #1095 runs 65-128 row prefill chunks on decode tiles for Apple9 (M3/M4), cutting projection time 7-72% and short prompt prefill 4.6-9.4%",
+        "PR #1094/#1104 fuse hyper-connection up-proj + mix (-2.9% to -4.5% prefill time, -162 dispatches/2K chunk)",
+        "PR #1111 --ple-file-cache on caches MLX PLE scales/biases in clean OS file cache, cutting PLE decode stage -57% and boosting token decode +6.2%",
+        "PR #1107 aligns MLX PLE block reads & prefetches verify rows during draft (-3.6% to -4.7% cycle time)"
+      ],
+      "sources": [
+        "github.com/incoai/splash/pull/1095",
+        "github.com/incoai/splash/pull/1094",
+        "github.com/incoai/splash/pull/1111",
+        "github.com/incoai/splash/pull/1107"
+      ]
+    },
+    {
+      "theme": "64 GB Unified Memory budget & NVFP4 QAT KV cache",
+      "cluster": "memory_and_kv_packing",
+      "evidence": [
+        "PR #1098 --kv-format nvfp4 uses Qwen4's native QAT 4-bit KV (6,400 B/tok vs INT8 11,040 B/tok), delivering 1.71x KV capacity at matching speed",
+        "Changing --ple-memory 1536M -> auto (~199-256 MiB) reclaims ~1.3 GiB fixed RAM with identical cache hit rate",
+        "Keeping --max-memory 44G leaves 20 GiB for macOS 27.0, Hermes, and --ple-file-cache on while holding oQ4e (20.9 GiB) or oQ6e (28.7 GiB) + all 256 routed experts 100% GPU-resident",
+        "--activations bf16 must remain bf16 on M4 Max (INT8 activations only speed up M5+ and add 7.7e-3 KL)"
+      ],
+      "sources": [
+        "github.com/incoai/splash/pull/1098",
+        "github.com/incoai/splash/blob/1.8.0/docs/server.md"
+      ]
+    },
+    {
+      "theme": "Anti-loop sampling & Hermes integration hardening",
+      "cluster": "stability_and_accuracy",
+      "evidence": [
+        "--strict-thinking (PR #1020) blocks premature <|endoftext|> inside <think>",
+        "Replace weak presence_penalty=0.15 & repetition_penalty=1.15 with presence_penalty=1.0, repetition_penalty=1.0, temperature=0.8-1.0",
+        "Keep --thinking-token-budget 16384 with --thinking-end-text and ensure Hermes agent.preserve_thinking: false"
+      ],
+      "sources": [
+        "github.com/incoai/splash/pull/1020",
+        "unsloth.ai/docs/models/qwen4",
+        "huggingface.co/Duckets/Qwen4-35B-A3B-Splash-4bit"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "topic": "qwen4-35b-a3b-mlx-best-quant",
+  "collected_at": "2026-12-09T19:35:00+05:30",
+  "method": "lean manual fallback: web_search + HuggingFace API metadata + GitHub PRs/issues + Splash local source/docs",
+  "queries": [
+    "Qwen4-35B-A3B MLX quantization huggingface unsloth mlx-community",
+    "Qwen4-35B-A3B quant loop repetition accuracy 4bit 5bit 6bit 8bit mxfp4 nvfp4",
+    "oQ4e-mtp oQ5e-mtp oQ6e-mtp Qwen4-35B-A3B KL divergence oMLX",
+    "Duckets Qwen4-35B-A3B-Splash-4bit repetition loop root cause",
+    "Splash SafetensorsImage.cpp ModelDescriptor.mm MLX compatibility Qwen4",
+    "HuggingFace API metadata config.json layer quant matrix Qwen4-35B-A3B"
+  ],
+  "groups": {
+    "official_qwen4_and_splash_support": [
+      {
+        "title": "Qwen/Qwen4-35B-A3B (Hugging Face Official Card)",
+        "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+      },
+      {
+        "title": "Qwen/Qwen4-35B-A3B-FP8 (Hugging Face)",
+        "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8"
+      },
+      {
+        "title": "Splash 1.7.6 Release Notes (Qwen4-35B-A3B support)",
+        "url": "https://github.com/incoai/splash/blob/main/docs/release-notes/1.7.6.md"
+      },
+      {
+        "title": "Splash Models Documentation (MLX, ModelOpt, GGUF targets)",
+        "url": "https://github.com/incoai/splash/blob/main/docs/models.md"
+      },
+      {
+        "title": "Splash SafetensorsImage.cpp (MLX & oQ PLE scale loader)",
+        "url": "https://github.com/incoai/splash/blob/main/runtime/model/SafetensorsImage.cpp"
+      }
+    ],
+    "mlx_oqe_and_trellis_benchmarks": [
+      {
+        "title": "mlx-community/Qwen4-35B-A3B-oQ4e-mtp (Hugging Face)",
+        "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp"
+      },
+      {
+        "title": "mlx-community/Qwen4-35B-A3B-oQ5e-mtp (Hugging Face)",
+        "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ5e-mtp"
+      },
+      {
+        "title": "mlx-community/Qwen4-35B-A3B-oQ6e-mtp (Hugging Face)",
+        "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ6e-mtp"
+      },
+      {
+        "title": "mlx-community/Qwen4-35B-A3B-oQ8e-mtp (Hugging Face)",
+        "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ8e-mtp"
+      },
+      {
+        "title": "mlx-community/Qwen4-35B-A3B-oQ3e-mtp (Hugging Face)",
+        "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ3e-mtp"
+      },
+      {
+        "title": "oMLX PR #4930: Refine oQ bit allocation & calibration walk",
+        "url": "https://github.com/jundot/omlx/pull/4930"
+      },
+      {
+        "title": "oMLX PR #5292: Refine oQe rounding with layer input correlations",
+        "url": "https://github.com/jundot/omlx/pull/5292"
+      },
+      {
+        "title": "oMLX PR #6211: oQh trellis v2 & Qwen4-35B-A3B KL benchmarks",
+        "url": "https://github.com/jundot/omlx/pull/6211"
+      }
+    ],
+    "unsloth_mlx_and_gguf_kld": [
+      {
+        "title": "Unsloth Qwen4-35B-A3B Documentation & KLD Benchmarks",
+        "url": "https://unsloth.ai/docs/models/qwen4"
+      },
+      {
+        "title": "unsloth/Qwen4-35B-A3B-MLX-4bit (Hugging Face)",
+        "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-MLX-4bit"
+      },
+      {
+        "title": "unsloth/Qwen4-35B-A3B-GGUF (Hugging Face)",
+        "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF"
+      },
+      {
+        "title": "mlx-community/Qwen4-35B-A3B-4bit (Hugging Face)",
+        "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit"
+      },
+      {
+        "title": "mlx-community/Qwen4-35B-A3B-6bit (Hugging Face)",
+        "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-6bit"
+      },
+      {
+        "title": "lmstudio-community/Qwen4-35B-A3B-MLX-4bit (Hugging Face)",
+        "url": "https://huggingface.co/lmstudio-community/Qwen4-35B-A3B-MLX-4bit"
+      }
+    ],
+    "mxfp4_nace_mtplx_community": [
+      {
+        "title": "Duckets/Qwen4-35B-A3B-Splash-4bit (MXFP4 + Loop RCA)",
+        "url": "https://huggingface.co/Duckets/Qwen4-35B-A3B-Splash-4bit"
+      },
+      {
+        "title": "Duckets/Qwen4-35B-A3B-Splash-8bit (MXFP8)",
+        "url": "https://huggingface.co/Duckets/Qwen4-35B-A3B-Splash-8bit"
+      },
+      {
+        "title": "nace-ai/Qwen4-35B-A3B-MLX-4bit (Hugging Face)",
+        "url": "https://huggingface.co/nace-ai/Qwen4-35B-A3B-MLX-4bit"
+      },
+      {
+        "title": "Youssofal/Qwen4-35B-A3B-MTPLX-Optimized-Speed (Hugging Face)",
+        "url": "https://huggingface.co/Youssofal/Qwen4-35B-A3B-MTPLX-Optimized-Speed"
+      },
+      {
+        "title": "Youssofal/Qwen4-35B-A3B-MTPLX-Optimized-Quality (Hugging Face)",
+        "url": "https://huggingface.co/Youssofal/Qwen4-35B-A3B-MTPLX-Optimized-Quality"
+      },
+      {
+        "title": "ddalcu/Qwen4-35B-A3B-MLX-Serve-8bit (Hugging Face)",
+        "url": "https://huggingface.co/ddalcu/Qwen4-35B-A3B-MLX-Serve-8bit"
+      }
+    ],
+    "reasoning_loops_root_cause": [
+      {
+        "title": "Splash Issue #1050: Infinite Loop in Reasoning Mode with mlx-community/Qwen4-35B-A3B-4bit",
+        "url": "https://github.com/incoai/splash/issues/1050"
+      },
+      {
+        "title": "Splash Issue #326: Infinite paragraph-level repetition loops",
+        "url": "https://github.com/incoai/splash/issues/326"
+      },
+      {
+        "title": "Splash PR #1020: --strict-thinking to prevent mid-thought EOS cutoffs",
+        "url": "https://github.com/incoai/splash/pull/1020"
+      }
+    ]
+  }
+}
