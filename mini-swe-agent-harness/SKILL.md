@@ -49,4 +49,12 @@ mini --exit-immediately -t "<precise, self-contained task description>"
 - **Thinking-model starvation:** Qwen4 with thinking enabled can spend the whole output budget on reasoning and return empty content (`finish_reason=length`). If a run produces nothing, tighten the task, check `~/Library/Logs/splash/splash.log`, and retry.
 - **Dummy api_key is intentional:** litellm refuses local calls without a non-empty `api_key`.
 - **Verify before reporting done:** mini's success is not trustworthy on its own — run the project's tests / inspect `git diff` after every mini run, then commit.
+- **Cosmetic submit failure ≠ failed run:** mini's final action can error (`action was not executed`, returncode -1) AFTER the work, commit, and push have all landed. Judge the run by repo state (`git log`, `git ls-remote`, tests), never by the exit status or the narrative — and never re-run blindly, which would duplicate the work.
+- **Node version split on this Mac:** the agent/subprocess PATH leads with hermes `node-26.12.1`, but the user's login shell (and the project baseline) uses Homebrew `node v22` at `/opt/homebrew/bin`. Node 26's experimental built-in `localStorage` global breaks vitest+jsdom (`window.localStorage` undefined → suites fail at import with `Cannot read properties of undefined (reading 'getItem')`). ALWAYS run frontend verification with `export PATH="/opt/homebrew/bin:$PATH"` first; if FE tests fail mysteriously en masse, check `node --version` before blaming the code.
 - Trivial single-line edits may be done directly; anything multi-step or multi-file goes through `mini`.
+
+## Maintenance & redistribution
+
+- **Validate before trusting:** run `scripts/smoke_test.sh` (in this skill's directory) after any change to the config files, the Splash service, or the `mini` package — it checks the server and model, runs a one-shot task, and verifies the output file. Allow a few minutes; model cold-load dominates.
+- **Upgrade path:** `uv tool upgrade mini-swe-agent`. All configuration lives outside the tool venv (`~/Library/Application Support/mini-swe-agent/`), so upgrades never touch it.
+- **Edits must be redistributed:** the canonical copy is `~/.hermes/skills/mini-swe-agent-harness/SKILL.md` (mirrored in the skills git repo). Every Hermes profile carries its own snapshot under `~/.hermes/profiles/<name>/skills/mini-swe-agent-harness/SKILL.md` — after editing the canonical copy, re-copy it to every profile and commit/push the skills repo, otherwise profiles keep running stale instructions.
