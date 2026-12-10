@@ -34,6 +34,25 @@ mini --exit-immediately -t "<precise, self-contained task description>"
 - Trajectories are saved under `~/Library/Application Support/mini-swe-agent/` by default; override with `-o /path/trajectory.json`.
 - Per-run overrides: `-m <model>` (swap model), `--cost-limit 0` (disable cost cap), `-c key=value` (merge extra config).
 
+## Paired planner: Claude Code plan mode
+
+Standing division of labour for large multi-card missions (user's stated pattern): **Claude Code in plan mode produces the read-only execution plan; mini executes card-by-card; the supervisor verifies, commits, pushes, and closes kanban cards.**
+
+Invocation (from repo root, non-interactive):
+
+```bash
+export ANTHROPIC_BASE_URL="http://127.0.0.1:8000" \
+       ANTHROPIC_MODEL="<model id from: curl -s http://127.0.0.1:8000/v1/models>" \
+       ANTHROPIC_API_KEY=***
+claude -p --permission-mode plan "<self-contained mission>" > /tmp/plan.md 2>/tmp/plan.err
+```
+
+- Claude Code speaks the **Anthropic Messages dialect**, and Splash serves it on the same `:8000` endpoint (`POST /v1/messages`). Point Claude Code at Splash with per-invocation env overrides — **never edit `~/.claude/settings.json`**; that belongs to the user's own gateway integration.
+- **Diagnose before trusting:** a one-shot `claude -p "Reply with exactly: OK"` isolates transport problems. An HTTP 400 chat-template error means `ANTHROPIC_MODEL` is not served by `ANTHROPIC_BASE_URL` — list models at `<base>/v1/models` and override to one that IS served. An HTTP 507 memory-ceiling means pick a smaller served model or use Splash. Then probe **tool use** (`claude -p "... use the Bash tool to run: echo X ..."`) before letting it plan against a repo — a model that can converse but not call tools produces unusable plans.
+- **Output buffers until completion** in `-p` mode (nothing streams) — launch it backgrounded with notify-on-complete writing stdout/stderr to files; do not poll expecting incremental progress.
+- **Headless plan mode: the plan artifact is a FILE, not stdout.** The `ExitPlanMode` tool commonly errors in `-p` runs (no approver to answer it); the run still completes and writes the full plan to `~/.claude/plans/<slug>.md` — stdout is only a short pointer. Read that file for the deliverable; never conclude "planning failed" from the ExitPlanMode error or sparse stdout.
+- The mission prompt must be self-contained: repo layout, authoritative spec paths, per-unit scope, deliverable contract, and an explicit **"Do NOT write any files"** — plan mode is read-only, and a vague prompt yields a plan that invents file paths. Require every cited path to be verified by exploration.
+
 ## Config file locations
 
 | File | Purpose |
@@ -50,6 +69,10 @@ mini --exit-immediately -t "<precise, self-contained task description>"
 - **Dummy api_key is intentional:** litellm refuses local calls without a non-empty `api_key`.
 - **Verify before reporting done:** mini's success is not trustworthy on its own — run the project's tests / inspect `git diff` after every mini run, then commit.
 - **Cosmetic submit failure ≠ failed run:** mini's final action can error (`action was not executed`, returncode -1) AFTER the work, commit, and push have all landed. Judge the run by repo state (`git log`, `git ls-remote`, tests), never by the exit status or the narrative — and never re-run blindly, which would duplicate the work.
+- **Detach exec children from the kernel:** execute_code cells have a HARD 300s cap; a timeout kills the kernel AND its process-group children (mini dies mid-run, rc cascades). Launch mini with `subprocess.Popen(..., start_new_session=True)` and keep every wait loop ≤280s. Surviving kernels lose in-memory globals — keep helper definitions re-loadable (write them to a scratch .py and exec() at session start).
+- **Kanban dispatcher races supervised fleets:** the board daemon auto-claims every `todo`/`ready` card (severing parent links does NOT stop it) and spawns profile workers that run `mini` in the SAME repo clone. Before batch-running cards yourself: (1) `hermes kanban block <ids>` every card you own (some todo cards refuse block — use `hermes kanban schedule <id> "frozen" --ids ...` with a far date instead), (2) verify zero dispatchable cards via the board DB (`status IN ('ready','running','claimed','todo')`), (3) hunt ORPHANED mini children after killing workers: `pgrep -fl "mini --exit"` — worker-client death leaves mini grandchildren writing to the tree; kill their whole process tree. The gateway process hosts your own session — never kill it to stop dispatch; starving the pool works.
+- **Driver-spec cwd trap:** subprocess does NOT expand `~` in cwd strings — validate every spec cwd with `os.path.isdir(os.path.expanduser(...))` before launching a batch, and wrap gate execution in try/except so one bad gate fails the card instead of crashing the driver.
+- **Parallel-workstream etiquette (multiple agents sharing one repo dir):** (1) migration numbers = next free integer above the highest COMMITTED revision, chain `down_revision` by ID linkage (numerals need not be ordered); document the rule in WORKSPACE-CONVENTIONS.md — concurrent workers follow it and renumber their own drafts. (2) Pin-tests that assert `heads == ["NNN"]` go red on any successor — generalize to the single-head invariant instead of leaving origin red. (3) Shared files carrying foreign uncommitted hunks: stage a CLEAN BLOB (`git hash-object -w` of HEAD+your-lines, then `git update-index --cacheinfo`) so the worktree/index of others stays untouched; never `git add` the mixed file. (4) Foreign half-finished files: quarantine via `git stash push -- <paths>` or move to scratch — never delete, never commit. (5) Expect the index/worktree to shift UNDER you between checks (another session commits mid-run); re-inspect `git status` + `git log` immediately before every commit, and re-derive migration chain state fresh each time.
 - **Node version split on this Mac:** the agent/subprocess PATH leads with hermes `node-26.12.1`, but the user's login shell (and the project baseline) uses Homebrew `node v22` at `/opt/homebrew/bin`. Node 26's experimental built-in `localStorage` global breaks vitest+jsdom (`window.localStorage` undefined → suites fail at import with `Cannot read properties of undefined (reading 'getItem')`). ALWAYS run frontend verification with `export PATH="/opt/homebrew/bin:$PATH"` first; if FE tests fail mysteriously en masse, check `node --version` before blaming the code.
 - Trivial single-line edits may be done directly; anything multi-step or multi-file goes through `mini`.
 
