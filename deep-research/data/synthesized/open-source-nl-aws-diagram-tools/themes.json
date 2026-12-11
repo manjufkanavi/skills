@@ -1,0 +1,57 @@
+{
+  "topic": "open-source-nl-aws-diagram-tools",
+  "themes": [
+    {
+      "theme": "Pattern 1 — Canvas web apps (NL → editable diagram)",
+      "verdict": "next-ai-draw-io (Apache-2.0, 37.5k★) is the strongest permissive base; OpenArchFlow (MIT) matches the use case exactly but is young.",
+      "evidence": [
+        "gh api 2026-12-11: DayuanJiang/next-ai-draw-io lic=Apache-2.0 stars=37511 pushed=2026-12-11",
+        "gh api 2026-12-11: dmux/OpenArchFlow lic=MIT stars=34 pushed=2026-11-12",
+        "README-claimed: aws4 official icon library, 25 providers incl. Ollama, Terraform/CDK/CFN reading via MCP"
+      ],
+      "sources": ["https://github.com/DayuanJiang/next-ai-draw-io", "https://github.com/dmux/OpenArchFlow", "https://next-ai-drawio.jiang.jp/en/docs/aws-architecture"]
+    },
+    {
+      "theme": "Pattern 2 — Diagram-as-code engines as deterministic backends",
+      "verdict": "mingrammer/diagrams (MIT) is the cleanest LLM-target backend; draw.io (Apache-2.0) is the rendering target; Mermaid architecture-beta (MIT) covers Markdown-native output.",
+      "evidence": [
+        "gh api 2026-12-11: mingrammer/diagrams lic=MIT stars=42853",
+        "gh api 2026-12-11: jgraph/drawio lic=Apache-2.0 stars=9850",
+        "gh api 2026-12-11: mermaid-js/mermaid lic=MIT stars=91416",
+        "mermaid.js.org: architecture-beta supports Iconify registration (logos:aws-lambda etc.)"
+      ],
+      "sources": ["https://github.com/mingrammer/diagrams", "https://mermaid.js.org/syntax/architecture.html"]
+    },
+    {
+      "theme": "Pattern 3 — Agent skills (beauty + reliability layers)",
+      "verdict": "diagram-design (MIT, 81.5k★) solves aesthetic quality; vidanov's skill (MIT) solves icon-reliability via 270+ verified stencil names; aws-samples/sample-drawio-mcp (MIT-0) is the programmatic plumbing.",
+      "evidence": [
+        "gh api 2026-12-11: cathrynlavery/diagram-design lic=MIT stars=81461",
+        "gh api 2026-12-11: vidanov/aws-architecture-diagram-skill lic=MIT stars=188",
+        "gh api 2026-12-11: aws-samples/sample-drawio-mcp lic=MIT-0 stars=26"
+      ],
+      "sources": ["https://github.com/cathrynlavery/diagram-design", "https://github.com/vidanov/aws-architecture-diagram-skill", "https://github.com/aws-samples/sample-drawio-mcp"]
+    },
+    {
+      "theme": "License exclusions — weak copyleft and unlicensed repos",
+      "verdict": "Terravision (AGPL), OpenDiagram (AGPL), D2 (MPL + paid TALA), PlantUML (LGPL), NicolaSabino/SketchStack (no license) all fail the fully-permissive requirement.",
+      "evidence": [
+        "gh api 2026-12-11: patrickchugh/terravision lic=AGPL-3.0 stars=1709",
+        "gh api 2026-12-11: Itz-Agasta/OpenDiagram lic=AGPL-3.0",
+        "gh api 2026-12-11: terrastruct/d2 lic=MPL-2.0; plantuml/plantuml lic=LGPL-3.0",
+        "gh api 2026-12-11: NicolaSabino/drawio-aws-arch-generator lic=NONE; harishkotra/SketchStack lic=NONE"
+      ],
+      "sources": ["https://github.com/patrickchugh/terravision", "https://github.com/Itz-Agasta/OpenDiagram"]
+    },
+    {
+      "theme": "Icon-asset licensing caveat",
+      "verdict": "Official AWS Architecture Icons are © Amazon under AWS terms (not OSI permissive); PlantUML sprite pack is CC-BY-ND. Any permissive tool embedding AWS icons inherits this asset-level constraint.",
+      "evidence": [
+        "awslabs/aws-icons-for-plantuml README: icons CC-BY-ND 2.0, code MIT",
+        "MKAbuMattar/aws-icons README: repo MIT, icons © AWS under AWS icon terms",
+        "phergoualch/aws-icons: mirrors official icons, notes AWS terms apply"
+      ],
+      "sources": ["https://github.com/awslabs/aws-icons-for-plantuml", "https://github.com/MKAbuMattar/aws-icons", "https://aws.amazon.com/architecture/icons/"]
+    }
+  ]
+}

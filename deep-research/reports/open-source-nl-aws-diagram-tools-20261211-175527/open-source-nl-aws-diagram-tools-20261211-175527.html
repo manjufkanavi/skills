@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NL → AWS Diagrams: Open Source Building Blocks</title>
+<style>
+  :root{--bg:#0b0e14;--panel:#131826;--ink:#e8ecf4;--mut:#9aa4b8;--acc:#ffb454;--acc2:#4fc1ff;--ok:#3ddc97;--no:#ff6b6b;--line:#232b3d}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:6vh 8vw;opacity:0;transition:opacity .45s ease}
+  .slide.active{display:flex;opacity:1}
+  h1{font-size:clamp(2rem,4.5vw,3.6rem);line-height:1.12;background:linear-gradient(92deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:.4em}
+  h2{font-size:clamp(1.5rem,3vw,2.4rem);margin-bottom:.6em;color:var(--acc)}
+  h2 .tag{font-size:.5em;color:var(--mut);font-weight:400}
+  p,li{font-size:clamp(.95rem,1.5vw,1.25rem);line-height:1.55;color:var(--ink)}
+  .mut{color:var(--mut)}
+  ul{list-style:none}
+  li{margin:.45em 0;padding-left:1.2em;position:relative}
+  li::before{content:"▸";position:absolute;left:0;color:var(--acc2)}
+  table{width:100%;border-collapse:collapse;margin-top:.5em}
+  th{color:var(--acc2);text-align:left;font-size:.85em;text-transform:uppercase;letter-spacing:.06em;padding:.5em .6em;border-bottom:1px solid var(--line)}
+  td{padding:.5em .6em;border-bottom:1px solid var(--line);font-size:clamp(.8rem,1.25vw,1.05rem);vertical-align:top}
+  tr:hover td{background:rgba(79,193,255,.05)}
+  code{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.1em .4em;font-size:.9em;color:var(--acc)}
+  a{color:var(--acc2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .pill{display:inline-block;border-radius:999px;padding:.15em .7em;font-size:.75em;font-weight:600;margin-right:.4em}
+  .pill.mit{background:rgba(61,220,151,.15);color:var(--ok);border:1px solid rgba(61,220,151,.4)}
+  .pill.apache{background:rgba(79,193,255,.15);color:var(--acc2);border:1px solid rgba(79,193,255,.4)}
+  .pill.no{background:rgba(255,107,107,.15);color:var(--no);border:1px solid rgba(255,107,107,.4)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1em;margin-top:.8em}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1em 1.2em}
+  .card h3{color:var(--acc);font-size:1.05em;margin-bottom:.4em}
+  .card p{font-size:.92em;color:var(--mut)}
+  .kicker{color:var(--acc2);text-transform:uppercase;letter-spacing:.14em;font-size:.85em;margin-bottom:1em}
+  #dots{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:10}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--line);cursor:pointer;transition:all .3s}
+  .dot.on{background:var(--acc);transform:scale(1.35)}
+  #counter{position:fixed;bottom:14px;right:22px;color:var(--mut);font-size:.85em;z-index:10}
+  #bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s;z-index:10}
+  .big{font-size:clamp(1.1rem,2vw,1.5rem);line-height:1.6}
+  .warn{border-left:4px solid var(--no);background:rgba(255,107,107,.07);padding:.8em 1em;border-radius:0 10px 10px 0;margin-top:.8em}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+
+<section class="slide active">
+  <div class="kicker">Deep Research · 2026-12-11 · licenses verified via GitHub API</div>
+  <h1>Natural Language → Beautiful AWS Architecture Diagrams</h1>
+  <p class="big mut">Open-source, fully permissive repos to build your own tool — ranked, licensed, with recommended stacks.</p>
+  <div class="cards">
+    <div class="card"><h3>3 patterns</h3><p>Canvas web apps · diagram-as-code engines · agent skills</p></div>
+    <div class="card"><h3>15+ repos vetted</h3><p>MIT / Apache-2.0 / MIT-0 only in the recommendations</p></div>
+    <div class="card"><h3>1 hard caveat</h3><p>AWS icon assets are © Amazon — code can be permissive, icons carry their own terms</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Pattern 1 · Canvas web apps <span class="tag">prompt → editable diagram</span></h2>
+  <table>
+    <tr><th>Repo</th><th>License</th><th>★</th><th>What it gives you</th></tr>
+    <tr><td><a href="https://github.com/DayuanJiang/next-ai-draw-io">next-ai-draw-io</a></td><td><span class="pill apache">Apache-2.0</span></td><td>37.5k</td><td>NL → real draw.io canvas, official <code>aws4</code> icons, 25 AI providers incl. Ollama/local, version history, .drawio/PNG/SVG export, MCP server. Web + desktop.</td></tr>
+    <tr><td><a href="https://github.com/dmux/OpenArchFlow">OpenArchFlow</a></td><td><span class="pill mit">MIT</span></td><td>34</td><td>PWA: NL → interactive AWS diagram + Terraform export + cost estimates + MiniStack local deploy + offline WebLLM. Exactly this use case, young project.</td></tr>
+    <tr><td><a href="https://github.com/Itz-Agasta/OpenDiagram">OpenDiagram</a></td><td><span class="pill no">AGPL-3.0</span></td><td>82</td><td>Excalidraw canvas, typed spec + ELK layout — lovely design but copyleft.</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>Pattern 2 · Diagram-as-code engines <span class="tag">LLM emits code → render</span></h2>
+  <table>
+    <tr><th>Repo</th><th>License</th><th>★</th><th>Role</th></tr>
+    <tr><td><a href="https://github.com/mingrammer/diagrams">mingrammer/diagrams</a></td><td><span class="pill mit">MIT</span></td><td>42.9k</td><td>Python DSL → PNG/SVG via Graphviz; first-party AWS node set in official style. The minimal DIY backend.</td></tr>
+    <tr><td><a href="https://github.com/jgraph/drawio">jgraph/drawio</a></td><td><span class="pill apache">Apache-2.0</span></td><td>9.9k</td><td>Editor/engine + <code>aws4</code> shape library — the rendering target most AI tools use.</td></tr>
+    <tr><td><a href="https://github.com/mermaid-js/mermaid">mermaid</a></td><td><span class="pill mit">MIT</span></td><td>91.4k</td><td><code>architecture-beta</code> type; AWS icons via Iconify packs; renders natively in GitHub/Markdown.</td></tr>
+    <tr><td><a href="https://github.com/terrastruct/d2">D2</a> · <a href="https://github.com/plantuml/plantuml">PlantUML</a></td><td><span class="pill no">MPL-2.0 / LGPL-3.0</span></td><td>26k / 13k</td><td>Beautiful but weak-copyleft; D2's TALA architecture engine is proprietary &amp; paid. Excluded.</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>Pattern 3 · Agent skills <span class="tag">prompt → diagram inside your coding agent</span></h2>
+  <table>
+    <tr><th>Repo</th><th>License</th><th>★</th><th>Why it matters</th></tr>
+    <tr><td><a href="https://github.com/cathrynlavery/diagram-design">diagram-design</a></td><td><span class="pill mit">MIT</span></td><td>81.5k</td><td>Editorial design system: self-contained HTML+SVG, 54 types, brand-matching, redraws draw.io/Mermaid sources. Solves "beautiful".</td></tr>
+    <tr><td><a href="https://github.com/vidanov/aws-architecture-diagram-skill">aws-architecture-diagram-skill</a></td><td><span class="pill mit">MIT</span></td><td>188</td><td>Verified catalog of 270+ draw.io stencil names + layout rules — kills the broken-icon failure mode.</td></tr>
+    <tr><td><a href="https://github.com/aws-samples/sample-drawio-mcp">sample-drawio-mcp</a></td><td><span class="pill mit">MIT-0</span></td><td>26</td><td>AWS-official MCP server for programmatic draw.io diagrams. MIT-0 = zero attribution.</td></tr>
+    <tr><td><a href="https://github.com/kwilcz/graphally">graphally</a> · <a href="https://github.com/tuoxie2046/GenAI-DrawIO-Creator">GenAI-DrawIO-Creator</a> · <a href="https://github.com/sagoyanfisic/cloudforge">cloudforge</a></td><td><span class="pill apache">Apache-2.0</span>/<span class="pill mit">MIT</span></td><td>27/11/0</td><td>SVG-routing skill · plan-tool-reflect loop with VLM validation · LangGraph 7-stage NL→AWS pipeline (PoC).</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>⚠️ The icon-asset caveat</h2>
+  <p class="big">Code license ≠ asset license.</p>
+  <ul>
+    <li>Official <b>AWS Architecture Icons</b> are © Amazon under AWS's own terms — not OSI permissive.</li>
+    <li><code>awslabs/aws-icons-for-plantuml</code>: sprites are <b>CC-BY-ND 2.0</b> (no derivatives), code MIT.</li>
+    <li>draw.io's <code>aws4</code> library and <code>mingrammer/diagrams</code> embed/redistribute those assets.</li>
+    <li>Mitigation: accept AWS's terms (fine for diagrams/docs), or ship generic iconography for a strictly-permissive product.</li>
+  </ul>
+  <div class="warn">No repo in this space removes that constraint — it's inherent to AWS branding. Everything else here is genuinely MIT/Apache.</div>
+</section>
+
+<section class="slide">
+  <h2>Excluded — relevant but not permissive</h2>
+  <table>
+    <tr><th>Repo</th><th>Why out</th></tr>
+    <tr><td><a href="https://github.com/patrickchugh/terravision">terravision</a> (1.7k★)</td><td>AGPL-3.0. Best diagram⇄Terraform tool overall — fine for internal use, out for a permissive product.</td></tr>
+    <tr><td><a href="https://github.com/Itz-Agasta/OpenDiagram">OpenDiagram</a></td><td>AGPL-3.0.</td></tr>
+    <tr><td>D2 / PlantUML</td><td>MPL-2.0 / LGPL-3.0 weak copyleft (+ D2 TALA paid engine).</td></tr>
+    <tr><td>drawio-aws-arch-generator · SketchStack</td><td>No LICENSE file → all rights reserved.</td></tr>
+    <tr><td>Eraser DiagramGPT (hosted)</td><td>Proprietary SaaS; only its DSL renderer repo is MIT.</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>Recommended stacks</h2>
+  <div class="cards">
+    <div class="card"><h3>A · Fork &amp; extend (fastest)</h3><p><code>next-ai-draw-io</code> (Apache-2.0) — swap in your model gateway; keep canvas + aws4 icons + export. Optional <code>diagram-design</code> styling pass.</p></div>
+    <div class="card"><h3>B · Minimal DIY service</h3><p>Your LLM → emit <code>mingrammer/diagrams</code> Python (MIT) → server-side PNG/SVG. Deterministic, diff-able, version-controlled.</p></div>
+    <div class="card"><h3>C · Agent-native</h3><p><code>vidanov</code> stencil skill + <code>sample-drawio-mcp</code> (MIT-0) rendering + <code>diagram-design</code> aesthetics — fits Hermes/Claude Code directly.</p></div>
+    <div class="card"><h3>D · Markdown-native</h3><p>Mermaid <code>architecture-beta</code> (MIT) + Iconify AWS pack — diagrams live in Git, render on GitHub.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Key takeaways</h2>
+  <ul class="big">
+    <li><b>Don't build from scratch</b> — next-ai-draw-io (Apache-2.0, 37.5k★) is a production-grade NL→AWS-diagram app you can fork today.</li>
+    <li><b>mingrammer/diagrams (MIT)</b> is the cleanest deterministic backend: LLM writes Python, you render official-style AWS pictures.</li>
+    <li><b>diagram-design (MIT, 81.5k★)</b> + <b>vidanov's stencil catalog (MIT)</b> solve beauty and reliability respectively — combine them.</li>
+    <li>Strictly permissive? Avoid D2/PlantUML/TerraVision/OpenDiagram; watch the AWS icon-asset terms.</li>
+    <li>All licenses confirmed via GitHub API on 2026-12-11.</li>
+  </ul>
+  <p class="mut" style="margin-top:1.5em">← → navigate · Home/End jump · full report: reports/open-source-nl-aws-diagram-tools-20261211-175527/</p>
+</section>
+
+<div id="dots"></div>
+<div id="counter"></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let i=0;
+const dots=document.getElementById('dots');
+slides.forEach((_,k)=>{const d=document.createElement('div');d.className='dot';d.onclick=()=>go(k);dots.appendChild(d)});
+function go(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('active',k===i));[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));document.getElementById('counter').textContent=(i+1)+' / '+slides.length;document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%'}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown')go(i+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')go(i-1);else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1)});
+addEventListener('click',e=>{if(e.target.closest('a,button,.dot'))return;go(i+1)});
+go(0);
+</script>
+</body>
+</html>

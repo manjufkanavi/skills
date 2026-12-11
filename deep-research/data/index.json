@@ -786,5 +786,16 @@
     "total_queries": 6,
     "rounds": 2,
     "timestamp": "2026-12-09T19:36:00+05:30"
+  },
+  "open-source-nl-aws-diagram-tools": {
+    "raw_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/raw/open-source-nl-aws-diagram-tools",
+    "synthesized_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/synthesized/open-source-nl-aws-diagram-tools",
+    "pages_count": 27,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 8,
+    "rounds": 1,
+    "timestamp": "2026-12-11T17:55:27+05:30",
+    "report_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/reports/open-source-nl-aws-diagram-tools-20261211-175527"
   }
 }
