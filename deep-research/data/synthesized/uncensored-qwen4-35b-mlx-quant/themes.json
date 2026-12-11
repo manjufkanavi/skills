@@ -1,0 +1,35 @@
+{
+  "topic": "uncensored-qwen4-35b-mlx-quant",
+  "themes": [
+    {
+      "theme": "Abliteration provenance decides quality retention",
+      "evidence": "OpenUncensored rank-2 edit (layers 8-33, strength 1.5) is the most-validated: refusals 97->2 / 99->1, MMLU unchanged. Most quality MLX quants build on it. Attention-only edits (benthecarman, 100 tensors) retain capability but drift more (KL 0.156).",
+      "sources": ["OpenUncensored/Qwen4-35B-A3B-Uncensored", "benthecarman/Qwen4-35B-A3B-uncensored-MLX-4bit"]
+    },
+    {
+      "theme": "Hyper-connection mixers must stay BF16 at 4-bit",
+      "evidence": "Uniform 4-bit damaged NLL +37%; keeping only hyper-connection mixers BF16 -> +2.4% (cryptobandit). Router + linear-attention gates also kept 8-bit.",
+      "sources": ["cryptobandit/Qwen4-35B-A3B-Uncensored-MLX-4bit"]
+    },
+    {
+      "theme": "n-gram table SSD offload = low resident RAM",
+      "evidence": "20.5B n-gram table read-not-computed; offload keeps resident ~21GB (cryptobandit) vs 40-50GB when held in RAM (orcarouter peaks).",
+      "sources": ["cryptobandit/Qwen4-35B-A3B-Uncensored-MLX-4bit", "orcarouter/Qwen4-35B-A3B-abliterated-MLX", "MLXBits/Qwen4-35B-A3B-Uncensored-oQ3e-mlx"]
+    },
+    {
+      "theme": "Abliteration inflates thinking -> loop risk is a config problem",
+      "evidence": "Reasoning volume ~triples post-abliteration; long traces hit max_tokens and return empty. Fixes: thinking budget 8-32K, reasoning_effort low/off, repetition_penalty~1.05 or DRY (presence_penalty insufficient - oMLX sees last 20 tokens), preserve_thinking=false.",
+      "sources": ["joshuawarren.com/blog/qwen4-35b-stock-vs-abliterated", "mainlobe-model-benchmark", "deejeta/overthink", "orcarouter playbook"]
+    },
+    {
+      "theme": "Quant-level vs BF16-parent measurement tiers",
+      "evidence": "ingot-mlx (KL 0.122 = 1/4 of standard 4-bit), cryptobandit (NLL +2.4%), AbusedCookies (battery 13/13, 38/39) measured on the quant. benthecarman loop/quality tables are on the BF16 parent. Me-Daniel GGUF is the only one measuring loops on quantized files.",
+      "sources": ["ingot-mlx/Qwen4-35B-A3B-Uncensored-MLX-4bit-calib", "AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ4e", "Me-Daniel/Qwen4-35B-A3B-abliterated-GGUF"]
+    },
+    {
+      "theme": "Engine support is brand-new and hardware-gated",
+      "evidence": "qwen4_moe in mlx-lm PR #2140 (unmerged); oMLX/mlx-serve ship own impl; LM Studio needs MLX runtime 1.16+; ingot engine needs M5+/macOS 27 (not M4 Max). orcarouter/AtomicChat CUDA-tested not Metal-verified; hiyori-akane/Shiftedx Mac-verified.",
+      "sources": ["ingot-mlx/Qwen4-35B-A3B-Uncensored-MLX-4bit-calib", "hiyori-akane/Qwen4-35B-A3B-abliterated-MLX-4bit", "Shiftedx/Qwen4-35B-A3B-MLX-4bit-Abliterated"]
+    }
+  ]
+}

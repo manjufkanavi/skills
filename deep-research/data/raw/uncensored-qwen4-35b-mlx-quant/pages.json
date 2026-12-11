@@ -1,0 +1,26 @@
+{
+  "topic": "uncensored-qwen4-35b-mlx-quant",
+  "collected_at": "2026-12-11T22:43:40+05:30",
+  "method": "lean manual fallback (direct web_search + web_extract)",
+  "sources": [
+    {"title": "OpenUncensored/Qwen4-35B-A3B-Uncensored (model card)", "url": "https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored"},
+    {"title": "OpenUncensored blog — Qwen4 35B A3B Uncensored", "url": "https://huggingface.co/blog/OpenUncensored/qwen4-35b-a3b-uncensored"},
+    {"title": "OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF", "url": "https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF"},
+    {"title": "AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ4e", "url": "https://huggingface.co/AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ4e"},
+    {"title": "AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ6", "url": "https://huggingface.co/AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ6"},
+    {"title": "AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ8", "url": "https://huggingface.co/AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ8"},
+    {"title": "benthecarman/Qwen4-35B-A3B-uncensored-MLX-4bit", "url": "https://huggingface.co/benthecarman/Qwen4-35B-A3B-uncensored-MLX-4bit"},
+    {"title": "cryptobandit/Qwen4-35B-A3B-Uncensored-MLX-4bit", "url": "https://huggingface.co/cryptobandit/Qwen4-35B-A3B-Uncensored-MLX-4bit"},
+    {"title": "ingot-mlx/Qwen4-35B-A3B-Uncensored-MLX-4bit-calib", "url": "https://huggingface.co/ingot-mlx/Qwen4-35B-A3B-Uncensored-MLX-4bit-calib"},
+    {"title": "orcarouter/Qwen4-35B-A3B-abliterated-MLX", "url": "https://huggingface.co/orcarouter/Qwen4-35B-A3B-abliterated-MLX"},
+    {"title": "hiyori-akane/Qwen4-35B-A3B-abliterated-MLX-4bit", "url": "https://huggingface.co/hiyori-akane/Qwen4-35B-A3B-abliterated-MLX-4bit"},
+    {"title": "AtomicChat/Qwen4-35B-A3B-Uncensored-MLX-AD-4bit", "url": "https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-MLX-AD-4bit"},
+    {"title": "MLXBits/Qwen4-35B-A3B-Uncensored-oQ3e-mlx", "url": "https://huggingface.co/MLXBits/Qwen4-35B-A3B-Uncensored-oQ3e-mlx"},
+    {"title": "Me-Daniel/Qwen4-35B-A3B-abliterated-GGUF", "url": "https://huggingface.co/Me-Daniel/Qwen4-35B-A3B-abliterated-GGUF"},
+    {"title": "Shiftedx/Qwen4-35B-A3B-MLX-4bit-Abliterated", "url": "https://huggingface.co/Shiftedx/Qwen4-35B-A3B-MLX-4bit-Abliterated"},
+    {"title": "joshuawarren.com — stock vs abliterated Qwen4-35B", "url": "https://joshuawarren.com/blog/qwen4-35b-stock-vs-abliterated"},
+    {"title": "mainlobe-model-benchmark — budgets/effort/loops", "url": "https://github.com/mainlobelabs/mainlobe-model-benchmark"},
+    {"title": "deejeta/overthink — tuning kit", "url": "https://github.com/deejeta/overthink"},
+    {"title": "orcarouter playbook — thinking/context", "url": "https://orcarouter.ai/blog/qwen4-35b-a3b-usage-playbook"}
+  ]
+}

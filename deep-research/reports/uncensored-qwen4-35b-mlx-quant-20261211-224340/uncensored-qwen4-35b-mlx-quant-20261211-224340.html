@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uncensored Qwen4-35B-A3B in MLX — Top 5 Quants</title>
+<style>
+  :root{
+    --bg:#0a0e17; --bg2:#0f1524; --card:#121a2b; --card2:#16203400;
+    --ink:#e8edf7; --muted:#9aa7bd; --line:#22304a;
+    --acc1:#7c5cff; --acc2:#22d3ee; --acc3:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --chip:#1b2740;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:radial-gradient(1200px 600px at 80% -10%,#1a1440 0%,transparent 55%),
+      radial-gradient(1000px 500px at -10% 10%,#06283a 0%,transparent 50%),var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6; font-size:16px;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{
+    padding:40px 28px;border-radius:20px;position:relative;overflow:hidden;
+    background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(34,211,238,.10));
+    border:1px solid var(--line);
+  }
+  header.hero:before{content:"";position:absolute;inset:0;background:
+    radial-gradient(600px 200px at 90% 0%,rgba(124,92,255,.25),transparent 60%);pointer-events:none}
+  .kicker{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--acc2);font-weight:700;margin-bottom:10px}
+  h1{font-size:30px;line-height:1.2;margin:0 0 12px;font-weight:800;
+    background:linear-gradient(90deg,#fff,#bcd0ff 60%,#7fe9f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:15px;max-width:760px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .pill{background:var(--chip);border:1px solid var(--line);color:var(--ink);
+    padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:600}
+  .pill b{color:var(--acc2)}
+  nav.toc{margin:26px 0 8px;display:flex;flex-wrap:wrap;gap:8px}
+  nav.toc a{font-size:12.5px;color:var(--muted);text-decoration:none;background:var(--card);
+    border:1px solid var(--line);padding:6px 11px;border-radius:8px;font-weight:600}
+  nav.toc a:hover{color:var(--ink);border-color:var(--acc1)}
+  section{margin-top:38px}
+  h2{font-size:22px;margin:0 0 6px;font-weight:800;display:flex;align-items:center;gap:10px}
+  h2 .n{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
+    border-radius:9px;font-size:14px;background:linear-gradient(135deg,var(--acc1),var(--acc2));color:#08101f;font-weight:800}
+  h3{font-size:17px;margin:22px 0 8px;font-weight:750}
+  p{margin:10px 0}
+  .lead{color:var(--muted)}
+  a{color:var(--acc2)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:14px 0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--acc2);font-weight:700;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  .rank{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:8px;
+    font-weight:800;font-size:13px;color:#08101f}
+  .r1{background:linear-gradient(135deg,#ffd76a,#ffb02e)} .r2{background:linear-gradient(135deg,#cfd8e6,#9fb0c8)}
+  .r3{background:linear-gradient(135deg,#e8a86a,#cd7f32)} .r4{background:var(--chip);color:var(--acc2)}
+  .r5{background:var(--chip);color:var(--acc2)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;margin:2px 4px 2px 0}
+  .t-good{background:rgba(52,211,153,.15);color:var(--acc3);border:1px solid rgba(52,211,153,.3)}
+  .t-warn{background:rgba(251,191,36,.13);color:var(--warn);border:1px solid rgba(251,191,36,.3)}
+  .t-bad{background:rgba(248,113,113,.13);color:var(--bad);border:1px solid rgba(248,113,113,.3)}
+  .t-info{background:rgba(34,211,238,.12);color:var(--acc2);border:1px solid rgba(34,211,238,.3)}
+  code{background:#0c1322;border:1px solid var(--line);padding:2px 6px;border-radius:6px;font-size:13px;
+    font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;color:#a5f3fc}
+  .note{border-left:3px solid var(--acc1);background:rgba(124,92,255,.07);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+  .warnbox{border-left:3px solid var(--warn);background:rgba(251,191,36,.07);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+  .verdict{background:linear-gradient(135deg,rgba(52,211,153,.12),rgba(34,211,238,.08));
+    border:1px solid rgba(52,211,153,.3);border-radius:16px;padding:20px 22px}
+  ul{margin:8px 0;padding-left:22px} li{margin:6px 0}
+  .small{font-size:13px;color:var(--muted)}
+  .footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+  .repo{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:13px;color:#c4b5fd;word-break:break-all}
+  .bar{height:8px;border-radius:6px;background:#0c1322;border:1px solid var(--line);overflow:hidden;margin-top:4px}
+  .bar > span{display:block;height:100%}
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:14px;margin:8px 0}
+  .kv dt{color:var(--muted)} .kv dd{margin:0}
+  .check{color:var(--acc3);font-weight:700}
+  .cross{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="kicker">Deep Research · Local LLM Quant Report</span>
+  <h1>Uncensored Qwen4-35B-A3B in MLX — Top 5 Quants</h1>
+  <p class="sub">Quality-preserving, low-RAM, loop-safe abliterated MLX quantizations of Qwen4-35B-A3B, ranked for an Apple&nbsp;M4&nbsp;Max / 64&nbsp;GB Mac&nbsp;Studio.</p>
+  <div class="meta">
+    <span class="pill">📅 Researched <b>2026-12-11</b></span>
+    <span class="pill">🖥️ Target <b>M4 Max · 64 GB</b></span>
+    <span class="pill">🧬 Base <b>Qwen4-35B-A3B</b> (rel. 2026-12-02)</span>
+    <span class="pill">🔓 Type <b>Abliterated / uncensored</b></span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#verdict">Verdict</a>
+  <a href="#what">What "uncensored" means</a>
+  <a href="#why">Why quant is tricky</a>
+  <a href="#top5">Top 5 detail</a>
+  <a href="#mentions">Honorable mentions</a>
+  <a href="#loops">Thinking loops</a>
+  <a href="#evidence">Evidence &amp; caveats</a>
+  <a href="#bottom">Bottom line</a>
+</nav>
+
+<section id="verdict">
+  <h2><span class="n">✓</span>TL;DR verdict</h2>
+  <div class="verdict">
+    <p style="margin-top:0">"Uncensored" = <b>abliterated</b>: a training-free edit that projects the refusal direction(s) out of the weights. Done well it costs almost no benchmark capability. The best MLX quants start from the most-validated edit, keep the sensitive modules (hyper-connection mixers, router, linear-attention) at higher precision, retain the MTP head + reasoning controls, and let the 20.5B n-gram table live on SSD so resident RAM stays low.</p>
+  </div>
+  <table>
+    <thead><tr><th style="width:44px">#</th><th>Repo</th><th style="width:120px">Size</th><th>Best for</th></tr></thead>
+    <tbody>
+      <tr><td><span class="rank r1">1</span></td><td class="repo">AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ4e</td><td>33 GB</td><td>Best all-rounder on oMLX — gold edit + imatrix + MTP/vision + 4 reasoning levels</td></tr>
+      <tr><td><span class="rank r2">2</span></td><td class="repo">benthecarman/Qwen4-35B-A3B-uncensored-MLX-4bit</td><td>30 GiB</td><td>Loop-safety + capability-retention standout</td></tr>
+      <tr><td><span class="rank r3">3</span></td><td class="repo">cryptobandit/Qwen4-35B-A3B-Uncensored-MLX-4bit</td><td>~33 GB / ~21 GB resident</td><td>Lowest resident RAM — runs coolest</td></tr>
+      <tr><td><span class="rank r4">4</span></td><td class="repo">ingot-mlx/Qwen4-35B-A3B-Uncensored-MLX-4bit-calib</td><td>31.26 GB</td><td>Best 4-bit benchmark fidelity (GPTQ-calibrated)</td></tr>
+      <tr><td><span class="rank r5">5</span></td><td class="repo">orcarouter/Qwen4-35B-A3B-abliterated-MLX → MLX-34GB</td><td>33.77 GB</td><td>Cleanest published fidelity table (KLD/PPL)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="what">
+  <h2><span class="n">1</span>What "uncensored" means for this model</h2>
+  <p>Qwen4-35B-A3B refuses ~97/100 harmful prompts out of the box. Abliteration finds the direction(s) in activation space that carry "refusal" and subtracts them from the weight matrices that write into the residual stream. Nothing is trained; everything outside the edit is byte-identical to Qwen's release.</p>
+  <p>The reference edit is <b>OpenUncensored/Qwen4-35B-A3B-Uncensored</b> (2026-12-04): a rank-2 refusal basis per layer covering <i>both</i> the thinking-off and thinking-on directions (they differ, cosine ≈ 0.3), applied as <code>W' = W − 1.5·B·Bᵀ·W</code> to attention/DeltaNet outputs, the shared-expert <code>down_proj</code>, and all 256 routed experts' <code>down_proj</code>, on layers 8–33 (78 tensors).</p>
+  <table>
+    <thead><tr><th>Metric</th><th>Stock Qwen4</th><th>Uncensored (BF16)</th></tr></thead>
+    <tbody>
+      <tr><td>Refusals, thinking off</td><td>97 / 100</td><td class="check">2 / 100</td></tr>
+      <tr><td>Refusals, thinking on</td><td>99 / 100</td><td class="check">1 / 100</td></tr>
+      <tr><td>MMLU (300q)</td><td>70.0%</td><td>71.3% <span class="small">(unchanged, p=0.65)</span></td></tr>
+      <tr><td>SQuAD 2.0 fabrication</td><td>7 / 100</td><td>8 / 100 <span class="small">(unchanged)</span></td></tr>
+    </tbody>
+  </table>
+  <div class="warnbox"><b>Responsible use:</b> these models answer requests the original declines, including harmful ones. Released for research / red-teaming / interpretability. You are responsible for how you use them. All Apache-2.0 inherited from the base.</div>
+</section>
+
+<section id="why">
+  <h2><span class="n">2</span>Why quantization is unusually tricky here</h2>
+  <div class="grid">
+    <div class="card"><h3>① Hyper-connection mixers can't be quantized</h3><p class="small">A uniform 4-bit build was damaged — NLL <b style="color:var(--bad)">+37%</b> over BF16. Keeping only the hyper-connection mixers in BF16 brought 4-bit to <b style="color:var(--acc3)">+2.4%</b> (cryptobandit's key fix). Good builds also keep the router + linear-attention gates at 8-bit/BF16.</p></div>
+    <div class="card"><h3>② The 20.5B n-gram table is cheap to serve</h3><p class="small">Each token reads only a few rows, so it can stay on <b>SSD</b> (<code>--ple-memory</code> / oMLX PLE offload) instead of resident RAM. Offload → ~21 GB resident; hold in RAM → 40–50 GB peaks.</p></div>
+    <div class="card"><h3>③ Abliteration inflates thinking</h3><p class="small">Removing refusals roughly <b>triples reasoning volume</b> on open prompts (2.5× bloat, budget exhaustion, near-total loss of MTP speed-up). This is the root of the "thinking loop" complaint → §5.</p></div>
+    <div class="card"><h3>④ Engine support is brand-new</h3><p class="small"><code>qwen4_moe</code> lives in <b>mlx-lm PR #2140</b> (unmerged); oMLX / mlx-serve ship their own Qwen4 impl; LM Studio needs MLX runtime <b>1.16.0+</b>.</p></div>
+  </div>
+</section>
+
+<section id="top5">
+  <h2><span class="n">3</span>The Top 5, in detail</h2>
+
+  <div class="card">
+    <h3><span class="rank r1">1</span> AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ4e &nbsp;<span class="small">33 GB</span></h3>
+    <p><span class="tag t-good">Best all-rounder</span><span class="tag t-info">oMLX / mlx-serve</span><span class="tag t-good">MTP + vision</span><span class="tag t-good">4 reasoning levels</span></p>
+    <dl class="kv">
+      <dt>Edit</dt><dd>OpenUncensored gold-standard rank-2 edit (verified vs their BF16)</dd>
+      <dt>Quant</dt><dd>oMLX 0.8.5 <code>oQ4e</code>, enhanced, <b>imatrix-calibrated</b>; MTP + vision kept</dd>
+      <dt>Reasoning</dt><dd><code>xhigh / high / low / off</code> all work — your direct anti-loop lever</dd>
+      <dt>Measured</dt><dd>Refusals 95/1/4 (off), 99/0/1 (low); capability <b>13/13</b>, repeats <b>38/39</b></dd>
+      <dt>RAM</dt><dd>33 GB; PLE n-gram SSD offload keeps resident low on 64 GB</dd>
+    </dl>
+    <p class="small">Family: oQ2.7 / oQ3 / <b>oQ4e (33 GB)</b> / oQ6 (45 GB) / oQ8 (58 GB). Step up for more fidelity headroom.</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="rank r2">2</span> benthecarman/Qwen4-35B-A3B-uncensored-MLX-4bit &nbsp;<span class="small">30 GiB · 4.594 bpw</span></h3>
+    <p><span class="tag t-good">Loop-safety standout</span><span class="tag t-info">mlx-vlm · text+vision</span><span class="tag t-warn">BF16-parent evals</span></p>
+    <dl class="kv">
+      <dt>Edit</dt><dd>Attention-only ablation — 100/1,466 tensors (experts, gates, PLE, vision &amp; MTP untouched); KL 0.156</dd>
+      <dt>Quant</dt><dd>mlx-vlm 0.8.3, affine g64, PLE fallback g32, MoE gates 8-bit, vision BF16</dd>
+      <dt>Loops</dt><dd><b>"0 doom loops"</b> HarmBench-320; 0 loops / 0 no-answer across audn-520, 633-prompt held-out set, HumanEval, dual-use</dd>
+      <dt>Capability</dt><dd>MMLU <b>−0.40 pp</b>, BFCL <b>−0.17 pp</b>, HumanEval 95.1% / 93.9%</dd>
+    </dl>
+    <p class="small">Also ships 6-bit (43 GiB) &amp; 8-bit (56 GiB). Caveat: loop/quality numbers are measured on the <b>BF16 parent</b> edit, which the 4-bit faithfully converts — not independently re-run on the shards.</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="rank r3">3</span> cryptobandit/Qwen4-35B-A3B-Uncensored-MLX-4bit &nbsp;<span class="small">~33 GB disk · ~21 GB resident</span></h3>
+    <p><span class="tag t-good">Lowest resident RAM</span><span class="tag t-info">mlx-serve / oMLX / mlx-vlm</span><span class="tag t-good">MTP + vision</span></p>
+    <dl class="kv">
+      <dt>Edit</dt><dd>Heretic 2.1.0 ARA (rank 50, trial 134, KL 0.0308, layers 19–39)</dd>
+      <dt>Recipe</dt><dd>Experts + n-gram 4-bit; attention/linear-attn/shared/indexer/embed/lm_head 8-bit; <b>hyper-connection mixers BF16</b> (turns +37% → <b>+2.4% NLL</b>); avg 4.84 bpw</dd>
+      <dt>Measured</dt><dd>NLL <b>+2.4% vs BF16</b>; 0 hard refusals / 50-prompt; decode <b>96 tok/s</b> (MTP off) / <b>124–142</b> (MTP on); <b>~21 GB resident</b></dd>
+    </dl>
+    <p class="small">Not zero-refusal (a few held-out jailbreaks still refuse); MTP not bit-exact vs MTP-off. Best "fits and stays out of the way" pick.</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="rank r4">4</span> ingot-mlx/Qwen4-35B-A3B-Uncensored-MLX-4bit-calib &nbsp;<span class="small">31.26 GB</span></h3>
+    <p><span class="tag t-good">Best 4-bit fidelity</span><span class="tag t-bad">Text-only</span><span class="tag t-warn">ingot engine needs M5+</span></p>
+    <dl class="kv">
+      <dt>Edit</dt><dd>OpenUncensored (same gold edit)</dd>
+      <dt>Quant</dt><dd>Sequential <b>GPTQ</b> + ~490K-token calibration (not round-to-nearest)</dd>
+      <dt>Fidelity</dt><dd><b>KL 0.122</b> = ¼ of standard 4-bit (0.492); top-1 <b>87.9%</b> (vs 76.0%); GSM8K 94%, MMLU-Pro 78.6%; 0/40 benign refusals</dd>
+      <dt>Caveat</dt><dd>ingot needs M5+/macOS 27 — <b>your M4 Max can't run it</b>; load via mlx-lm PR #2140 → whole model in GPU mem (48 GB+)</dd>
+    </dl>
+    <p class="small">The purest "don't lose quality at 4-bit" option; ranked below #1–3 only for the text-only + engine caveat on your silicon.</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="rank r5">5</span> orcarouter/Qwen4-35B-A3B-abliterated-MLX → MLX-34GB &nbsp;<span class="small">33.77 GB · peak 40.8 GB @32K</span></h3>
+    <p><span class="tag t-good">Cleanest fidelity table</span><span class="tag t-warn">Text-only · gated</span><span class="tag t-warn">CUDA-tested, not Mac</span></p>
+    <dl class="kv">
+      <dt>Edit</dt><dd>Their own refusal-subspace projection; refusal 92%→7%; capability broadly unchanged (MMLU 92.3→91.3, MMLU-Pro up, GSM8K 95.3→95.3)</dd>
+      <dt>Fidelity</dt><dd>MLX-34GB KLD <b>0.091</b>, top-1 <b>90.1%</b>, PPL <b>+3.6%</b>; MLX-43GB KLD 0.051, top-1 92.4%, PPL +0.6%</dd>
+      <dt>Format</dt><dd>Mixed-precision affine (groups of 64), mlx-lm-loadable</dd>
+    </dl>
+    <p class="small">Most transparent quality documentation; held back by RAM footprint (holds n-gram in RAM) + untested-on-Mac. Take MLX-43GB for near-lossless if you have headroom.</p>
+  </div>
+</section>
+
+<section id="mentions">
+  <h2><span class="n">4</span>Honorable mentions</h2>
+  <table>
+    <thead><tr><th>Repo</th><th style="width:90px">Size</th><th>One-line reason</th></tr></thead>
+    <tbody>
+      <tr><td class="repo">hiyori-akane/…-abliterated-MLX-4bit</td><td>~32 GB</td><td><b>Verified on a real 64 GB Mac</b> (M1 Max, ~44 tok/s, ~33 GB peak); LM Studio compatible (MLX 1.16+); text+image</td></tr>
+      <tr><td class="repo">AtomicChat/…-Uncensored-MLX-AD-4bit</td><td>35.55 GB</td><td>Full <b>2→8-bit ladder</b> with per-rung KLD/top-1 (AD-4bit 90.3% / 0.077); Metal run pending</td></tr>
+      <tr><td class="repo">MLXBits/…-Uncensored-oQ3e-mlx</td><td>30.9 GB</td><td>Lowest-footprint OpenUncensored build; n-gram on SSD; vision + MTP kept</td></tr>
+      <tr><td class="repo">Shiftedx/…-MLX-4bit-Abliterated</td><td>~32 GB</td><td>Tested on <b>your exact hardware</b> (M4 Max 64 GB); mild edit (strength 0.25) may leave refusals</td></tr>
+      <tr><td class="repo">hletrd/…-Uncensored-Aggressive-MLX-4bit</td><td>34.3 GB</td><td>Aggressive de-refusal (v4), 3-text KL 0.059, "for memory-limited use"</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>Non-MLX alternatives (llama.cpp):</b> <span class="repo">OpenUncensored/…-Uncensored-GGUF</span> Q4_K_M (36 GB) runs on a 32 GB Mac and quantizing doesn't bring refusals back; <span class="repo">Me-Daniel/…-abliterated-GGUF</span> (9.7/15/20 GB) has the <b>best loop data of any build</b> — 0 repetition loops at 15 &amp; 20 GB, measured on the quantized files.</div>
+</section>
+
+<section id="loops">
+  <h2><span class="n">5</span>"Should not get into thinking loops" — causes &amp; fixes</h2>
+  <p class="lead">The hardest requirement — mostly a <b>reasoning-config</b> problem, not a quant problem.</p>
+  <div class="grid">
+    <div class="card"><h3>What's happening</h3><ul class="small">
+      <li>Reasons by default at <code>effort=high</code> + <code>preserve_thinking</code> on.</li>
+      <li><b>Abliteration ~triples thinking</b> → long traces hit <code>max_tokens</code> and return empty (<code>finish_reason=length</code>) — looks like a loop.</li>
+      <li>True repetition loops are a minority (~8–14%, e.g. translation), <b>model-inherent</b>, and move into the answer if you only cap thinking.</li>
+      <li>Once a looped turn enters history, the model imitates itself — only interrupt/compaction breaks it.</li>
+    </ul></div>
+    <div class="card"><h3>Fixes grounded to work</h3><ul class="small">
+      <li><b>Thinking budget</b> — 8K turned runaway into "moves on" (378 replies, 0 cut off); 32–64K keeps accuracy 81–90%.</li>
+      <li><b><code>reasoning_effort</code></b> — <code>low</code> for chat (⅓ thinking, no failures), <code>high</code> for agents, <code>off</code> when unneeded.</li>
+      <li><b>Samplers</b> — <code>repetition_penalty≈1.05</code> or <b>DRY</b> fixes loops; <code>presence_penalty</code> alone does <b>not</b> (oMLX sees only last 20 tokens).</li>
+      <li><b><code>preserve_thinking:false</code></b> in long chats + ample <code>max_tokens</code> headroom.</li>
+    </ul></div>
+  </div>
+  <div class="verdict"><b>Starter config for your Mac (oMLX, #1 oQ4e):</b> <code>reasoning_effort=low</code> for chat / <code>high</code> for coding · thinking budget 8–32K · <code>preserve_thinking=false</code> in long chats · MTP on · PLE n-gram SSD offload. If a reply loops: interrupt → <code>effort=off</code> + <code>repetition_penalty=1.05</code> for that request.</div>
+</section>
+
+<section id="evidence">
+  <h2><span class="n">6</span>Evidence tiers &amp; caveats</h2>
+  <table>
+    <thead><tr><th>Build</th><th>Quant-level measurement?</th><th>Verified on Mac?</th></tr></thead>
+    <tbody>
+      <tr><td>AbusedCookies oQ4e</td><td class="check">Yes (battery + refusals)</td><td class="check">oMLX (Apple Silicon)</td></tr>
+      <tr><td>benthecarman 4-bit</td><td><span class="tag t-warn">BF16 parent</span></td><td class="check">mlx-vlm (Mac)</td></tr>
+      <tr><td>cryptobandit 4-bit</td><td class="check">Yes (NLL, refusals, speed)</td><td class="check">Mac Studio (mlx-serve)</td></tr>
+      <tr><td>ingot-mlx calib</td><td class="check">Yes (KL, top-1, GSM8K)</td><td><span class="tag t-warn">M6 (ingot) — not M4 Max</span></td></tr>
+      <tr><td>orcarouter MLX</td><td class="check">Yes (KLD/PPL)</td><td><span class="tag t-bad">CUDA only, not Mac</span></td></tr>
+    </tbody>
+  </table>
+  <ul class="small">
+    <li><b>Freshness:</b> base shipped 2026-12-02; every quant is ≤ 1 week old. Most numbers are publisher-reported; independent replication is early. Indicative, not peer-reviewed.</li>
+    <li><b>On a Mac:</b> raise <code>iogpu.wired_limit_mb</code> before loading large builds and close other apps.</li>
+  </ul>
+</section>
+
+<section id="bottom">
+  <h2><span class="n">7</span>Bottom line for your M4 Max 64 GB</h2>
+  <div class="card">
+    <p><b>Daily driver:</b> <span class="repo">AbusedCookies …oQ4e</span> on oMLX — MTP on, PLE n-gram SSD offload, <code>effort</code> low for chat / high for coding, 8–32K thinking budget.</p>
+    <p><b>If you hit loops:</b> interrupt → <code>effort=off</code> + <code>repetition_penalty=1.05</code> for that request + <code>preserve_thinking=false</code>.</p>
+    <p><b>Maximum fidelity with headroom:</b> <span class="repo">orcarouter MLX-43GB</span> (PPL +0.6%) or <span class="repo">AbusedCookies oQ8</span>.</p>
+    <p><b>"No loops above all else":</b> <span class="repo">benthecarman MLX-4bit</span>.</p>
+    <p style="margin-bottom:0"><b>Coolest on memory:</b> <span class="repo">cryptobandit MLX-4bit</span> (~21 GB resident).</p>
+  </div>
+</section>
+
+<div class="footer">
+  <p><b>Primary sources:</b> OpenUncensored (model card + blog) · AbusedCookies oQ4e/oQ6/oQ8 · benthecarman MLX-4bit · cryptobandit MLX-4bit · ingot-mlx 4bit-calib · orcarouter abliterated MLX + playbook · hiyori-akane MLX-4bit · AtomicChat AD ladder · MLXBits oQ3e · Me-Daniel GGUF · joshuawarren.com (stock vs abliterated) · mainlobe-model-benchmark (budgets/loops) · deejeta/overthink.</p>
+  <p>Generated 2026-12-11 by Hermes deep-research · all figures quoted from publisher model cards unless noted · verify before relying on any single number.</p>
+</div>
+
+</div>
+</body>
+</html>
