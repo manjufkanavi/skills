@@ -841,5 +841,15 @@
   "total_queries": 2,
   "rounds": 1,
   "timestamp": "2026-12-15T19:08:00+05:30"
+ },
+ "india-23lakh-3yr-investment": {
+  "raw_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/raw/india-23lakh-3yr-investment",
+  "synthesized_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/synthesized/india-23lakh-3yr-investment",
+  "pages_count": 25,
+  "pdfs_count": 0,
+  "research_count": 0,
+  "total_queries": 8,
+  "rounds": 1,
+  "timestamp": "2026-12-15T13:44:57.387902+00:00"
  }
 }

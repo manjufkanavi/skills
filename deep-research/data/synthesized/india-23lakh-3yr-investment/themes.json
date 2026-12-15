@@ -1,0 +1,28 @@
+{
+ "clusters": [
+  {
+   "theme": "rate_cycle",
+   "summary": "RBI in tightening cycle: repo 6.00% after +50bps Dec 4 2026 (+75bps cumulative). Lock fixed rates now; inflation 5.3% FY27, GDP 7.5%."
+  },
+  {
+   "theme": "fixed_income_yields",
+   "summary": "T-bills 6.14-6.75%; 3Y G-Sec ~7.03%; SDL cut-offs 7.6-8.07%; SFB FDs up to 8.25%; Post Office TD 6.9-7.5%."
+  },
+  {
+   "theme": "tax_efficiency",
+   "summary": "At 30%+cess slab: arbitrage MFs (~7.3% pre-tax, 12.5% LTCG) beat all taxable fixed income post-tax (~6.4% vs ~5.6%). Debt-heavy hybrids now taxed at slab (Finance Act 2025 specified-fund rule)."
+  },
+  {
+   "theme": "equity_outlook",
+   "summary": "Nifty ~25,900-26,000; end-2027 targets 28,000-29,000 (Citi/Nomura/Kotak Neo/GS/JPM), bull 30-32k, bear 25.7k. Forward P/E 18.8x above 4-5yr norm per Nomura; mid-teens EPS growth expected."
+  },
+  {
+   "theme": "hybrid_funds",
+   "summary": "BAF/index 3Y ~10-12.4% (HDFC BAF 10.3%, ICICI BAF 11.25%, ICICI Multi-Asset 12.44%); conservative hybrid category avg 9.6% 3Y; arbitrage 3Y 7.2-7.4%."
+  },
+  {
+   "theme": "excluded",
+   "summary": "SGB: no new tranche since Feb 2024, exchange-bought gains taxable from Apr 2026. Corporate NCDs: satellite only. ELSS: lock-in equals horizon but 80C cap immaterial at this size."
+  }
+ ]
+}
