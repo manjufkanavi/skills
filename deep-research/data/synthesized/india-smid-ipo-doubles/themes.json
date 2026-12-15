@@ -1,0 +1,46 @@
+{
+  "topic": "india-smid-ipo-doubles",
+  "generated_at": "2026-12-15T19:26:00+05:30",
+  "themes": [
+    {
+      "theme": "Power T&D, grid & transformer supply chain",
+      "evidence": ["Nomura top 2027 theme: transmission strongest structural investment", "JPMorgan: solar/power equipment capex +30% FY26", "Invesco: data-center buildout needs transformers, switchgear, cables", "KSH International FY26 revenue +61%, PAT +62%, EBITDA/tonne +29%", "Tempsens specialised cables 35% of revenue"],
+      "picks": ["KSH International", "Tempsens Instruments"]
+    },
+    {
+      "theme": "Data centres, AI infrastructure & GPU cloud",
+      "evidence": ["India DC market Rs 11,400 cr FY26 -> Rs 24,200 cr FY30 (20.7% CAGR); capacity 1,545 -> 3,748 MW", "India cloud GPU market 50%+ CAGR through FY30", "ESDS: revenue CAGR 28.4%, EBITDA margin 49.6%, PAT 9x in 2 yrs, D/E 0.08", "Manulife: value migrating to storage/transmission/grid and components depth"],
+      "picks": ["ESDS Software Solution"]
+    },
+    {
+      "theme": "Defence, autonomy & counter-drone",
+      "evidence": ["DAC approvals Rs 6.73 trillion FY26; ~75% capital procurement reserved for domestic industry", "Sagar Defence: revenue +145% FY26, H1FY27 PAT Rs 101.6 cr > full FY26; EBITDA margin 60%", "Tonbo Imaging excluded: FY26 revenue -23%, Q1FY27 loss despite order-book recovery", "TPCR-2025 opportunities: night sights, unmanned payloads, counter-drone"],
+      "picks": ["Sagar Defence Engineering (upcoming)"]
+    },
+    {
+      "theme": "EV & auto ancillaries / electronics content growth",
+      "evidence": ["EV penetration ~8% PV, ~11% 2W; battery costs moving to price parity (UTI/UBS)", "Nomura top pick auto ancillaries: Dhoot Transmission", "SEDEMAC: FY26 revenue +61%, PAT +119%, RoCE 41%; 5M+ motor controllers cumulative", "Dhoot: harness units 8.3M -> 12.1M FY24-26; EV ~24% of revenue; capacity utilisation 65% -> 74%"],
+      "picks": ["SEDEMAC Mechatronics", "Dhoot Transmission"]
+    },
+    {
+      "theme": "Healthcare: medtech, diagnostics, CDMO",
+      "evidence": ["Global POCT market $29.3B -> $67.1B by 2030 (17.9% CAGR)", "India infectious-diagnostics TAM 21.5% CAGR to FY31", "Molbio: kits = 74% of revenue (recurring), revenue CAGR 31.5%, PAT CAGR 40%", "Sahajanand: PAT +174% FY26 on margin inflection; international CAGR 23.3%, 74% of revenue"],
+      "picks": ["Molbio Diagnostics", "Sahajanand Medical Technologies"]
+    },
+    {
+      "theme": "Affordable housing finance deepening",
+      "evidence": ["Truhome: AUM CAGR 48.6% FY23-25 (fastest among peers); AUM Rs 24,198 cr Jun-26", "PAT Rs 286 cr FY25 -> Rs 491 cr FY26 (+72%); ROTA 2.11% -> 3.10% Q1FY27", "GNPA ~1.5%, CAR 33-34%, AA rated, Warburg Pincus backed", "Deepening financialisation theme (Manulife); housing finance a 2027 catalyst sector"],
+      "picks": ["Truhome Finance (upcoming)"]
+    },
+    {
+      "theme": "Macro & market structure context",
+      "evidence": ["Nifty 25,931 (PE 21.1); Midcap100 PE 28.0; Smallcap100 PE 35.4 (>10y median 31.7)", "RBI repo hiked 50bp to 6.00% on Dec 4 2026 - tightening headwind for smallcaps", "2026: 319 IPOs listed; median listing gain +2.8%; 34 doubled, 43 lost half+ -> extreme dispersion", "Street targets: Nomura 28,000 / JPM 29,000 Nifty by end-2027; earnings-led not multiple-led", "Angel One: 71% of manufacturing-linked stocks are smallcaps; position sizing > conviction"],
+      "picks": []
+    },
+    {
+      "theme": "Exclusions and why (financial-quality gate)",
+      "evidence": ["Atomberg: never profitable in any full year since incorporation; H1FY27 'profit' only from promoter bonus waiver (exceptional item)", "Milky Mist: negative FCF (~Rs 600 cr cumulative), debt Rs 1,672 cr, interest cover 2.5x, P/E 85x at issue", "Tonbo Imaging: revenue -23% FY26, PAT -30%, Q1FY27 loss of Rs 17.7 cr", "Zepto/Razorpay/Hero FinCorp/boAt: will list as large caps or loss-making - outside small/mid mandate", "Ather Energy: mcap Rs 77,352 cr = large cap now (first profit Q2FY27) - watchlist"],
+      "picks": []
+    }
+  ]
+}
