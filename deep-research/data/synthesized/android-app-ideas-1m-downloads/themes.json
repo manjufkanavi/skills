@@ -1,0 +1,98 @@
+{
+  "topic": "20 Android app ideas with 1M-download potential",
+  "run_date": "2026-12-16",
+  "clusters": [
+    {
+      "theme": "on-device-agentic-ai",
+      "ideas": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "evidence": [
+        "Gemini Nano/AICore platform docs (developer.android.com)",
+        "GenAI fastest-growing category (Sensor Tower SoM 2026)",
+        "agentic/conversational AI trend (DesignRush, Adapty)",
+        "community wish: second-brain PA (r/userexperience)"
+      ]
+    },
+    {
+      "theme": "india-habit-utilities",
+      "ideas": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "evidence": [
+        "India 25.5B downloads/yr, Q2'26 IAP $345M +35% (Sensor Tower India)",
+        "Indian Train Status 5M downloads case (sasyabook)",
+        "Rocket Money $1.275B exit + cancel-gaps (interexy)",
+        "mobility/quick-commerce spotlight (Sensor Tower India report)"
+      ]
+    },
+    {
+      "theme": "creator-economy",
+      "ideas": [
+        11,
+        12
+      ],
+      "evidence": [
+        "short drama fastest download growth (stealwhatworks, Mintegral)",
+        "Story TV #1 India short-drama app (Sensor Tower Q2 2026)",
+        "Writing +18% traffic (Zivvi)"
+      ]
+    },
+    {
+      "theme": "health-safety-seniors",
+      "ideas": [
+        13,
+        14,
+        15
+      ],
+      "evidence": [
+        "Health & Fitness +8% (Zivvi)",
+        "fitness apps $9.1B->$15.5B by 2031 (Statista)",
+        "senior app demand fragmented (seniorliving.org 2026)",
+        "Security & Privacy +7% (Zivvi)"
+      ]
+    },
+    {
+      "theme": "social-attention-coordination",
+      "ideas": [
+        16,
+        17
+      ],
+      "evidence": [
+        "Gen Z digital detox backlash (Guardian Oct 2026, YPulse)",
+        "group-plan coordinator wish (r/Android)"
+      ]
+    },
+    {
+      "theme": "business-tools-platform-firstmovers",
+      "ideas": [
+        18,
+        19,
+        20
+      ],
+      "evidence": [
+        "Customer Support +16% (Zivvi)",
+        "Android 16 ProgressStyle notifications (developer.android.com)",
+        "quick commerce growth (Sensor Tower India)"
+      ]
+    }
+  ],
+  "cross_cutting": {
+    "formula": "habit-forming utility x underserved audience x built-in distribution loop x reliability",
+    "anti_patterns": [
+      "crashes mid-session",
+      "paywalled basics",
+      "ad floods",
+      "data loss"
+    ],
+    "source": "bigideasdb 136K-review study; AppReviewLens 50K-review study"
+  }
+}
