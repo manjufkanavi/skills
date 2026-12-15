@@ -1,0 +1,40 @@
+{
+ "themes": [
+  {
+   "theme": "Cisco momentum & AI supercycle",
+   "evidence": [
+    "FY26 record results; $9.3B hyperscaler AI orders ~4.5x YoY; $7.5B FY27 AI revenue guide; FY27 EPS +17% guided"
+   ],
+   "tier": "confirmed-official"
+  },
+  {
+   "theme": "Cisco valuation/risk after 60% rally",
+   "evidence": [
+    "$119 vs 52w low $72.80; fwd P/E ~22-23x; analyst targets +6-10%; GM 68.4->66.3%; hyperscaler concentration & order volatility per 10-K"
+   ],
+   "tier": "confirmed+community"
+  },
+  {
+   "theme": "India high-yield real post-tax yields",
+   "evidence": [
+    "AAA NCD YTM 8.45-9.22% pre-tax -> 5.8-6.2% post-tax @31.2% slab; arbitrage ~6.1% post-tax; debt funds ~4.5% post-tax"
+   ],
+   "tier": "aggregator-crosschecked"
+  },
+  {
+   "theme": "Tax friction of switching",
+   "evidence": [
+    "Foreign equity LTCG 12.5%+cess >24m (no indexation, no 1.25L exemption); STCG slab <=24m; dividends 25% US withholding + slab in India; Schedule FA"
+   ],
+   "tier": "expert"
+  },
+  {
+   "theme": "Currency tailwind for USD assets",
+   "evidence": [
+    "USD/INR ~92.1 Dec 2026; 2027 forecasts 92-96; historical drift 2-3%/yr adds INR return to USD holders"
+   ],
+   "tier": "data"
+  }
+ ],
+ "verdict": "Hold core Cisco; optional 25-35% trim into AAA NCD ladder + arbitrage FoF; no wholesale rotation - post-tax fixed income (~6%) loses to Cisco base case (~10% CAGR INR) and exit crystallises 12.5% tax today."
+}

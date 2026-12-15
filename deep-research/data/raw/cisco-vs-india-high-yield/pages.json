@@ -1,0 +1,97 @@
+{
+ "title": "Cisco vs Indian high-yield investments \u2014 sources",
+ "slug": "cisco-vs-india-high-yield",
+ "timestamp": "2026-12-16T02:01:55+05:30",
+ "queries": [
+  "Cisco CSCO stock forecast 2026 2027 analyst price target",
+  "Cisco stock dividend yield 2026 current price",
+  "Cisco fiscal 2026 earnings AI orders revenue growth guidance",
+  "Cisco stock risks competition Arista white box networking 2026",
+  "India corporate bond NCD yields December 2026 AAA best rates",
+  "debt mutual fund returns taxation 2026 post tax 30% slab arbitrage fund",
+  "capital gains tax foreign stocks US stocks India resident LTCG 12.5% dividend taxation 2026",
+  "USD INR exchange rate forecast December 2026 rupee outlook 2027"
+ ],
+ "pages": [
+  {
+   "url": "https://investor.cisco.com/news/news-details/2026/CISCO-REPORTS-FOURTH-QUARTER-AND-FISCAL-YEAR-2026-EARNINGS",
+   "title": "Cisco Q4 FY2026 earnings",
+   "tier": "official"
+  },
+  {
+   "url": "https://s21.q4cdn.com/812015656/files/doc_earnings/2026/q4/presentation/Q4FY26-Cisco-Earnings-Slides.pdf",
+   "title": "Cisco Q4 FY26 earnings slides",
+   "tier": "official"
+  },
+  {
+   "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000132/csco-20260725.htm",
+   "title": "Cisco FY26 10-K risk factors",
+   "tier": "official"
+  },
+  {
+   "url": "https://stockanalysis.com/stocks/csco/forecast/",
+   "title": "CSCO analyst forecasts",
+   "tier": "aggregator"
+  },
+  {
+   "url": "https://www.gngresearch.com/stock/CSCO/forecast/",
+   "title": "CSCO EPS consensus FY27/FY28",
+   "tier": "aggregator"
+  },
+  {
+   "url": "https://www.tipranks.com/stocks/csco/forecast",
+   "title": "TipRanks CSCO forecast",
+   "tier": "aggregator"
+  },
+  {
+   "url": "https://stockanalysis.com/stocks/csco/statistics",
+   "title": "CSCO dividend/valuation stats",
+   "tier": "aggregator"
+  },
+  {
+   "url": "https://insights.dsij.in/dsijarticledetail/beyond-fixed-deposits-5-aaa-rated-bonds-offering-yields-of-up-to-922-per-cent-61000",
+   "title": "DSIJ AAA NCD yields 8.95-9.22%",
+   "tier": "media"
+  },
+  {
+   "url": "https://retailbonds.in/bonds/rating/aaa",
+   "title": "AAA bond median yields Dec 2026",
+   "tier": "aggregator"
+  },
+  {
+   "url": "https://rightbonds.com/rating/aaa",
+   "title": "AAA bonds list Dec 2026",
+   "tier": "aggregator"
+  },
+  {
+   "url": "https://www.livemint.com/money/personal-finance/how-income-plus-arbitrage-fofs-are-more-tax-efficient-than-debt-funds-the-impact-on-investor-returns-11787225508994.html",
+   "title": "Mint: Income+Arb FoF tax efficiency",
+   "tier": "media"
+  },
+  {
+   "url": "https://wealthticker.in/blog/where-to-park-short-term-money-debt-funds-2026",
+   "title": "Debt fund returns post-tax Oct 2026",
+   "tier": "media"
+  },
+  {
+   "url": "https://www.taxcare.in/guides/tax-on-us-stocks-resident-indians",
+   "title": "Tax on US stocks for Indian residents",
+   "tier": "expert"
+  },
+  {
+   "url": "https://taxguru.in/income-tax/tax-stocks-india-2026-capital-gains-dividends-tcs-schedule-fa.html",
+   "title": "US stock tax India 2026/27",
+   "tier": "expert"
+  },
+  {
+   "url": "https://tradingeconomics.com/india/currency",
+   "title": "USD/INR spot + forecast",
+   "tier": "data"
+  },
+  {
+   "url": "https://litefinance.org/blog/analysts-opinions/usd-inr-forecast-and-price-prediction",
+   "title": "USD/INR forecasts incl MUFG/OCBC",
+   "tier": "aggregator"
+  }
+ ]
+}
