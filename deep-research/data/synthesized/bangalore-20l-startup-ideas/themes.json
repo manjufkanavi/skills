@@ -1,0 +1,64 @@
+{
+  "topic": "bangalore-20l-startup-ideas",
+  "generated_at": "2026-12-15T20:06:33+05:30",
+  "themes": [
+    {
+      "theme": "fnb_systemised_formats",
+      "ideas": [
+        "tiffin_subscription",
+        "cloud_kitchen",
+        "tea_kiosk_franchise",
+        "icecream_parlour_franchise",
+        "qsq_kiosk",
+        "bakery_cafe"
+      ],
+      "evidence": "Cloud kitchen BLR setup 7-23L, break-even ~54 orders/day; Amul zero royalty; CSB over budget at 22-30L"
+    },
+    {
+      "theme": "healthcare_recurring",
+      "ideas": [
+        "diagnostic_collection_center",
+        "medical_pharmacy"
+      ],
+      "evidence": "Dr Lal PathLabs 3-5L, margins 40-50%, payback 6-12mo; MedPlus from 5L"
+    },
+    {
+      "theme": "education_childcare_blr_demand",
+      "ideas": [
+        "preschool_daycare_franchise",
+        "kids_skill_academy"
+      ],
+      "evidence": "Preschool break-even 39-44 children; GCC dual-income catchments; SIP Abacus/Kumon 5-10L"
+    },
+    {
+      "theme": "services_lowest_failure",
+      "ideas": [
+        "laundry_dryclean",
+        "pet_care_hub",
+        "salon_grooming",
+        "ev_charging_swapping",
+        "courier_lastmile",
+        "mobile_repair",
+        "boutique_fitness"
+      ],
+      "evidence": "Services category 12-16% 5yr failure; laundry #1 scorecard 8/10; pet market 20% CAGR; Karnataka EV subsidy 25% up to 10L"
+    },
+    {
+      "theme": "digital_asset_light",
+      "ideas": [
+        "digital_marketing_ai_agency",
+        "vertical_micro_saas",
+        "corporate_gifting_studio"
+      ],
+      "evidence": "Retainers 15-40K/client; ~2L Bangalore SMBs; validation signal 3-5 paid customers/60 days"
+    },
+    {
+      "theme": "success_rate_evidence",
+      "evidence": "Franchise 5yr survival 80-85% vs bootstrap failure 35-50% (FRANticc/SIDBI/NRAI); 60%+ franchise failures from location choice"
+    },
+    {
+      "theme": "budget_discipline",
+      "evidence": "Keep 3-5L working capital; talk to 3+ existing franchisees; written cost quotes; royalties typically 4-8%"
+    }
+  ]
+}

@@ -873,5 +873,16 @@
     "total_queries": 16,
     "rounds": 3,
     "timestamp": "2026-12-15T19:42:00+05:30"
+  },
+  "bangalore-20l-startup-ideas": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/bangalore-20l-startup-ideas",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/bangalore-20l-startup-ideas",
+    "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/bangalore-20l-startup-ideas-20261215-200633",
+    "pages_count": 42,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 13,
+    "rounds": 2,
+    "timestamp": "2026-12-15T20:06:33+05:30"
   }
 }
