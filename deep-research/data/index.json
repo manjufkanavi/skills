@@ -819,5 +819,16 @@
   "total_queries": 13,
   "rounds": 2,
   "timestamp": "2026-12-15T18:55:00+05:30"
+ },
+ "yeemak-ncd-verdict": {
+  "raw_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/raw/yeemak-ncd-verdict",
+  "synthesized_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/synthesized/yeemak-ncd-verdict",
+  "report_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/reports/yeemak-ncd-verdict-20261215-190001",
+  "pages_count": 14,
+  "pdfs_count": 0,
+  "research_count": 0,
+  "total_queries": 4,
+  "rounds": 2,
+  "timestamp": "2026-12-15T19:00:00+05:30"
  }
 }

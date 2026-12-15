@@ -1,0 +1,30 @@
+{
+ "verdict": "LEGITIMATE - moderate risk satellite only (5-10%), not safe-mode core",
+ "key_facts": {
+  "isin": "INE2O4L07016",
+  "coupon": "11% quarterly",
+  "ytm": "~12.0-12.7%",
+  "maturity": "2030-05-30",
+  "rating": "CRISIL A/Positive (17 Sep 2026)",
+  "security": "secured 1.5x + corporate guarantee + promoter personal guarantees",
+  "size": "Rs 400 Cr",
+  "trustee": "Catalyst Trusteeship",
+  "listed": "BSE+NSE"
+ },
+ "strengths": [
+  "real business FY26 rev 636Cr vs 113Cr FY25",
+  "Jeanuvs group PAT 429Cr D/E 0.57x",
+  "parent ICD 250Cr interest-free",
+  "accruals 70-140Cr vs debt 12-35Cr",
+  "no defaults on record"
+ ],
+ "risks": [
+  "A-rated not AAA",
+  "company incorporated 2022, acquisition-led growth",
+  "capex 400-500Cr/yr",
+  "thin secondary liquidity",
+  "no DICGC",
+  "group notch-up dependence"
+ ],
+ "post_tax_30slab": "~8.3%"
+}
