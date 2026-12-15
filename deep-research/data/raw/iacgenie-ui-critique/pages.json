@@ -1,0 +1,81 @@
+{
+ "title": "IacGenie Platform UI audit \u2014 audited surfaces",
+ "audited_at": "2026-12-15T20:36:01+05:30",
+ "live_base": "http://127.0.0.1:3002",
+ "sources": [
+  {
+   "url": "http://127.0.0.1:3002/",
+   "title": "Landing",
+   "type": "live-probe+screenshot"
+  },
+  {
+   "url": "http://127.0.0.1:3002/signin",
+   "title": "Sign In",
+   "type": "live-probe+screenshot"
+  },
+  {
+   "url": "http://127.0.0.1:3002/dashboard",
+   "title": "Dashboard",
+   "type": "live-probe+screenshot"
+  },
+  {
+   "url": "http://127.0.0.1:3002/generator",
+   "title": "Generator",
+   "type": "live-probe+screenshot"
+  },
+  {
+   "url": "http://127.0.0.1:3002/pipelines",
+   "title": "Runs board",
+   "type": "live-probe+screenshot"
+  },
+  {
+   "url": "http://127.0.0.1:3002/deployments",
+   "title": "Deployments",
+   "type": "live-probe+screenshot"
+  },
+  {
+   "url": "http://127.0.0.1:3002/drift-inbox",
+   "title": "Drift Inbox",
+   "type": "live-probe+screenshot"
+  },
+  {
+   "url": "http://127.0.0.1:3002/settings/project",
+   "title": "Settings",
+   "type": "live-probe+screenshot"
+  },
+  {
+   "url": "http://127.0.0.1:3002/usage-analytics",
+   "title": "Usage Analytics",
+   "type": "live-probe+screenshot"
+  },
+  {
+   "url": "http://127.0.0.1:3002/recipes",
+   "title": "Recipe Gallery",
+   "type": "live-probe+screenshot"
+  },
+  {
+   "url": "http://127.0.0.1:3002/architect",
+   "title": "Architect",
+   "type": "live-probe+screenshot"
+  },
+  {
+   "url": "http://127.0.0.1:3002/import",
+   "title": "Import Wizard",
+   "type": "live-probe+screenshot"
+  },
+  {
+   "url": "file://iacgenie-platform/platform/frontend",
+   "title": "Source read: 30+ tsx files, tokens.css, tailwind.config.cjs (~21.7K lines)",
+   "type": "source-audit"
+  }
+ ],
+ "viewports": [
+  "1440x900 desktop",
+  "820x1180 tablet",
+  "390x844 mobile"
+ ],
+ "themes_probed": [
+  "light",
+  "dark"
+ ]
+}

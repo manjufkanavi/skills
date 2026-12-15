@@ -1,0 +1,32 @@
+{
+ "clusters": [
+  {
+   "theme": "token-system-drift",
+   "evidence": "tokens.css (1019 lines) vs 300+ hardcoded hex literals in pipeline/* + GeneratorUI (106/69/69/44/26/22)"
+  },
+  {
+   "theme": "dark-mode-gaps",
+   "evidence": "25+ components with zero dark: variants incl. OrgSwitcher/ProjectDropdown/NotificationBell/SocialLogin/SwaggerPage; live-confirmed white islands"
+  },
+  {
+   "theme": "wcag-contrast-failures",
+   "evidence": "slate-400 labels 2.56:1; white-on-orange-500 CTA 2.80:1; fix orange-700=5.18:1; slate-600=7.58:1; 10px text on 3 pages"
+  },
+  {
+   "theme": "touch-targets",
+   "evidence": "390px audit: settings 19/27, runs 15/24, landing 20/27 below 44px; breadcrumb link 15px tall"
+  },
+  {
+   "theme": "layout-richness",
+   "evidence": "near-zero CSS grid usage on app pages; dashboard 2 KPI tiles; generator vertical stack fatigue"
+  },
+  {
+   "theme": "landing-dead-ends",
+   "evidence": "Compare Plans/Try Demo fire 'Coming soon' toasts; Schedule Demo onClick noop; TrustLogoGrid vendor-logo misuse + wrong K8s color #306988"
+  },
+  {
+   "theme": "honesty-philosophy-strength",
+   "evidence": "honest totals, disabled-not-fake retry, calm 404s, ghost empty states \u2014 keep sacred"
+  }
+ ]
+}
