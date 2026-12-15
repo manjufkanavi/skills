@@ -1,0 +1,59 @@
+{
+ "themes": [
+  {
+   "theme": "rate_cycle_timing",
+   "evidence": "RBI repo +50bps to 6% on 4 Dec 2026; AAA NBFCs raised FD rates 35-40bps on 12-15 Dec; small savings frozen 11 quarters",
+   "sources": [
+    "ET",
+    "BusinessStandard",
+    "IndianBank",
+    "LiveMint"
+   ]
+  },
+  {
+   "theme": "tax_is_the_lever",
+   "evidence": "Sec 50AA taxes debt funds at slab; arbitrage taxed as equity (12.5% LTCG >1.25L); at 30% slab arbitrage post-tax ~6.4% beats all taxable FDs/govt schemes",
+   "sources": [
+    "Oquilia",
+    "RupeeNomics",
+    "Corpus",
+    "BondLab"
+   ]
+  },
+  {
+   "theme": "sovereign_yields_attractive",
+   "evidence": "SDL cut-offs 7.64-8.07% (8 Dec auction); TMF 2028-29 medians 7.4-7.6% 3Y; T-bill 364d 6.75%; G-Sec 5y 7.24%",
+   "sources": [
+    "retailbonds.in",
+    "GoldenPi",
+    "WealthTicker",
+    "RBI"
+   ]
+  },
+  {
+   "theme": "insured_vs_uninsured",
+   "evidence": "SFB FDs up to 8.25% but DICGC covers only 5L/bank; corporate FDs AAA-rated but uninsured; split across issuers",
+   "sources": [
+    "LiveMint/BankBazaar",
+    "RateScan",
+    "fds.money"
+   ]
+  },
+  {
+   "theme": "hybrid_gold_satellite",
+   "evidence": "Conservative hybrid 3Y median 8.07% worst fall -3.6%; BAF ~9-10% worst -9.3%; gold ETF preferred over secondary SGB after 1 Apr 2026 tax change",
+   "sources": [
+    "WealthTicker",
+    "Finuraa",
+    "Dhanarthi"
+   ]
+  }
+ ],
+ "excluded": {
+  "SCSS": "age 60+ only",
+  "FRSB": "7yr lock horizon mismatch",
+  "NSC": "taxable+illiquid",
+  "PPF": "1.5L/yr cap",
+  "REITs": "market-linked units"
+ }
+}
