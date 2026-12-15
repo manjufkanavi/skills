@@ -1,0 +1,84 @@
+{
+  "topic": "agentic-assistant-app",
+  "themes": [
+    {
+      "name": "Landscape: the category arrived in 2026",
+      "evidence": [
+        "Google redesigned its Gemini agent (Dec 14, 2026): proactive morning briefings, phone calls to businesses, purchases via Google Pay/UCP, Google Messages integration beta, one continuous Agent conversation; free in US/CA/AU/KR; powered by Gemini 4 family (Hydrogen, Neon). Third redesign in seven months.",
+        "Meta Muse (Sept 2026): >10M agent setups, ~25% daily use, shopping top use case; $20/mo Power tier; exploring transaction fees and small business.",
+        "OpenAI: scheduled tasks on paid tiers, Dots avatar agent (Sept 29, 2026), ChatGPT wallet for purchases (Nov 2026), always-on 'Dot' reserved for $100-500 Pro tiers.",
+        "Claude Duet runs on its own cloud VM: semi-autonomous background work, tasks tab, Gmail/Slack/Salesforce/HubSpot monitoring, daily briefings.",
+        "Instinct: $10B valuation on agentic errands (travel, reservations, subscription cancellation); 40% of users connect a card within 3 weeks; ~$1,300/mo spend through the agent.",
+        "Scheduler niche (Motion $19, Reclaim $10, Sunsama $17, Lifestack) books calendar time but does not execute email/messages; Reddit calls them 'overpriced calendars'.",
+        "Messaging-interface assistants (Carly from $35/mo, Tether, ainywhere, CalendarBridge) handle email/calendar via text/email but cannot touch the device."
+      ],
+      "sources": ["cnbc.com", "blog.google", "techcrunch.com", "androidauthority.com", "usecarly.com", "intelligenceprogress.com"]
+    },
+    {
+      "name": "Platform constraint: Play bans autonomous UI agents",
+      "evidence": [
+        "Play policy (reinforced Oct 30, 2025): any Accessibility API use that lets an app autonomously initiate, plan, and execute actions is strictly prohibited; deterministic rule-based automation ('if X do Y') remains allowed.",
+        "Android 17 Advanced Protection restricts AccessibilityService to verified accessibility tools — convenience automation should assume it stops working.",
+        "AppFunctions (Jetpack 1.0.0 stable Dec 2, 2026) = 'Android MCP': apps expose typed functions as local tools; but cross-app invocation needs EXECUTE_APP_FUNCTIONS, currently granted only to authorized system assistants (Gemini). Own-package agents can call own functions.",
+        "Compliant third-party pattern exists: OpenAlly drives screens via a separate user-installed companion (Aster) with per-action confirmation, handoff at logins/payments, and user-set daily ceilings.",
+        "SMS/call-log permissions require being the registered default SMS/Phone/Assistant handler; Assistant-handler role is the sanctioned path for assistant apps to read/reply SMS. Exceptions list includes device automation and cross-device sync.",
+        "WhatsApp Cloud API is business-messaging only; automating personal WhatsApp violates ToS — sanctioned channels are SMS (as Assistant handler), RCS, email, Telegram/WhatsApp bots for business numbers."
+      ],
+      "sources": ["support.google.com/googleplay 10964491", "policy announcement 16550159", "infoq.com", "itechguides.com", "openally.ai", "support.google.com 10208820", "developers.facebook.com"]
+    },
+    {
+      "name": "On-device AI stack is now developer-accessible",
+      "evidence": [
+        "ML Kit GenAI AgentRunner: on-device agentic loops (planning, typed tool calling, session memory) on Gemini Nano via AICore, maxTurns default 10, temperature guidance for deterministic tool selection.",
+        "ML Kit Decisions API (Alpha, Gemini Nano 4 / Gemma 4): calibrated boolean/choice/score decisions in <500ms, 3.8-5.5x faster and ~50% less energy than decoding — ideal for inbox triage gating ('does this need a reply today?').",
+        "Direct GenerativeModel access: ~4K token context on device; AICore has no direct internet (Private Compute Core).",
+        "WorkManager: Doze-aware persistent scheduling across reboots, constraints (charging/idle/unmetered), expedited work for time-sensitive tasks; OEM battery killers remain the reliability risk — pair with server-side scheduler fallback."
+      ],
+      "sources": ["developer.android.com mlkit-agent-api", "developers.google.com decision", "ai.google.dev aicore", "developer.android.com background-tasks"]
+    },
+    {
+      "name": "Gmail/Calendar OAuth verification is the GTM gate",
+      "evidence": [
+        "Unverified apps requesting sensitive/restricted scopes show the 'unverified app' screen and are hard-capped at 100 lifetime users.",
+        "Brand verification 2-3 business days; sensitive scope verification ~10 business days (calendar read/write, Gmail settings are sensitive); restricted scopes (full Gmail) need CASA security assessment ~6 weeks + annual re-assessment.",
+        "Workspace admins can block unverified Gmail apps beyond 100 users unless allowlisted.",
+        "Personal mode = single-user apps need no verification — viable for concierge/beta launch.",
+        "Least-privilege scoping (drafts+send only vs full read) materially shortens verification."
+      ],
+      "sources": ["support.google.com/cloud 15549945", "developers.google.com production-readiness", "knowledge.workspace.google.com"]
+    },
+    {
+      "name": "Monetization reality: few pay, churn is brutal, price elasticity extreme",
+      "evidence": [
+        "Harvard/NBER (Egan et al., 174M consumers' card data): only 2.9% of US consumers pay for a major gen-AI service (~6M people, April 2026); 12-month retention 20-45% vs ~70%+ for Netflix/Spotify.",
+        "Price elasticity ~-4.6: a 10% price increase cuts demand ~46%; nearly all payers stay on plans <=$30/mo.",
+        "$20/mo is the settled entry anchor (ChatGPT Plus, Claude Pro, Gemini AI Pro $19.99); budget entries exist at $4.99 (Google AI Plus), $8 (Grok, ChatGPT Go).",
+        "a16z: top 1% of payers spend $903/mo, outspending the bottom half combined; 84% of AI-native products sell subscriptions, 64% sell credits/usage.",
+        "Menlo Ventures: consumer AI is a $12B market, ~3% of users pay, ChatGPT converts ~5% of weekly actives; general assistants take 81% of consumer AI spend.",
+        "Instinct proves transaction monetization for personal agents (card-linked spend), but creates steer-toward-purchase incentive conflicts; TechCrunch frames the 'ugly economics' pushing labs toward enterprise."
+      ],
+      "sources": ["library.hbs.edu", "fortune.com", "i10x.ai", "memeburn.com", "rankozo.com", "techcrunch.com"]
+    },
+    {
+      "name": "Demand signal is specific and unserved",
+      "evidence": [
+        "Reddit r/AI_Agents: users want 'summarizing, drafting emails, task planning, smart reminders' with Workspace/Outlook integrations; complaint pattern: 'fall apart when you actually rely on them daily', need things that 'run in the background without babysitting'.",
+        "r/ProductivityApps: ChatGPT used for 'planning the week, drafting emails'; schedulers rejected as 'overpriced calendars'; winners live inside messaging apps (WhatsApp/Telegram) rather than another dashboard.",
+        "Recurring asks: morning briefings, flight-confirmation->calendar auto-events, follow-up tracking, voice-note capture, ADHD-friendly prioritization (Saner AI niche).",
+        "Nobody ships the exact ritual combo: weekly plan + reminders that fire + executed email drafts + messages, cross-ecosystem (Google AND Outlook), on one Android phone."
+      ],
+      "sources": ["reddit.com r/AI_Agents 1s2dssk", "reddit.com r/ProductivityApps 1pbtr7n", "reddit.com r/ChatGPTPro 1mh24mb"]
+    },
+    {
+      "name": "Architecture pattern: memory + skills + planner-executor",
+      "evidence": [
+        "arXiv externalization review: personalized memory (preferences, habits, constraints) must be a separate layer from task knowledge; skills = promoted reusable procedures.",
+        "MAPLE: decompose Memory (storage/retrieval), Learning (async insight extraction), Personalization (real-time application) into dedicated sub-agents; +14.6% personalization vs stateless baseline.",
+        "PersonaAgent (ACL 2026): episodic + semantic memory feeding a per-user persona prompt that controls actions; test-time preference alignment.",
+        "Personalized-agents survey: four capability layers — profile modeling, memory, planning (one-shot vs feedback-driven), action execution.",
+        "Practical synthesis for this app: cheap on-device triage (Decisions API) -> cloud frontier planner (weekly plan, drafts) -> deterministic skill library for execution -> approval gates -> audit log; trust ladder from observe to autonomous-within-cap."
+      ],
+      "sources": ["arxiv.org 2604.08224", "arxiv.org 2602.13258", "arxiv.org 2602.22680", "aclanthology.org PersonaAgent"]
+    }
+  ]
+}

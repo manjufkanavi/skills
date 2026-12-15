@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic Assistant App — Deep Research Report</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#121722; --panel2:#0f141d; --line:#232c3d;
+    --text:#dbe4f0; --muted:#8b98ad; --accent:#5eead4; --accent2:#818cf8;
+    --warn:#fbbf24; --bad:#f87171; --good:#34d399;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.65;font-size:15px}
+  .wrap{max-width:960px;margin:0 auto;padding:32px 20px 80px}
+  header{padding:48px 0 8px;border-bottom:1px solid var(--line);margin-bottom:32px}
+  .kicker{color:var(--accent);font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-bottom:12px}
+  h1{font-size:30px;line-height:1.25;font-weight:800;background:linear-gradient(90deg,#5eead4,#818cf8,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:14px}
+  .meta{color:var(--muted);font-size:13px}
+  h2{font-size:21px;font-weight:800;margin:44px 0 14px;color:#fff;display:flex;align-items:center;gap:10px}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#5eead433,#818cf833);border:1px solid var(--line);color:var(--accent);font-size:14px}
+  h3{font-size:16px;font-weight:700;margin:22px 0 8px;color:#e8eef7}
+  p{margin-bottom:12px}
+  ul,ol{margin:0 0 14px 22px}
+  li{margin-bottom:6px}
+  strong{color:#fff}
+  em{color:var(--accent)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:16px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+  .stat .v{font-size:26px;font-weight:800;color:var(--accent)}
+  .stat .v.p{color:var(--accent2)} .stat .v.w{color:var(--warn)} .stat .v.b{color:var(--bad)} .stat .v.g{color:var(--good)}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:4px}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+  th{background:var(--panel2);color:var(--accent);text-align:left;padding:10px 12px;border:1px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  td{padding:10px 12px;border:1px solid var(--line);vertical-align:top}
+  tr:nth-child(even) td{background:#0e131c}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;margin:1px 2px}
+  .tag.free{background:#34d39922;color:var(--good);border:1px solid #34d39955}
+  .tag.paid{background:#818cf822;color:var(--accent2);border:1px solid #818cf855}
+  .tag.warn{background:#fbbf2422;color:var(--warn);border:1px solid #fbbf2455}
+  .tag.bad{background:#f8717122;color:var(--bad);border:1px solid #f8717155}
+  .callout{border-left:3px solid var(--accent);background:var(--panel2);border-radius:0 12px 12px 0;padding:14px 18px;margin:16px 0}
+  .callout.warn{border-color:var(--warn)}
+  .callout.bad{border-color:var(--bad)}
+  .callout.good{border-color:var(--good)}
+  .layers{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+  .layer{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;align-items:flex-start}
+  .layer .n{min-width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;background:linear-gradient(135deg,#5eead422,#818cf822);border:1px solid var(--line);color:var(--accent)}
+  .layer h4{font-size:14.5px;color:#fff;margin-bottom:3px}
+  .layer p{font-size:13px;color:var(--muted);margin:0}
+  .ladder{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+  .step{flex:1;min-width:120px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-size:12px}
+  .step b{display:block;color:var(--accent);font-size:12.5px;margin-bottom:3px}
+  .arrow{align-self:center;color:var(--muted)}
+  .refs{font-size:12.5px;color:var(--muted)}
+  .refs li{margin-bottom:5px}
+  .verdict{background:linear-gradient(135deg,#5eead411,#818cf811);border:1px solid #5eead444;border-radius:14px;padding:22px;margin:20px 0}
+  .verdict .big{font-size:19px;font-weight:800;color:#fff;margin-bottom:8px}
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-align:center}
+  code{background:#1a223900;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12.5px;color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Deep Research Report · December 16, 2026</div>
+  <h1>The "Does Tasks, Not Lists" Android Agent:<br>Landscape, Feasibility &amp; Differentiation</h1>
+  <div class="meta">Idea: an agent that schedules &amp; plans your week, reminds you, drafts emails and messages — and <strong>executes</strong>. Monetization: subscription (low "10%" tier). · 5 research topics · 70+ sources · all claims dated &amp; tier-tagged</div>
+</header>
+
+<div class="card">
+  <h3 style="margin-top:0">Executive summary</h3>
+  <p>This idea sits in the hottest consumer-AI category of late 2026 — but the general-agent race is already lost. <strong>Google's redesigned Gemini agent (Dec 14, 2026)</strong>, <strong>Meta Muse</strong> (10M+ setups), <strong>OpenAI's Dots + wallet</strong> and <strong>Claude Duet</strong> all ship "does tasks, not lists" today, mostly free or bundled. A new entrant wins only on what the giants structurally won't do:</p>
+  <ul>
+    <li><strong>The weekly-planning ritual</strong> as the product spine — nobody owns "plan my week" end-to-end.</li>
+    <li><strong>Policy-clean execution</strong> — approval-gated deterministic skills, because Google Play <em>bans</em> autonomous UI agents since Oct 2025.</li>
+    <li><strong>Cross-ecosystem reach</strong> — Google <em>and</em> Outlook/iMessage users, which Gemini ignores by design.</li>
+    <li><strong>Privacy-forward hybrid AI</strong> — on-device Gemini Nano triage (&lt;500ms, ~50% less energy), cloud tokens spent only on planning &amp; drafting.</li>
+  </ul>
+  <p>Monetization must dodge the $20 subscription meat-grinder: <strong>only 2.9% of Americans pay for AI</strong>, retention is <strong>20–45%/yr</strong>, price elasticity is <strong>≈ −4.6</strong>. Evidence-backed entry point: <strong>$4.99–$9.99</strong> with usage credits; transaction fees (the Instinct model) as a later second line.</p>
+</div>
+
+<h2><span class="num">§1</span>Research decomposition</h2>
+<table>
+  <tr><th>#</th><th>Topic</th><th>Question answered</th></tr>
+  <tr><td>T1</td><td><strong>Current landscape</strong></td><td>Who already ships "AI that does tasks" on Android?</td></tr>
+  <tr><td>T2</td><td><strong>Platform feasibility</strong></td><td>What can a third-party Android app actually do — and what's banned?</td></tr>
+  <tr><td>T3</td><td><strong>Email + messaging integrations</strong></td><td>Gmail / Calendar / SMS / RCS / WhatsApp: allowed? friction?</td></tr>
+  <tr><td>T4</td><td><strong>Monetization &amp; market</strong></td><td>Will people pay, at what price, with what churn?</td></tr>
+  <tr><td>T5</td><td><strong>Demand + architecture</strong></td><td>What exactly do users ask for, and what agent design delivers it?</td></tr>
+</table>
+
+<h2><span class="num">§2</span>Current landscape — the category arrived, and it's crowded</h2>
+
+<h3>Platform agents (free / bundled, ecosystem-locked)</h3>
+<table>
+  <tr><th>Agent</th><th>What it does today</th><th>Price</th><th>Weakness you can exploit</th></tr>
+  <tr>
+    <td><strong>Gemini Agent</strong> (Google)<br><span class="tag free">Free US/CA/AU/KR</span></td>
+    <td>Redesigned Dec 14, 2026: proactive morning rundown, flags invoices/double-bookings, <em>calls businesses</em>, purchases via Google Pay + UCP, signs in via Password Manager, <em>Google Messages beta</em> (draft/send texts), one continuous Agent conversation. Gemini 4 family (Hydrogen, Neon).</td>
+    <td>Bundled; AI Pro $19.99</td>
+    <td>Google-ecosystem-only; keeps changing shape (3 redesigns in 7 months); no weekly-planning ritual; US-first rollout.</td>
+  </tr>
+  <tr>
+    <td><strong>Meta Muse</strong><br><span class="tag paid">$20 Power</span></td>
+    <td>Sept 2026 launch; 10M+ setups, ~25% daily use; shopping is top use case; exploring transaction fees + SMB.</td>
+    <td>$20/mo</td>
+    <td>Errands/shopping-centric, not week-planning; Meta data trust issues; ad-model conflicts.</td>
+  </tr>
+  <tr>
+    <td><strong>OpenAI</strong> (Dots, scheduled tasks, wallet)<br><span class="tag paid">$20+ / $100–500</span></td>
+    <td>Scheduled Tasks on paid tiers; Dots avatar agent (Sept 29); ChatGPT wallet completes purchases (Nov 2026); always-on "Dot" reserved for Pro.</td>
+    <td>$20 → $500</td>
+    <td>No Android system-level reach; agentic depth gated behind $100+ tiers.</td>
+  </tr>
+  <tr>
+    <td><strong>Claude Duet</strong><br><span class="tag paid">Paid</span></td>
+    <td>Runs on its own <em>cloud VM</em> — keeps working when phone is off; tasks tab; monitors Gmail/Slack/Salesforce/HubSpot; daily briefings; confirms sensitive moves. Most polished app in group.</td>
+    <td>Paid tier</td>
+    <td>Cloud-VM = privacy concerns; work-tool centric; not consumer week-planning.</td>
+  </tr>
+</table>
+
+<h3>Startups &amp; niche players</h3>
+<ul>
+  <li><strong>Instinct</strong> — $10B valuation, 14-person company; agentic errands (travel, reservations, cancelling subscriptions). <em>40% of users link a card within 3 weeks; ~$1,300/mo spend through the agent.</em> Proof that transaction monetization works for personal agents.</li>
+  <li><strong>Alien</strong> (Play Store) — closest existing analog: inbox triage, calendar moves, scheduled tasks while app closed, morning briefs, meeting prep, web check-ins — but runs on a private <em>cloud computer</em>, Google-account-centric.</li>
+  <li><strong>Carly</strong> (agents from $35/mo), <strong>Tether</strong>, <strong>ainywhere</strong>, <strong>CalendarBridge</strong> — messaging/email-interface assistants; no device control.</li>
+  <li><strong>Burrak, Tavallio</strong> — cloud 24/7 agents, playbooks, approval-before-action.</li>
+  <li><strong>Schedulers</strong> — Motion ($19), Reclaim ($10), Sunsama ($17), Lifestack (energy-aware): auto-build calendars from tasks but never touch email/messages. Reddit verdict: <em>"overpriced calendars."</em></li>
+</ul>
+
+<div class="callout">
+<strong>Independent test (Claire Vo, Oct 2026):</strong> Grok Bot vs Muse vs dots vs Claude Duet on the same 9 jobs — <em>no single winner</em>; agents repeatedly failed simply because they lacked access to the needed apps. <strong>Access breadth, not model IQ, decides outcomes.</strong>
+</div>
+
+<div class="callout good">
+<strong>The gap:</strong> nobody ships the full loop — <em>weekly review → auto-scheduled plan → reminders that fire → emails/messages actually drafted &amp; sent</em> — cross-ecosystem (Google + Outlook + SMS), on-device-private where possible. Gemini does inbox+errands without a planning ritual; schedulers plan without executing comms; Alien executes but is inbox-centric and cloud-bound.
+</div>
+
+<h2><span class="num">§3</span>Platform reality — the constraint that defines strategy</h2>
+
+<div class="callout bad">
+<strong>Google Play bans the obvious approach.</strong> Policy reinforced Oct 30, 2025: any Accessibility API use that lets an app <em>autonomously initiate, plan and execute actions</em> is strictly prohibited. Deterministic rule-based automation ("if trigger X → do Y") remains allowed. Android 17 Advanced Protection further limits AccessibilityService to verified disability-assistance tools. This is why no polished "AI that uses all your apps" exists on Play — and why solving it compliantly is a moat.
+</div>
+
+<h3>What IS allowed — and powerful</h3>
+<table>
+  <tr><th>Capability</th><th>Status (Dec 2026)</th><th>Strategic use</th></tr>
+  <tr>
+    <td><strong>AppFunctions / "Android MCP"</strong></td>
+    <td>Jetpack <code>1.0.0</code> stable Dec 2, 2026. Apps expose typed functions as local tools. Cross-app invocation needs privileged <code>EXECUTE_APP_FUNCTIONS</code> — currently only authorized system assistants (Gemini). Own-package agents can call own functions today.</td>
+    <td>Expose your planner's skills as AppFunctions now; when the registry opens to third parties, early integrators win ecosystem position.</td>
+  </tr>
+  <tr>
+    <td><strong>ML Kit GenAI + Gemini Nano (AICore)</strong></td>
+    <td><code>AgentRunner</code>: on-device agentic loops (multi-turn, typed tool calling, session memory). <strong>Decisions API</strong>: calibrated boolean/choice/score answers in &lt;500ms, 3.8–5.5× faster, ~50% less energy than decoding (Gemini Nano 4 / Gemma 4).</td>
+    <td>On-device inbox triage that never leaves the phone: "needs reply today?", urgency, category — escalate only ambiguous items to cloud.</td>
+  </tr>
+  <tr>
+    <td><strong>WorkManager + FCM</strong></td>
+    <td>Doze-aware, reboot-persistent scheduling; constraints (charging/idle/unmetered); expedited mode for time-sensitive work.</td>
+    <td>Reliable reminder/planning triggers. Mitigate OEM battery killers with server-side scheduler fallback + whitelist onboarding.</td>
+  </tr>
+  <tr>
+    <td><strong>SMS via default-handler roles</strong></td>
+    <td>Restricted permissions require registered <strong>default SMS / Phone / Assistant handler</strong>. Assistant-handler is the sanctioned path for assistant apps to read/reply SMS. Exceptions cover device-automation &amp; cross-device sync.</td>
+    <td>The sanctioned way to "handle messages" on Android. Degrade gracefully to draft-and-copy if role is lost.</td>
+  </tr>
+  <tr>
+    <td><strong>Compliant screen-control pattern</strong></td>
+    <td>OpenAlly/Aster: separate user-installed companion drives screens with per-action confirmation, handoff at logins/payments, user-set daily ceilings.</td>
+    <td>Template for "do tasks in apps" without crossing the autonomy line.</td>
+  </tr>
+  <tr>
+    <td><strong>WhatsApp</strong></td>
+    <td><span class="tag bad">Blocked</span> Cloud API is business-messaging only; automating personal WhatsApp violates ToS.</td>
+    <td>Use SMS (Assistant handler), RCS, email, and Telegram/WhatsApp-Business bot channels for your own number instead.</td>
+  </tr>
+</table>
+
+<h2><span class="num">§4</span>Integrations friction — Gmail verification is the GTM gate</h2>
+<div class="grid2">
+  <div class="card">
+    <h3 style="margin-top:0">The ladder of pain</h3>
+    <ul>
+      <li><strong>Unverified app</strong> requesting sensitive/restricted scopes → scary consent screen + <strong>hard cap of 100 lifetime users</strong>.</li>
+      <li>Brand verification: 2–3 business days.</li>
+      <li><strong>Sensitive scopes</strong> (Calendar r/w, Gmail labels, drafts): ~10 business days.</li>
+      <li><strong>Restricted scopes</strong> (full Gmail): ~6 weeks + CASA security assessment, <strong>re-assessed annually</strong>.</li>
+      <li>Workspace admins can block unverified Gmail apps &gt;100 users unless allowlisted.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Escape hatches &amp; plan</h3>
+    <ul>
+      <li><strong>Personal mode</strong> = single-user OAuth, no verification → concierge/beta launch path.</li>
+      <li><strong>Least-privilege scoping</strong>: drafts+send and metadata reads keep you in sensitive, not restricted, territory.</li>
+      <li>Sequence: launch &lt;100 users in Personal mode → submit sensitive-scope verification in public-beta week 1 → only pursue CASA/full-Gmail if a feature truly needs it.</li>
+      <li>Microsoft side: Graph API permissions are simpler early on; Outlook connector is a differentiator Gemini won't ship.</li>
+    </ul>
+  </div>
+</div>
+
+<h2><span class="num">§5</span>Monetization — few pay, churn is brutal, price is elastic</h2>
+<div class="grid2" style="margin-bottom:14px">
+  <div class="stat"><div class="v b">2.9%</div><div class="l">of US consumers pay for a major gen-AI service (~6M people, Apr 2026 — Harvard/NBER card data, 174M consumers)</div></div>
+  <div class="stat"><div class="v w">20–45%</div><div class="l">12-month retention at OpenAI/Anthropic/Google/xAI vs ~70%+ for Netflix/Spotify</div></div>
+</div>
+<div class="grid2" style="margin-bottom:14px">
+  <div class="stat"><div class="v b">−4.6</div><div class="l">price elasticity: +10% price → −46% demand. Nearly all payers stay ≤$30/mo</div></div>
+  <div class="stat"><div class="v p">$903/mo</div><div class="l">spend of the top 1% of AI payers — more than the bottom half combined (a16z)</div></div>
+</div>
+
+<h3>Pricing ladder (checked Oct–Dec 2026)</h3>
+<table>
+  <tr><th>Tier</th><th>Examples</th><th>Fit for this app</th></tr>
+  <tr><td>Budget entry</td><td>Google AI Plus $4.99 · Grok $8 · ChatGPT Go $8 · Mistral $14.99</td><td><span class="tag good">✓ Launch here</span> — $4.99–$9.99 with generous free tier + usage credits</td></tr>
+  <tr><td>$20 anchor</td><td>ChatGPT Plus · Claude Pro ($17 annual) · Gemini AI Pro $19.99</td><td><span class="tag bad">✗ Avoid initially</span> — maximum substitute density &amp; elasticity pain</td></tr>
+  <tr><td>Power tiers</td><td>ChatGPT Pro $100–500 · Claude Max $100 / Ultra $200 · Gemini Ultra $99.99–199.99</td><td><span class="tag warn">Later</span> — "unlimited executor" tier for heavy agent runs</td></tr>
+  <tr><td>Transactions</td><td>Instinct: 40% card-link rate, ~$1,300/mo agent spend; Muse planning fees</td><td><span class="tag warn">Second line</span> — works, but disclose &amp; fence the steer-toward-purchase conflict</td></tr>
+</table>
+
+<div class="callout warn">
+<strong>On the "10% tier":</strong> read as an ultra-low entry price (~10% of the $20 anchor ≈ $2). Evidence says don't go below ~$5 (cloud inference COGS + 15–30% store fees) and don't enter at $20. The data-backed sweet spot is <strong>$4.99–$9.99 entry</strong>, with a <strong>$19.99 "pro executor"</strong> tier once retention is proven. If "10%" instead meant a 10% transaction fee on agent-made purchases — that's the Instinct/Muse model: viable as revenue line #2, never as the primary one.
+</div>
+
+<h2><span class="num">§6</span>Demand signals — specific, repeated, unserved</h2>
+<div class="card">
+<p>From r/AI_Agents, r/ProductivityApps, r/ChatGPTPro, r/automation threads (2025–2026):</p>
+<ul>
+  <li><strong>Want list:</strong> "summarizing, drafting emails, task planning, smart reminders" + Workspace/Outlook integrations.</li>
+  <li><strong>Pain:</strong> assistants "feel great for demos but fall apart when you actually rely on them daily"; the hard part is running "in the background (reminders, follow-ups, monitoring) <em>without babysitting it</em>."</li>
+  <li><strong>Schedulers rejected:</strong> Motion/Reclaim "felt like overpriced calendars."</li>
+  <li><strong>Interface preference:</strong> winners live in messaging apps (WhatsApp/Telegram/email) — "no new software to learn," not another dashboard.</li>
+  <li><strong>Delight moments:</strong> flight confirmation found in email → calendar event auto-created; forwarded deadline thread → events + reminders in 30 seconds; ADHD brain-dump → prioritized tasks → mid-day check-ins.</li>
+</ul>
+</div>
+
+<h2><span class="num">§7</span>Architecture blueprint — LLM + Android + email + messages at full potential</h2>
+<div class="layers">
+  <div class="layer"><div class="n">1</div><div><h4>Capture</h4><p>Notification Listener API (bookings, OTPs, bills, delivery alerts) · Gmail push (Pub/Sub) + Microsoft Graph webhooks · Calendar/Tasks providers · voice capture (STT) · share-sheet intake · widget / Quick Settings tile.</p></div></div>
+  <div class="layer"><div class="n">2</div><div><h4>Understand — on-device, cheap, private</h4><p>Gemini Nano <strong>Decisions API</strong> triages every item: needs-reply-today? urgent? category? Calibrated thresholds; only ambiguous/important items escalate to cloud. &lt;500ms, ~50% energy savings, classification never leaves the phone.</p></div></div>
+  <div class="layer"><div class="n">3</div><div><h4>Plan — cloud, frontier LLM</h4><p>Weekly planner agent (planner–executor): Sunday-night review ritual → proposed week plan (focus blocks, errands, buffers), deadline-aware reprioritization, feedback-driven refinement. Memory per research: <strong>profile</strong> (stable prefs) + <strong>episodic</strong> (interactions) + <strong>semantic</strong> (distilled habits) — MAPLE/PersonaAgent pattern, +14.6% personalization vs stateless.</p></div></div>
+  <div class="layer"><div class="n">4</div><div><h4>Act — deterministic skills + approval gates</h4><p>Skill library of tested narrow workflows (not improvisation): draft-reply-in-my-voice, book-slot, create-event, send-reminder. Execution via Gmail API (draft/send), Calendar API, SMS as Assistant handler, RCS, deep links. Every action writes an <strong>audit receipt</strong>; money/deletion/external-send hard-require confirmation.</p></div></div>
+  <div class="layer"><div class="n">5</div><div><h4>Trust &amp; reliability</h4><p>WorkManager + FCM + server-side scheduler fallback · OEM battery-whitelist onboarding · prompt-injection defenses (email content is untrusted input — an inbox message can never instruct the agent) · kill switch · per-skill daily ceilings.</p></div></div>
+</div>
+
+<h3>The trust ladder (per-skill autonomy levels users graduate through)</h3>
+<div class="ladder">
+  <div class="step"><b>1 · Observe</b>watches &amp; summarizes</div><div class="arrow">→</div>
+  <div class="step"><b>2 · Suggest</b>proposes actions</div><div class="arrow">→</div>
+  <div class="step"><b>3 · Draft</b>writes, you send</div><div class="arrow">→</div>
+  <div class="step"><b>4 · Confirm</b>acts after 1-tap OK</div><div class="arrow">→</div>
+  <div class="step"><b>5 · Autonomous</b>within daily caps</div>
+</div>
+
+<div class="callout">
+<strong>Why this beats both extremes:</strong> pure cloud-VM agents (Duet/Muse/Instinct) see everything and cost forever; pure on-device can't reach frontier quality. The hybrid spends cloud tokens only where value concentrates — keeping unit economics compatible with a $5–10 price point in a −4.6-elasticity market.
+</div>
+
+<h2><span class="num">§8</span>Differentiation — standing out from shipped Android AI agents</h2>
+<div class="grid2">
+  <div class="card"><h3 style="margin-top:0">1 · Own the weekly ritual</h3><p style="font-size:13.5px;color:var(--muted)">No incumbent ships "plan my week" as the spine. Sunday-night 5-minute review: agent proposes the week, you approve, it executes against calendar + inbox + messages. Ritual = retention hook against 20–45% category churn.</p></div>
+  <div class="card"><h3 style="margin-top:0">2 · Execution receipts + reversibility</h3><p style="font-size:13.5px;color:var(--muted)">Every completed task arrives as evidence (sent draft, booked slot, moved event) with one-tap undo. Trust is the product — demos impress, daily reliability retains (Reddit's core complaint).</p></div>
+  <div class="card"><h3 style="margin-top:0">3 · Policy-clean autonomy</h3><p style="font-size:13.5px;color:var(--muted)">Approval-gated deterministic skills keep you Play-compliant where autonomous-accessibility apps get banned. Compliance becomes marketing: "the agent that never acts without a paper trail."</p></div>
+  <div class="card"><h3 style="margin-top:0">4 · Cross-ecosystem</h3><p style="font-size:13.5px;color:var(--muted)">Gemini is Google-only; Copilot is Microsoft-only. Google + Outlook + SMS in one agent doubles the addressable Android base and wins the undecided middle.</p></div>
+  <div class="card"><h3 style="margin-top:0">5 · Privacy-forward hybrid</h3><p style="font-size:13.5px;color:var(--muted)">On-device triage means inbox <em>classification</em> never leaves the phone; cloud sees only redacted drafting context. Sharpest contrast against cloud-VM incumbents.</p></div>
+  <div class="card"><h3 style="margin-top:0">6 · Live where users live</h3><p style="font-size:13.5px;color:var(--muted)">Telegram/WhatsApp/SMS interface option (Reddit's proven stickiness pattern) alongside the native app — no new dashboard to learn.</p></div>
+</div>
+<div class="callout good">
+<strong>Vertical wedges:</strong> ADHD / executive-function segment (Saner AI validated demand, underserved on Android) · privacy-sensitive professionals · India's SMS-heavy, vernacular-voice market (incumbents are US/English-first).
+</div>
+
+<h2><span class="num">§9</span>Risks</h2>
+<table>
+  <tr><th>Risk</th><th>Severity</th><th>Mitigation</th></tr>
+  <tr><td><strong>Platform risk</strong> — Gemini agent is free, preinstalled, improving monthly; Google Messages already drafts/sends texts</td><td><span class="tag bad">High</span></td><td>Don't compete on general capability; win on ritual, cross-ecosystem, privacy, niche</td></tr>
+  <tr><td><strong>Policy shift</strong> — Play tightened accessibility rules twice in 14 months; Assistant-handler SMS could be re-restricted</td><td><span class="tag warn">Med-High</span></td><td>Architecture degrades to draft-and-copy instead of direct send</td></tr>
+  <tr><td><strong>Verification friction</strong> — CASA costs weeks + money; a restricted-scope mistake caps you at 100 users</td><td><span class="tag warn">Medium</span></td><td>Least-privilege scoping from day one; Personal-mode launch</td></tr>
+  <tr><td><strong>Unit economics</strong> — agentic runs burn tokens; $5 tier inverts margins without controls</td><td><span class="tag warn">Medium</span></td><td>On-device triage + caching + small-model routing; usage credits above free cap</td></tr>
+  <tr><td><strong>Safety incident</strong> — one agent-sent wrong email publicly damages the category reputation</td><td><span class="tag warn">Medium</span></td><td>Hard confirmation gates on all outbound comms in v1; audit receipts</td></tr>
+</table>
+
+<h2><span class="num">§10</span>Verdict &amp; 90-day path</h2>
+<div class="verdict">
+  <div class="big">BUILD — but as a niche wedge, not a general agent.</div>
+  <p style="margin-bottom:10px">The idea matches documented demand and 2026's named agentic trend. The moat is <strong>execution architecture + ritual + cross-ecosystem coverage</strong>, not model access.</p>
+  <ul style="margin-bottom:0">
+    <li><strong>Days 0–30:</strong> Concierge beta in Personal-mode OAuth (&lt;100 users, no verification). Ship: weekly-plan ritual + Gmail draft skill + Calendar skill + morning brief. Submit sensitive-scope verification.</li>
+    <li><strong>Days 31–60:</strong> Add Decisions-API on-device triage (Pixel-class devices), SMS via Assistant-handler role, approval center + audit receipts, WorkManager reliability pass + battery-whitelist onboarding.</li>
+    <li><strong>Days 61–90:</strong> Public beta at <strong>$4.99</strong> launch pricing with usage credits; Outlook (Graph) connector; Telegram interface. Measure D7/D30 retention against the 20–45% category benchmark before scaling spend.</li>
+  </ul>
+</div>
+<div class="callout bad">
+<strong>Kill criterion:</strong> if D30 retention &lt;25% at $4.99 after 500 actives, the ritual isn't sticky enough — pivot to the ADHD or privacy vertical rather than adding features.
+</div>
+
+<h2><span class="num">§11</span>References (top sources)</h2>
+<ol class="refs">
+  <li>CNBC — "Google overhauls its Gemini AI agent to compete with Muse and Dots" (Dec 14, 2026)</li>
+  <li>Google Blog — "Introducing the new proactive Gemini agent"; "Gemini Live becomes a proactive personal agent"; "Gemini Intelligence: security &amp; privacy"; "Android multi-step tasks" screen-automation beta</li>
+  <li>TechCrunch — "The ugly economics of consumer AI" (Sept 30, 2026); Instinct $1B Series C at $10B valuation</li>
+  <li>HBS / NBER — Egan et al., "Competition in Generative AI: Evidence from Consumer Demand" (2.9% pay; 20–45% retention; elasticity −4.6); Fortune (Dec 6, 2026) &amp; i10x coverage</li>
+  <li>a16z via Memeburn — top-1% spender concentration; Instinct card-link &amp; agent-spend stats</li>
+  <li>Google Play policies — AccessibilityService API (answer 10964491); Oct 30, 2025 announcement (16550159); SMS/Call Log permissions (10208820); Sensitive-info APIs preview (16909972)</li>
+  <li>Android Developers — AppFunctions overview &amp; quality guidelines; "Android MCP powered by AppFunctions"; "The Intelligent OS" (Feb 2026); ML Kit GenAI AgentRunner; Decisions API; WorkManager background-work guides</li>
+  <li>InfoQ — "Turning Your Android App Into a Tool for AI Agents with AppFunctions" (EXECUTE_APP_FUNCTIONS privilege reality)</li>
+  <li>Google Cloud / Identity docs — OAuth verification tiers (brand 2–3d · sensitive ~10d · restricted ~6w + CASA); unverified-app 100-user cap; Workspace unverified-app restrictions</li>
+  <li>Reddit — r/AI_Agents (1s2dssk), r/ProductivityApps (1pbtr7n), r/ChatGPTPro (1mh24mb), r/automation (1kuei6h)</li>
+  <li>arXiv — Externalization in LLM Agents (2604.08224); MAPLE memory/learning/personalization (2602.13258); Personalized LLM-Powered Agents survey (2602.22680); ACL 2026 PersonaAgent</li>
+  <li>Android Authority · Carly blog · Unstore · BlueStacks · Intelligence Progress — 2026 landscape comparisons (Claude Duet, Alien, Burrak, Tavallio, Claire Vo four-agent test)</li>
+</ol>
+
+<footer>Deep research run · 2026-12-16 · 5 topics · 70+ sources · generated for Manjunath Kanavi</footer>
+</div>
+</body>
+</html>
