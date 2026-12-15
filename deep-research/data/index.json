@@ -862,5 +862,16 @@
     "total_queries": 21,
     "rounds": 4,
     "timestamp": "2026-12-15T19:26:00+05:30"
+  },
+  "india-largecap-top10": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/skills/deep-research/data/raw/india-largecap-top10",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/skills/deep-research/data/synthesized/india-largecap-top10",
+    "report_path": "/Users/manjunathkanavi/.hermes/skills/deep-research/reports/india-largecap-top10-20261215-194209",
+    "pages_count": 52,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 16,
+    "rounds": 3,
+    "timestamp": "2026-12-15T19:42:00+05:30"
   }
 }
