@@ -1,0 +1,42 @@
+{
+ "verdict": "GOOD COMPANY - WRONG SIZE/CONTEXT for safety mandate; cap 3-4L (~10%), tranche in",
+ "facts": {
+  "cmp": "~517-534 (52wk high 15 Dec 2026)",
+  "mcap_cr": "~48000",
+  "aum_cr": 74008,
+  "aum_growth_yoy": "55%",
+  "pat_q2fy27_cr": 375,
+  "pat_yoy": "+406%",
+  "nim": "9.26%",
+  "gnpa": "1.20%",
+  "nnpa": "0.61%",
+  "credit_cost": "2.19%",
+  "car": "18.68%",
+  "pe_trailing": "40-44x",
+  "pb": "2.86x",
+  "roa": "1.46%",
+  "roe": "7.91%"
+ },
+ "broker_targets": {
+  "MotilalOswal": "570-600 Buy",
+  "JMFinancial": "625 Buy",
+  "UBS": "600-640 Buy",
+  "ICICISec": "555 Buy",
+  "KotakNeo": "565 Add",
+  "Jefferies": "490 Buy (below CMP)",
+  "Emkay": "410 Reduce",
+  "consensus_avg": "530 (+2-4% upside)"
+ },
+ "risks": [
+  "52-wk high entry after +32% 6mo",
+  "credit cost elevated vs peers",
+  "single-name concentration 40L",
+  "NBFC drawdowns 25-40% routine",
+  "rate cycle/gold/education-loan macro"
+ ],
+ "exit_triggers": [
+  "credit cost >2.5%",
+  "GNPA >1.6%",
+  "guidance cut"
+ ]
+}

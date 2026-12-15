@@ -830,5 +830,16 @@
   "total_queries": 4,
   "rounds": 2,
   "timestamp": "2026-12-15T19:00:00+05:30"
+ },
+ "poonawalla-fincorp-40l-verdict": {
+  "raw_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/raw/poonawalla-fincorp-40l-verdict",
+  "synthesized_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/data/synthesized/poonawalla-fincorp-40l-verdict",
+  "report_path": "/Users/manjunathkanavi/.nanobot/workspace/skills/deep-research/reports/poonawalla-fincorp-40l-verdict-20261215-190815",
+  "pages_count": 13,
+  "pdfs_count": 0,
+  "research_count": 0,
+  "total_queries": 2,
+  "rounds": 1,
+  "timestamp": "2026-12-15T19:08:00+05:30"
  }
 }
