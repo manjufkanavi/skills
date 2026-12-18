@@ -1,0 +1,135 @@
+{
+ "topic": "multi-cm-iac-sandbox",
+ "timestamp": "2026-12-18T06:40:18+05:30",
+ "queries": [
+  "Terraform Ansible integration pattern dynamic inventory",
+  "combining Terraform with Chef Puppet configuration management",
+  "Floci OpenTofu local AWS emulator simulation sandbox",
+  "sandboxed IaC testing LocalStack moto mock providers",
+  "Chef Puppet integrate Terraform knife bootstrap ohai",
+  "ansible-lint fix formatting syntax-check",
+  "cookstyle autocorrect berkshelf install",
+  "puppet parser validate puppet-lint r10k librarian-puppet",
+  "molecule ansible role testing docker",
+  "chef-client local mode chef-apply agentless",
+  "terraform puppet provisioner removed",
+  "test kitchen dokken docker inspec verify"
+ ],
+ "pages": [
+  {
+   "url": "https://github.com/floci-io/floci",
+   "title": "Floci \u2014 local AWS emulator (family, ports, Docker-backed services, compat tests)",
+   "summary": "Free OSS AWS emulator, drop-in LocalStack replacement on :4566; floci-az/gcp/oci siblings; real Docker for Lambda/RDS/ElastiCache/ECS/EC2; storage modes memory|persistent|hybrid|wal; 2576 compat tests incl. OpenTofu 1.9+/Terraform 1.10+/CDK."
+  },
+  {
+   "url": "https://floci.io/floci/getting-started/quick-start/",
+   "title": "Floci quick start",
+   "summary": "docker compose floci/floci:latest :4566; AWS_ENDPOINT_URL env; dummy creds test/test."
+  },
+  {
+   "url": "https://developer.hashicorp.com/validated-patterns/terraform/terraform-integrate-ansible-automation-platform",
+   "title": "HashiCorp: Terraform + Ansible Automation Platform",
+   "summary": "AAP provider recommended integration; terraform-managed inventory via aap_inventory resource; dynamic inventory data sources; Run Task not recommended."
+  },
+  {
+   "url": "https://kestra.io/resources/infrastructure/terraform-and-ansible",
+   "title": "Kestra: Terraform and Ansible together",
+   "summary": "Five patterns: TF provisioner calls Ansible; dynamic inventory from TF outputs (templatefile/cloud.terraform plugin/tag-filtered); Ansible calls Terraform (community.general.terraform); CI/CD stages; orchestrator. Inventory handoff snippet + wait_for_connection + remote state advice."
+  },
+  {
+   "url": "https://scalr.com/learning-center/ultimate-guide-to-using-terraform-with-ansible",
+   "title": "Scalr: Terraform + Ansible guide",
+   "summary": "Three integration patterns (local-exec provisioner, inventory from outputs, cloud inventory plugins aws_ec2.yml example)."
+  },
+  {
+   "url": "https://github.com/hashicorp/web-unified-docs/blob/main/content/terraform/v1.1.x/docs/language/resources/provisioners/chef.mdx",
+   "title": "Terraform chef provisioner (removed)",
+   "summary": "Removed in Terraform 0.15.0 after 0.13.4 deprecation; provisioners are a last resort."
+  },
+  {
+   "url": "https://developer.hashicorp.com/terraform/language/v1.1.x/resources/provisioners/puppet",
+   "title": "Terraform puppet provisioner (removed)",
+   "summary": "Same removal timeline as chef provisioner."
+  },
+  {
+   "url": "https://docs.chef.io/client/18/integrations/terraform/",
+   "title": "Chef docs: Chef and Terraform",
+   "summary": "Chef provisioner deprecated; use remote-exec (install client + chef-client -z) or local-exec knife bootstrap; Chef provider manages Chef Server objects."
+  },
+  {
+   "url": "https://docs.chef.io/client/19/features/agentless/",
+   "title": "Chef agentless mode",
+   "summary": "chef-client -t TARGET; local mode combo chef-client -z -t HOST recipe.rb."
+  },
+  {
+   "url": "https://docs.chef.io/ctl_chef_client",
+   "title": "chef-client executable docs",
+   "summary": "-z/--local-mode (chef-zero in-memory server), why-run mode, lock files."
+  },
+  {
+   "url": "https://docs.chef.io/workstation/cookstyle",
+   "title": "Cookstyle docs",
+   "summary": "cookstyle . lint; cookstyle -a . autocorrect."
+  },
+  {
+   "url": "https://docs.chef.io/workstation/26.2/tools/berkshelf",
+   "title": "Berkshelf docs",
+   "summary": "berks install resolves Berksfile deps into cache + Berksfile.lock."
+  },
+  {
+   "url": "https://help.puppet.com/core/current/content/puppetcore/Markdown/parser.htm",
+   "title": "puppet parser man page",
+   "summary": "puppet parser validate manifest.pp \u2014 DSL syntax validation without catalog compile."
+  },
+  {
+   "url": "https://puppetlabs.github.io/puppet-lint",
+   "title": "puppet-lint",
+   "summary": "Style-guide checks only; NOT syntax validation (use puppet parser validate); no autocorrect."
+  },
+  {
+   "url": "https://github.com/puppetlabs/r10k/blob/main/doc/puppetfile.mkd",
+   "title": "r10k Puppetfile docs",
+   "summary": "r10k puppetfile install/check/purge; no transitive dependency resolution (unlike librarian-puppet)."
+  },
+  {
+   "url": "https://github.com/voxpupuli/librarian-puppet/blob/master/README.md",
+   "title": "librarian-puppet README",
+   "summary": "librarian-puppet init/install; Puppetfile.lock; transitive dep resolution; modules/ dir managed."
+  },
+  {
+   "url": "https://docs.ansible.com/projects/lint/autofix",
+   "title": "ansible-lint autofix",
+   "summary": "ansible-lint --fix reformats YAML + rule transforms; write_list controls transforms; YAML reformat always runs with --fix."
+  },
+  {
+   "url": "https://docs.ansible.com/projects/lint/rules/syntax-check",
+   "title": "ansible-lint syntax-check rule",
+   "summary": "Runs ansible-playbook --syntax-check; unskippable rule; requirements.yml for collections."
+  },
+  {
+   "url": "https://kitchen.ci/docs/drivers/dokken/",
+   "title": "kitchen-dokken",
+   "summary": "Docker driver combining driver+transport+provisioner; official chef/chef images; docker exec; seconds-fast converge/verify loops; InSpec verifiers; chef-only scope."
+  },
+  {
+   "url": "https://blog.localstack.cloud/efficient-infrastructure-testing-localstack-terraform-tests-framework",
+   "title": "LocalStack + Terraform tests",
+   "summary": "lstk terraform writes localstack_providers_override.tf endpoint overrides; plan vs apply test commands; mock_provider contrast."
+  },
+  {
+   "url": "https://developer.hashicorp.com/terraform/language/tests/mocking",
+   "title": "Terraform provider mocking",
+   "summary": "mock_provider block (TF 1.7+): fake computed values, no credentials; override_during plan/apply."
+  },
+  {
+   "url": "https://devops-daily.com/posts/experimenting-locally-with-terraform",
+   "title": "Local Terraform experimentation (late 2026)",
+   "summary": "Emulator landscape: AWS Emulator (Nov 2026), Moto server mode, LocalStack token policy; mock_provider unit tests; init -backend=false for validate."
+  },
+  {
+   "url": "REPO:iacgenie-platform",
+   "title": "IaCGenie source (Q1 ground truth)",
+   "summary": "projects.cm_tool election (migration 019) \u2192 routers/pipeline.py resolve \u2192 pipeline_engine DAG edges \u2192 ApplyAgent routing \u2192 CmStageAgent converge/verify \u2192 cm_runner pinned-image argv tables \u2192 cm_inventory tfstate-outputs\u2192inventory handoff; FIX-CM-CHEF-CLI-GAP-REPORT (inspec/knife absent from cm-chef image); GENERATOR_TOFU_FLOW_SPEC (fmt/init/validate/plan/apply rail, SIMULATED badge slots); TOFU_VERIFY_LOOP_PLAN \u00a76 (Floci profiles floci-native/transform/plan-only)."
+  }
+ ]
+}

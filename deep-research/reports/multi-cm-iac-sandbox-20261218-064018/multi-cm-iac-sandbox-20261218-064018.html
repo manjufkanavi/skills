@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-CM IaC Architecture — Terraform × Ansible/Chef/Puppet</title>
+<style>
+:root { --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --accent2:#3fb950; --warn:#d29922; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+.wrap { max-width:900px; margin:0 auto; padding:48px 24px 96px; }
+h1 { font-size:1.9em; line-height:1.25; background:linear-gradient(90deg,#58a6ff,#3fb950); -webkit-background-clip:text; background-clip:text; color:transparent; margin:0 0 8px; }
+h2 { font-size:1.35em; margin:2.2em 0 0.6em; padding-bottom:6px; border-bottom:1px solid var(--border); color:var(--accent); }
+h3 { font-size:1.1em; margin:1.6em 0 0.5em; color:var(--text); }
+p, li { color:var(--text); }
+strong { color:#fff; }
+code { background:var(--panel); border:1px solid var(--border); border-radius:4px; padding:1px 5px; font:0.85em/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; color:#79c0ff; }
+pre { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; }
+pre code { border:none; padding:0; background:none; }
+table { border-collapse:collapse; width:100%; margin:14px 0; font-size:0.92em; }
+th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:var(--panel); color:var(--accent); }
+tr:nth-child(even) td { background:rgba(22,27,34,0.5); }
+blockquote { border-left:3px solid var(--accent2); margin:1em 0; padding:0.4em 1em; color:var(--muted); }
+hr { border:none; border-top:1px solid var(--border); margin:2.5em 0; }
+a { color:var(--accent); }
+.meta { color:var(--muted); font-size:0.9em; margin-bottom:2em; }
+</style></head>
+<body><div class="wrap">
+<h1>Multi-CM IaC Architecture: Terraform × Ansible/Chef/Puppet — Composition, Simulation Sandboxes, and fmt/init/deploy Equivalents</h1>
+<p><strong>Date:</strong> 2026-12-18 · <strong>Method:</strong> source-code analysis of <code>iacgenie-platform</code> (main) + web research (official docs preferred, cross-checked) · <strong>Context:</strong> IaCGenie generation pipeline + simulated deploy already working for Terraform/OpenTofu on AWS.</p>
+<hr />
+<h2>1. Q1 — How does the LLM decide which tool (Ansible/Chef/Puppet) to use? (source-code answer)</h2>
+<p><strong>It doesn't. Tool choice is deterministic and human-elected; the LLM never picks a configuration manager.</strong> Evidence from the repo:</p>
+<ul>
+<li><strong>Election lives on the project row.</strong> Migration <code>019_projects_cm_tool.py</code> adds <code>projects.cm_tool VARCHAR NOT NULL DEFAULT 'none'</code> with a CHECK constraint pinned to <code>'none' | 'ansible' | 'chef' | 'puppet'</code>. The migration docstring is explicit: <em>"That decision belongs to the project, not to the pipeline invocation… an operator who picks ansible for a project expects every later deploy to converge it."</em> The user sets this in project settings; the vocabulary is deliberately duplicated at both the DB and API boundaries so typos fail loudly.</li>
+<li><strong>The pipeline reads it, not an agent.</strong> <code>routers/pipeline.py::_resolve_project_cm_tool()</code> runs <code>SELECT cm_tool FROM projects WHERE id = %(project_id)s</code> at <code>POST /start</code> and passes it into <code>PipelineEngine.start_pipeline(cm_tool=...)</code>. Every degradation path (no DB, unknown project, pre-migration column) resolves to <code>'none'</code> — CM stages are <em>skipped</em>, never guessed. An unsupported value raises HTTP 422 <code>UNSUPPORTED_CM_TOOL</code>.</li>
+<li><strong>Routing is a static DAG edge.</strong> <code>pipeline_engine.py</code> maps <code>CONFIGURE → CmStageAgent("converge")</code> and <code>VERIFY → CmStageAgent("verify")</code>. <code>ApplyAgent.execute()</code> ends with: <code>next_phase = CONFIGURE if state.cm_tool != "none" else COMPLETE</code>. <code>CmStageAgent.initialize()</code> refuses to run without a real elected <code>cm_tool</code> (defence in depth).</li>
+<li><strong>The LLM's actual job is HCL only.</strong> <code>GeneratorAgent._generate_hcl_code()</code> calls <code>ai_service.generate_infrastructure(prompt, provider, ...)</code> and validates output with <code>tofu fmt -check</code>. Grep confirms <code>services/ai_service.py</code> contains <strong>zero</strong> mentions of ansible/chef/puppet — the model has no tool-selection surface at all. The LLM re-enters only in the <em>repair loop</em> ("Fix with AI" pre-fills the prompt bar with stage diagnostics; budget 3 attempts/stage).</li>
+<li><strong>Execution is deterministic argv in pinned containers.</strong> <code>services/cm_runner.py</code> (<code>SUPPORTED_CM_TYPES = ("ansible","chef","puppet")</code>) builds argv lists per tool+mode — no shell, ever:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>tool</th>
+<th>converge (mutating)</th>
+<th>verify (look-only)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ansible</td>
+<td><code>ansible-playbook site.yml -i inventory.ini</code></td>
+<td><code>ansible-playbook site.yml -i inventory.ini --check --diff</code></td>
+</tr>
+<tr>
+<td>chef</td>
+<td><code>chef-client --once --json-attributes attributes.json</code></td>
+<td><code>inspec exec profiles</code> <em>(preflight — see gap below)</em></td>
+</tr>
+<tr>
+<td>puppet</td>
+<td><code>bolt plan run iacgenie_configure</code></td>
+<td><code>bolt plan show --noop</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The Terraform→CM handoff is code, not conversation.</strong> <code>services/cm_inventory.py::extract_outputs()</code> reads the applied stack's <code>terraform.tfstate</code> outputs; <code>build_inventory()</code> translates them into <code>{"hosts": [...]}</code>; <code>CmStageAgent</code> writes that inventory onto the binding <em>before</em> the container starts, so the workspace always reflects what was actually deployed. Playbook bodies can be pulled from Gitea (<code>_apply_remote_playbook</code>) — again a configured fetch, not an LLM choice.</li>
+<li><strong>Known capability gaps are policed, not papered over.</strong> <code>docs/FIX-CM-CHEF-CLI-GAP-REPORT.md</code>: the pinned <code>cm-chef:1.0.0</code> image bundles <code>chef-client/chef-apply/cookstyle/ohai</code> but <strong>not</strong> <code>inspec</code> or <code>knife</code> (chef 19.x removed knife — chef/chef#15847; inspec 7 gems ship no executable). <code>cm_runner.IMAGE_BUNDLED_PROGRAMS</code> is the empirical "reality table"; policy (<code>ARGV_ALLOWLIST</code>) and reality are separate tables, and a missing CLI fails <em>before</em> spawn with HTTP 409 <code>CLI_UNAVAILABLE</code> instead of an opaque in-container exec error. Puppet's image likewise lacks <code>librarian-puppet</code>.</li>
+</ul>
+<p><strong>Implication for "deploy nginx inside an EC2":</strong> the LLM generates the OpenTofu code that creates the EC2 instance; whether nginx is then installed by Ansible/Chef/Puppet was decided earlier by the human on the project row. If you want the LLM to <em>recommend</em> a tool, that is a new feature (e.g. a clarify-agent question that writes <code>projects.cm_tool</code>), not something the current pipeline does.</p>
+<hr />
+<h2>2. Q2 — Can Terraform + Ansible + Chef + Puppet work together as a single IaC code?</h2>
+<p><strong>Short answer: not as one language or one file — but yes as one repository, one pipeline, and one contract. That composition is the industry standard, and HashiCorp itself killed the "single file" option.</strong></p>
+<h3>What died: vendor provisioners inside Terraform</h3>
+<p>Terraform once shipped first-class <code>chef</code>, <code>puppet</code>, <code>salt-masterless</code> and <code>habitat</code> provisioners. They were deprecated in 0.13.4 and <strong>removed in 0.15.0</strong> (HashiCorp docs still carry the removal warning; Scalr's guide confirms the same list). Reason: they coupled lifecycles, produced opaque failures, and taint resources when a playbook failed. OpenTofu inherited the same posture — provisioners are documented as "a last resort". So modern TF/OpenTofu code should <em>never</em> embed Chef/Puppet/Ansible calls; it should expose data for them.</p>
+<h3>The five surviving integration patterns (Kestra/Scalr/HashiCorp sources agree)</h3>
+<ol>
+<li><strong><code>local-exec</code>/<code>remote-exec</code>/<code>null_resource</code> bootstrap</strong> — TF creates the VM, then SSHes in to install/converge the CM agent (<code>knife bootstrap …</code>, <code>chef-client -z</code>, <code>ansible-playbook …</code>). Works for demos and single machines; couples lifecycles, no separate logs/retries, config only runs at creation.</li>
+<li><strong>Dynamic inventory from TF outputs (the recommended handoff)</strong> — TF renders <code>inventory.ini</code> via <code>templatefile()</code> from <code>aws_instance.web[*].private_ip</code>, or Ansible reads state through the <code>cloud.terraform</code> inventory plugin, or cloud plugins (<code>aws_ec2</code>) discover hosts by tags TF applied. Clean data handoff; each tool stays independent. <em>This solves data, not sequencing.</em></li>
+<li><strong>Ansible drives Terraform</strong> — <code>community.general.terraform</code> module runs <code>terraform apply</code> from a playbook. Good for Ansible-first teams; TF errors surface through a module wrapper.</li>
+<li><strong>CI/CD stage pipeline</strong> — one job per tool (<code>terraform apply</code> → artifact → <code>ansible-playbook</code>), inventory passed between jobs. Weak on approvals, schedules, Day-2 ops.</li>
+<li><strong>Orchestrator platform</strong> — Kestra/Scalr/Argo-style engines sequence the tools as tasks in their own containers and pass outputs between them. One more platform to operate, but it handles requests, approvals and Day-2.</li>
+</ol>
+<h3>Chef and Puppet sides confirm the same contract</h3>
+<ul>
+<li>Chef docs ("Chef and Terraform"): the chef provisioner is deprecated/removed; use <code>remote-exec</code> to install the client + <code>chef-client -z</code>, or <code>local-exec</code> + <code>knife bootstrap</code> against TF outputs; the (separate) Chef <em>provider</em> manages Chef Server objects (nodes, data bags) from TF.</li>
+<li>Puppet: identical story — provisioner removed in 0.15; bootstrap agents via generic provisioners or Bolt after TF exposes IPs.</li>
+</ul>
+<h3>Why "single IaC code" in one language is the wrong goal</h3>
+<p>Provisioning (declarative desired-state of <em>resources</em>, with remote state + plan/apply gating) and configuration (imperative-ish convergence of <em>software inside</em> those resources) have different state models, idempotency semantics and failure modes. Unifying languages exist (Pulumi components can shell out to Ansible; CDK/Crossplane wrap cloud APIs) but they either lose native CM semantics or add an abstraction tax. The mature consensus — and what IaCGenie already implements — is <strong>separation of concerns with a typed handoff</strong>: TF state outputs → inventory/attributes/nodes file → CM converge. IaCGenie's <code>cm_inventory.extract_outputs() → build_inventory() → ansible inventory.ini / chef attributes.json / bolt inventory.json</code> is exactly pattern #2, productized.</p>
+<hr />
+<h2>3. Q3 — Ways to generate code and deploy it in a simulated sandbox (Floci-class)</h2>
+<p>Four composable layers; IaCGenie already runs layers A+B+C for the tofu leg.</p>
+<h3>Layer A — Cloud API emulation (the Floci layer)</h3>
+<p><strong>Floci</strong> (<code>floci/floci</code> Docker image, port 4566) is a free, open-source local AWS emulator: drop-in LocalStack replacement (same port convention), any dummy credentials (<code>test/test/us-east-1</code>), published compatibility-tested against <strong>OpenTofu 1.9+, Terraform 1.10+, CDK v2</strong> (2,576 compat tests across 5 SDKs + 3 IaC tools). Notable: services that need fidelity (Lambda, RDS, ElastiCache, ECS, EC2…) run on <strong>real Docker containers</strong> underneath rather than shallow mocks; storage modes <code>memory|persistent|hybrid|wal</code>; multi-account isolation; sibling emulators <code>floci-az</code> (4577), <code>floci-gcp</code> (4588), <code>floci-oci</code> (4599). Point IaC at it two ways:
+- provider <code>endpoints {}</code> overrides + <code>skip_credentials_validation/skip_requesting_account_id/s3_use_path_style</code> (the "transform profile" trick), or
+- <code>AWS_ENDPOINT_URL=http://localhost:4566</code> env (newer SDK/provider convention).</p>
+<p>Alternatives in the same class: <strong>LocalStack</strong> (widest coverage, token required since Mar 2026, free tier non-commercial), <strong>Moto</strong> (Python, in-process or server mode, zero sign-up), <strong>AWS Emulator</strong> (released by AWS Nov 2026). LocalStack's <code>lstk terraform</code> wrapper demonstrates the canonical override mechanism: it writes a temporary <code>localstack_providers_override.tf</code> — precisely IaCGenie's <code>transform</code> simulation profile design.</p>
+<h3>Layer B — Provider mocking (no emulator at all)</h3>
+<p><code>terraform test</code> + <code>mock_provider "aws" {}</code> (TF/OpenTofu 1.7+) generates fake values for computed attributes — module logic unit-tests with zero credentials and zero network. Cheapest possible sandbox; proves structure, not AWS acceptance. Pair with Layer A for integration fidelity.</p>
+<h3>Layer C — Execution sandbox for the generated code itself</h3>
+<ul>
+<li><strong>Per-session workspace dirs</strong> + delta-uploaded buffers (IaCGenie's <code>useTofuStages</code> FNV-1a delta flush) so server truth can't be clobbered.</li>
+<li><strong>Pinned runner containers</strong>: argv-only <code>docker run --rm -v &lt;ws&gt;:/workspace -w /workspace &lt;image&gt; …</code>, read-only rootfs except workspace, non-root, no docker socket, dropped caps, network segmented to registry + emulator only (IaCGenie §7 guardrails; cm_runner enforces argv allowlists + bundled-program manifest).</li>
+<li><strong>Stronger isolation for untrusted AI-generated code</strong>: gVisor (runsc), Firecracker microVMs, or E2B-style sandbox services; Dagger pipelines for reproducible fmt/validate/test stages in isolated containers.</li>
+</ul>
+<h3>Layer D — Simulating the <em>configuration management</em> leg (the part Floci does NOT cover)</h3>
+<p>Floci emulates cloud APIs; it says nothing about nginx-installed-inside-an-EC2. For the CM leg you simulate the <em>node</em>:
+- <strong>Ansible:</strong> <code>molecule</code> (docker/podman drivers, scenario matrix, testinfra/InSpec verification) is the canonical role-test sandbox; quick path is <code>ansible-playbook -c local</code> against a localhost container, plus <code>--check --diff</code> dry runs.
+- <strong>Chef:</strong> Test Kitchen + <strong>kitchen-dokken</strong> — official <code>chef/chef</code> images, commands via <code>docker exec</code> (no SSH), converge→verify→destroy in seconds, InSpec verifiers; <code>chef-client -z</code> (local mode, in-memory chef-zero server) and <code>chef-apply recipe.rb</code> for serverless convergence; <code>--why-run</code> for dry runs.
+- <strong>Puppet:</strong> <strong>Bolt</strong> plans/tasks/targets over SSH or PCP — target containers directly with an inventory.json; <code>puppet apply --noop</code> for single-node dry runs; <code>pdk</code> for dev scaffolding.
+- <strong>Full-stack topology:</strong> TF applies against Floci (cloud-shaped resources exist as API objects), while the CM leg converges real Docker containers standing in for "instances" (IaCGenie's cm_runner already does this — the container <em>is</em> the node). Lifecycle: apply → verify (query emulator/containers) → retain N hours → auto-destroy → archive artifacts; tag everything <code>iacgenie-{session_id}</code>; refuse apply unless <code>sim_target=floci</code>; no real credentials ever reach the runner; SIMULATED watermark everywhere.</p>
+<p><strong>Coverage honesty matters:</strong> Floci does not emulate everything (IaCGenie's own doc notes EKS/VPC/ELB-class gaps at the time of writing, though newer releases add Docker-backed EC2/ECS). Hence the three-profile strategy: <code>floci-native</code> (curated templates within coverage), <code>transform</code> (endpoint rewrite + honest "skipped (not emulated)" reporting), <code>plan-only</code> (full-fidelity plan, no apply — the safe default for unsupported resource classes).</p>
+<hr />
+<h2>4. Q4 — fmt / init / deploy equivalents for Ansible, Chef, Puppet</h2>
+<p>OpenTofu baseline (IaCGenie's current rail): <code>tofu fmt -recursive</code> → <code>tofu init -input=false</code> → <code>validate</code> → <code>plan -out=tfplan</code> → <code>apply -auto-approve</code> (+<code>destroy</code>). Mapped equivalents, verified against official docs:</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>OpenTofu</th>
+<th>Ansible</th>
+<th>Chef</th>
+<th>Puppet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>fmt</strong></td>
+<td><code>tofu fmt -recursive</code></td>
+<td><code>ansible-lint --fix</code> (reformats YAML + rule transforms; <code>write_list</code> controls which) — no standalone formatter exists</td>
+<td><code>cookstyle -a .</code> (RuboCop-based autocorrect; lint+fix in one tool)</td>
+<td>❌ none official — <code>puppet-lint</code> checks style but does <strong>not</strong> autocorrect; <code>puppet parser validate</code> for syntax</td>
+</tr>
+<tr>
+<td><strong>init</strong> (deps)</td>
+<td><code>tofu init</code> (providers/modules)</td>
+<td><code>ansible-galaxy install -r requirements.yml</code> (roles/collections; lockfile = requirements.yml)</td>
+<td><code>berks install</code> (Berksfile → <code>Berksfile.lock</code>) or <code>librarian-cheff</code>; policyfile <code>bundle</code></td>
+<td><code>r10k puppetfile install</code> (Puppetfile → modules/) or <code>librarian-puppet install</code> (<code>Puppetfile.lock</code>, transitive resolution — r10k does <strong>not</strong> resolve deps)</td>
+</tr>
+<tr>
+<td><strong>validate</strong></td>
+<td><code>tofu validate</code></td>
+<td><code>ansible-playbook --syntax-check site.yml</code> (also an unskippable ansible-lint rule)</td>
+<td><code>cookstyle .</code> (style/syntax/logic cops)</td>
+<td><code>puppet parser validate *.pp</code> (DSL syntax, no catalog compile); <code>r10k puppetfile check</code></td>
+</tr>
+<tr>
+<td><strong>plan / dry-run</strong></td>
+<td><code>tofu plan -out=tfplan</code></td>
+<td><code>ansible-playbook --check --diff</code> (approximate; many modules don't support check mode)</td>
+<td><code>chef-client --why-run</code> (why-run mode); InSpec <code>inspec exec profiles</code> preflight — chef has <strong>no true noop</strong></td>
+<td><code>puppet apply --noop</code> / <code>bolt plan show --noop</code> / <code>puppet agent --noop</code></td>
+</tr>
+<tr>
+<td><strong>deploy</strong></td>
+<td><code>tofu apply -auto-approve</code></td>
+<td><code>ansible-playbook site.yml -i inventory.ini</code> (+<code>ansible-navigator</code> TUI)</td>
+<td><code>chef-client --once --json-attributes attributes.json</code>; local mode <code>chef-client -z -o 'recipe[x]'</code>; <code>chef-apply r.rb</code>; agentless <code>chef-client -t TARGET</code>; <code>knife bootstrap</code> to register</td>
+<td><code>bolt plan run &lt;plan&gt;</code> / <code>puppet apply site.pp</code> / <code>puppet agent</code> (pull from master); <code>bolt task run</code> ad-hoc</td>
+</tr>
+</tbody>
+</table>
+<h3>Platform caveats found in-repo (they constrain what IaCGenie can offer today)</h3>
+<ul>
+<li><strong>Chef verify gap:</strong> the pinned <code>cm-chef:1.0.0</code> image cannot run <code>inspec exec</code> (no executable) → the platform returns 409 <code>CLI_UNAVAILABLE</code> instead of faking a preview. Practical dry-run inside that image: <strong><code>chef-client --why-run</code></strong> (ships with chef-client, no extra CLI needed). BYO-mount remains the documented path for inspec/knife.</li>
+<li><strong>Puppet init gap:</strong> <code>librarian-puppet</code> is allowlisted by policy but absent from <code>puppet-agent:1.x</code> image → use <code>r10k puppetfile install</code> (bundle r10k) or pre-bake modules into the image.</li>
+<li><strong>Ansible is the cleanest fit:</strong> all four allowlisted CLIs (<code>ansible-playbook</code>, <code>ansible</code>, <code>ansible-lint</code>, <code>ansible-galaxy</code>) are present in its pinned image — a full fmt/lint/init/check/deploy rail is implementable today with zero image changes.</li>
+<li><strong>No CM tool has a real "plan" object.</strong> Only Ansible (<code>--check</code>) and Puppet (<code>--noop</code>) approximate it; chef's why-run reports intent but produces no reviewable plan artifact with sha binding. If IaCGenie wants plan-approval gates (sha256-bound, like the tofu rail) for CM tools, the honest design is: ansible <code>--check --diff --stdout-callback</code> JSON → diff artifact; puppet <code>--noop</code>/<code>--show_diff</code> JSON → diff artifact; chef why-run log → advisory-only, labeled "not a plan".</li>
+</ul>
+<hr />
+<h2>5. Recommendations for IaCGenie (senior-architect view)</h2>
+<ol>
+<li><strong>Keep tool election human</strong> (<code>projects.cm_tool</code>) — it's auditable and typo-proof. If LLM guidance is wanted, add a clarify-agent question whose <em>answer</em> writes the column; never let the model choose at deploy time.</li>
+<li><strong>Add a per-CM stage rail mirroring the tofu rail</strong>, using only bundled CLIs: ansible → <code>ansible-lint --fix</code> / <code>galaxy install</code> / <code>--syntax-check</code> / <code>--check --diff</code> / <code>ansible-playbook</code>; chef → <code>cookstyle -a</code> / <code>berks install</code> / <code>chef-client --why-run</code> / <code>chef-client --once</code>; puppet → <code>puppet parser validate</code> + <code>puppet-lint</code> / <code>r10k puppetfile install</code> / <code>bolt plan show --noop</code> / <code>bolt plan run</code>. Extend <code>IMAGE_BUNDLED_PROGRAMS</code>-style reality checks before each new argv.</li>
+<li><strong>Simulate the CM leg with containers-as-nodes</strong> (already the architecture): molecule/dokken-style ephemeral containers, <code>--check/--why-run/--noop</code> as the "plan" chips, Floci for the cloud-API side. Keep the three simulation profiles and the SIMULATED watermark discipline.</li>
+<li><strong>Never resurrect vendor provisioners.</strong> The handoff stays TF-state-outputs → inventory (pattern #2). It's the only pattern that survives re-runs, retries and Day-2 drift.</li>
+</ol>
+<hr />
+<h2>6. References (top sources)</h2>
+<ol>
+<li>IaCGenie source: <code>platform/backend/migrations/versions/019_projects_cm_tool.py</code>, <code>routers/pipeline.py</code>, <code>agents/cm_stage_agent.py</code>, <code>agents/apply_agent.py</code>, <code>services/cm_runner.py</code>, <code>services/cm_inventory.py</code>, <code>docs/FIX-CM-CHEF-CLI-GAP-REPORT.md</code>, <code>docs/GENERATOR_TOFU_FLOW_SPEC.md</code>, <code>docs/TOFU_VERIFY_LOOP_PLAN.md</code></li>
+<li>Floci — repo + docs: github.com/floci-io/floci (emulator family, :4566, Docker-backed services, compat tests), floci.io quick-start</li>
+<li>HashiCorp — Terraform fmt/validate command docs; provisioner removal warnings (chef/puppet provisioners, 0.13.4 deprecated → 0.15.0 removed); terraform-integrate-ansible-automation-platform validated pattern</li>
+<li>Chef docs — docs.chef.io/client/18/integrations/terraform ("Chef and Terraform"), ctl_chef_client (local mode, why-run), agentless mode (<code>-t</code>), cookstyle (<code>-a</code> autocorrect), berkshelf (<code>berks install</code>), knife bootstrap, kitchen-dokken (kitchen.ci)</li>
+<li>Puppet — help.puppet.com <code>puppet parser</code> man page; puppetlabs.github.io/puppet-lint; r10k Puppetfile docs; voxpupuli/librarian-puppet README; PE code-manager/Puppetfile docs</li>
+<li>Ansible — docs.ansible.com lint autofix (<code>--fix</code>, write_list) + syntax-check rule; ansible-galaxy requirements.yml</li>
+<li>Kestra/Scalr guides — "five ways to use Terraform and Ansible together"; provisioner-as-last-resort analyses</li>
+<li>LocalStack blog — Terraform tests framework + <code>lstk terraform</code> override mechanism; aws-samples/localstack-terraform-test; HashiCorp terraform mocking docs (<code>mock_provider</code>, 1.7+)</li>
+<li>devops-daily — late-2026 local emulator landscape (AWS Emulator Nov 2026, Moto server mode, LocalStack token policy)</li>
+</ol>
+<hr><p class="meta">Generated 2026-12-18 · deep-research run <code>multi-cm-iac-sandbox-20261218-064018</code> · sources: iacgenie-platform source code + official vendor docs (Floci, HashiCorp, Chef, Puppet, Ansible, LocalStack)</p>
+</div></body></html>

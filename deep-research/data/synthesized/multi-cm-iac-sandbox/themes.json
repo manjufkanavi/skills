@@ -1,0 +1,71 @@
+{
+ "slug": "multi-cm-iac-sandbox",
+ "clusters": [
+  {
+   "theme": "tool-election-is-human-not-llm",
+   "evidence": [
+    "projects.cm_tool CHECK-constrained column",
+    "_resolve_project_cm_tool SQL at pipeline start",
+    "zero CM mentions in ai_service.py"
+   ],
+   "sources": [
+    "repo:migrations/019",
+    "repo:routers/pipeline.py"
+   ]
+  },
+  {
+   "theme": "tf-cm-composition-via-state-handoff",
+   "evidence": [
+    "vendor provisioners removed TF 0.15",
+    "inventory-from-outputs is recommended pattern",
+    "cm_inventory extract_outputs\u2192build_inventory already implements it"
+   ],
+   "sources": [
+    "hashicorp provisioner docs",
+    "kestra.io",
+    "scalr.com",
+    "docs.chef.io"
+   ]
+  },
+  {
+   "theme": "simulation-layers",
+   "evidence": [
+    "Floci emulates cloud APIs (:4566, drop-in LocalStack)",
+    "mock_provider mocks without emulator",
+    "containers-as-nodes simulate the CM leg (molecule/dokken/bolt targets)"
+   ],
+   "sources": [
+    "floci-io/floci",
+    "hashicorp mocking docs",
+    "kitchen.ci",
+    "iac.goffinet.org molecule"
+   ]
+  },
+  {
+   "theme": "cm-command-equivalents",
+   "evidence": [
+    "ansible-lint --fix / galaxy install / --syntax-check / --check --diff / ansible-playbook",
+    "cookstyle -a / berks install / why-run (no true noop) / chef-client --once",
+    "puppet-lint+parser validate / r10k|librarian-puppet install / --noop / bolt plan run"
+   ],
+   "sources": [
+    "docs.ansible.com",
+    "docs.chef.io",
+    "help.puppet.com",
+    "puppetlabs.github.io"
+   ]
+  },
+  {
+   "theme": "cli-gap-discipline",
+   "evidence": [
+    "cm-chef image lacks inspec/knife \u2192 409 CLI_UNAVAILABLE before spawn",
+    "policy table vs IMAGE_BUNDLED_PROGRAMS reality table",
+    "puppet image lacks librarian-puppet"
+   ],
+   "sources": [
+    "repo:FIX-CM-CHEF-CLI-GAP-REPORT.md",
+    "repo:services/cm_runner.py"
+   ]
+  }
+ ]
+}
