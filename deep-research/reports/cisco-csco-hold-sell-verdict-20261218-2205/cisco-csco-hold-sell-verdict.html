@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cisco (CSCO) — Hold or Sell? Deep Analysis · Dec 18, 2026</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --border:#30363d;
+    --text:#e6edf3; --muted:#8b949e; --blue:#58a6ff; --green:#3fb950;
+    --red:#f85149; --amber:#d29922; --purple:#bc8cff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;font-size:15px}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:26px;line-height:1.3;margin-bottom:6px}
+  h2{font-size:19px;margin:38px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border);color:var(--blue)}
+  h3{font-size:16px;margin:22px 0 10px;color:var(--text)}
+  p{margin-bottom:10px}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+  a{color:var(--blue);text-decoration:none}
+  /* header */
+  .hdr{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#161b22 0%,#131a2b 100%);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:18px}
+  .ticker{font-size:13px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+  .price{font-size:34px;font-weight:700}
+  .chg{color:var(--green);font-weight:600;font-size:16px}
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-left:6px;vertical-align:middle}
+  .b-ath{background:rgba(188,140,255,.15);color:var(--purple);border:1px solid rgba(188,140,255,.4)}
+  .b-live{background:rgba(63,185,80,.12);color:var(--green);border:1px solid rgba(63,185,80,.4)}
+  /* verdict */
+  .verdict{background:linear-gradient(135deg,rgba(63,185,80,.10),rgba(210,169,34,.08));border:1px solid rgba(63,185,80,.45);border-radius:14px;padding:22px;margin-bottom:18px}
+  .verdict .v-title{font-size:21px;font-weight:800;color:var(--green);margin-bottom:8px}
+  .verdict .v-sub{font-size:15px;margin-bottom:12px}
+  .v-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+  .v-cell{background:rgba(13,17,23,.55);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+  .v-cell .k{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .v-cell .val{font-size:16px;font-weight:700;margin-top:2px}
+  /* stat cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:13px 14px}
+  .card .k{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .card .val{font-size:19px;font-weight:700;margin-top:3px}
+  .card .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .g{color:var(--green)}.r{color:var(--red)}.a{color:var(--amber)}.bl{color:var(--blue)}.pu{color:var(--purple)}
+  /* tables */
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;background:var(--panel);border-radius:10px;overflow:hidden}
+  th{background:var(--panel2);color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.7px;text-align:left;padding:9px 12px;border-bottom:1px solid var(--border)}
+  td{padding:9px 12px;border-bottom:1px solid #21262d;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tbl-note{font-size:12px;color:var(--muted);margin-top:-6px;margin-bottom:14px}
+  /* timeline */
+  .tl{border-left:2px solid var(--border);margin:14px 0 14px 8px;padding-left:20px}
+  .tl-item{position:relative;margin-bottom:16px}
+  .tl-item::before{content:"";position:absolute;left:-26px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--blue);border:2px solid var(--bg)}
+  .tl-item.hot::before{background:var(--purple)}
+  .tl-date{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.5px}
+  .tl-body{font-size:14px}
+  /* callouts */
+  .callout{border-radius:12px;padding:14px 16px;margin:14px 0;border:1px solid}
+  .c-red{background:rgba(248,81,73,.07);border-color:rgba(248,81,73,.4)}
+  .c-amber{background:rgba(210,169,34,.07);border-color:rgba(210,169,34,.4)}
+  .c-green{background:rgba(63,185,80,.07);border-color:rgba(63,185,80,.4)}
+  .c-blue{background:rgba(88,166,255,.07);border-color:rgba(88,166,255,.4)}
+  .callout .t{font-weight:700;margin-bottom:6px}
+  /* two-col */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  @media(max-width:720px){.cols{grid-template-columns:1fr}}
+  .col-bull{background:rgba(63,185,80,.05);border:1px solid rgba(63,185,80,.3);border-radius:12px;padding:16px}
+  .col-bear{background:rgba(248,81,73,.05);border:1px solid rgba(248,81,73,.3);border-radius:12px;padding:16px}
+  .col-bull h3{color:var(--green)}.col-bear h3{color:var(--red)}
+  ul{margin:6px 0 10px 20px}
+  li{margin-bottom:7px}
+  ol{margin:6px 0 10px 20px}
+  ol li{margin-bottom:9px}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:5px;letter-spacing:.5px;vertical-align:middle}
+  .tag-c{background:rgba(63,185,80,.15);color:var(--green)}
+  .tag-r{background:rgba(210,169,34,.15);color:var(--amber)}
+  .bar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;margin-top:6px}
+  .bar>div{height:100%}
+  .footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+  .src{columns:2;column-gap:24px;font-size:11.5px;color:var(--muted)}
+  .src li{margin-bottom:4px;break-inside:avoid}
+  @media(max-width:720px){.src{columns:1}}
+  .kbd{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HEADER ============ -->
+  <div class="hdr">
+    <div>
+      <div class="ticker">NASDAQ: CSCO · Cisco Systems, Inc.</div>
+      <div class="price">$131.82 <span class="chg">+5.3% today</span>
+        <span class="badge b-ath">★ ALL-TIME HIGH</span><span class="badge b-live">DEC 18, 2026 · MARKET OPEN</span>
+      </div>
+      <div class="muted small" style="margin-top:4px">Prior record $130.37 (set this week) · Dec 17 close $125.22 · 52-wk range $72.80 – $131.82 · Mkt cap ~$520B</div>
+    </div>
+    <div style="text-align:right">
+      <div class="muted small">DEEP ANALYSIS · HOLD vs SELL</div>
+      <div style="font-size:15px;font-weight:700">650-share position review</div>
+      <div class="muted small">Prepared Dec 18, 2026 · FX ₹92.30/USD</div>
+    </div>
+  </div>
+
+  <!-- ============ VERDICT ============ -->
+  <div class="verdict">
+    <div class="v-title">🟢 VERDICT: HOLD the core — TRIM ~20–25% into today's strength</div>
+    <div class="v-sub">Do <b>not</b> sell everything — the business is in its strongest fundamental phase in 15 years. Do <b>not</b> add at $130+ — the stock has outrun its 12-month fundamentals. Lock partial profits at the all-time high and keep the compounder.</div>
+    <div class="v-grid">
+      <div class="v-cell"><div class="k">Your position (650 sh)</div><div class="val">≈ $85,683 <span class="muted small">(₹79.1 L)</span></div></div>
+      <div class="v-cell"><div class="k">Recommended trim</div><div class="val a">130–162 shares → ~$17–21K</div></div>
+      <div class="v-cell"><div class="k">Core kept</div><div class="val g">488–520 shares</div></div>
+      <div class="v-cell"><div class="k">My 12-mo prob-weighted value</div><div class="val">~$128 <span class="muted small">(−2.6% vs now)</span></div></div>
+      <div class="v-cell"><div class="k">Confidence</div><div class="val">Med-high 2–3 yr · Low 12-mo</div></div>
+      <div class="v-cell"><div class="k">Protective level</div><div class="val r">Weekly close &lt; $112</div></div>
+    </div>
+  </div>
+
+  <!-- ============ POSITION SNAPSHOT ============ -->
+  <h2>1 · Position Snapshot</h2>
+  <div class="cards">
+    <div class="card"><div class="k">Shares</div><div class="val">650</div><div class="sub">≈ $85.7K / ₹79.1 lakh</div></div>
+    <div class="card"><div class="k">Gain vs 52-wk low</div><div class="val g">+81%</div><div class="sub">from $72.80 (Jan '26)</div></div>
+    <div class="card"><div class="k">YTD 2026</div><div class="val g">~+73%</div><div class="sub">from ~$76 open</div></div>
+    <div class="card"><div class="k">Dividend income</div><div class="val">$1,092/yr</div><div class="sub">~$819 after 25% US withholding</div></div>
+    <div class="card"><div class="k">Next dividend</div><div class="val">$0.42</div><div class="sub">ex Jan 4 · pay Jan 20, 2027</div></div>
+    <div class="card"><div class="k">Next earnings</div><div class="val">~Feb 10</div><div class="sub">Q2 FY27 report</div></div>
+  </div>
+  <div class="callout c-blue">
+    <div class="t">📍 The round trip that defines this stock</div>
+    Jan '26 low <b>$72.80</b> → June high <b>$129.38</b> (+77%) → AI-skepticism selloff to <b>~$94</b> by Nov 5 (−27.5%, including −7.6% the day Morgan Stanley downgraded it) → Q1 blowout + post-quantum-cryptography mandate + "networking supercycle" narrative → <b>new all-time highs Dec 17–18</b>. You are being offered a full-price exit from the second leg of that round trip — which is precisely when partial profit-taking earns its keep.
+  </div>
+
+  <!-- ============ WHY ATH ============ -->
+  <h2>2 · Why the Stock Is at an All-Time High — Catalyst Timeline</h2>
+  <div class="tl">
+    <div class="tl-item hot"><div class="tl-date">NOV 12, 2026 <span class="tag tag-c">CONFIRMED</span></div><div class="tl-body"><b>Q1 FY27 blowout:</b> revenue +24% to record $18.5B, non-GAAP EPS +40% to $1.40, record 37.8% operating margin. FY27 guide raised: revenue $74.8–75.8B (+19%), EPS $5.47–5.53 (+27%). Hyperscaler AI-infra guide doubled-path: $7.5B → <b>$9B</b>.</div></div>
+    <div class="tl-item"><div class="tl-date">NOV 13–17, 2026 <span class="tag tag-r">REPORTED</span></div><div class="tl-body">Initial −6.2% dip (Q2 guide sequentially lower; product orders decelerated 35%→21%), then reassessment — consensus FY27 EPS revised <b>$5.14 → $5.48</b> within a month. <b>HSBC upgrade to Buy</b> ($133 target): 16.1x CY27E vs sector median 20.3x; sees EPS +15%/yr through FY2031.</div></div>
+    <div class="tl-item hot"><div class="tl-date">DEC 2, 2026 <span class="tag tag-c">CONFIRMED</span></div><div class="tl-body"><b>NSA / CISA / White House directive:</b> "immediately accelerate" migration to post-quantum cryptography; new federal purchase requirements take effect <b>Jan 2027</b>. PQC runs through routers, switches, firewalls — Cisco's core business. Stock +7.5% Dec 3.</div></div>
+    <div class="tl-item"><div class="tl-date">DEC 2–8, 2026 <span class="tag tag-r">REPORTED</span></div><div class="tl-body">Thales Alenia Space orbit-AI partnership · Splunk SecOps on AWS · OpenAI "Shirudo" agentic-security project · Richard Sutton agentic-AI consortium (C$9M). Dec 8: +5.8%, most-active US stock by dollar volume; Barclays conference: "no hyperscaler pullback," five multi-year growth engines.</div></div>
+    <div class="tl-item"><div class="tl-date">DEC 9–18, 2026 <span class="tag tag-r">REPORTED</span></div><div class="tl-body">Morgan Stanley: quantum security + Wi-Fi 7 catalyzing replacement cycle; $40B+ campus switching base only ~10% through cycle. William Blair: best-positioned for PQC. Melius top-pick (Barron's). AGM Dec 15. Stock breaks $130.37 record → ~$131.8.</div></div>
+  </div>
+  <div class="callout c-amber">
+    <div class="t">⚠️ Read the composition of the melt-up</div>
+    The December leg is driven substantially by <b>sector rotation and narrative</b> (PQC mandate, AI-infra re-rating) — not new company financials. Narrative-driven moves partially mean-revert. That is the core argument for trimming <i>into</i> it rather than chasing or holding every share.
+  </div>
+
+  <!-- ============ FUNDAMENTALS ============ -->
+  <h2>3 · Fundamental Deep Dive</h2>
+
+  <h3>3.1 Q1 FY27 results <span class="tag tag-c">CONFIRMED — company release &amp; 10-Q</span></h3>
+  <table>
+    <tr><th>Metric</th><th class="num">Q1 FY27</th><th class="num">Q1 FY26</th><th class="num">Change</th></tr>
+    <tr><td>Revenue</td><td class="num"><b>$18.5B</b> (record)</td><td class="num">$14.9B</td><td class="num g"><b>+24%</b> — fastest in 15+ yrs</td></tr>
+    <tr><td>Product / Services revenue</td><td class="num">$14.7B / $3.85B</td><td class="num">—</td><td class="num g">+32% / +1%</td></tr>
+    <tr><td>GAAP EPS</td><td class="num"><b>$1.14</b> (record)</td><td class="num">$0.72</td><td class="num g">+58%</td></tr>
+    <tr><td>Non-GAAP EPS</td><td class="num"><b>$1.40</b> (record)</td><td class="num">$1.00</td><td class="num g">+40%</td></tr>
+    <tr><td>GAAP operating margin</td><td class="num">30.2%</td><td class="num">22.6%</td><td class="num g">+7.6 pts</td></tr>
+    <tr><td>Non-GAAP operating margin</td><td class="num"><b>37.8%</b> (record)</td><td class="num">—</td><td class="num g">record high</td></tr>
+    <tr><td>GAAP gross margin</td><td class="num">63.7%</td><td class="num">65.5%</td><td class="num r"><b>−1.8 pts ⚠</b></td></tr>
+    <tr><td>Non-GAAP gross margin</td><td class="num">65.6%</td><td class="num">68.1%</td><td class="num r">−2.5 pts ⚠</td></tr>
+    <tr><td>Operating cash flow</td><td class="num">$4.4B (record)</td><td class="num">$3.2B</td><td class="num g">+36%</td></tr>
+    <tr><td>RPO (total backlog)</td><td class="num">$46.2B</td><td class="num">—</td><td class="num g">+8%</td></tr>
+  </table>
+  <p class="tbl-note">By product: Networking $11.1B <b class="g">+43%</b> (93% of all revenue growth) · Security +7% · Collaboration +8% · Observability +2% (Splunk suite still declining). By geography: Americas +28% · EMEA +18% · APJC +21%. Orders: product +21% (+14% ex-hyperscalers); Nexus AI-DC switch orders <b class="g">+47%</b>; service-provider/cloud +47%; telco +20%; campus +14%. Q1 hyperscaler AI orders ~$1.3B — metric disclosure discontinued from Q1.</p>
+
+  <h3>3.2 The margin question — the real controversy</h3>
+  <p>The 10-Q is explicit about the gross-margin bridge: <span class="g">price increases +2.6 pts</span> · <span class="r">hardware/AI mix −4.2 pts</span> · <span class="r">productivity/memory costs −1.9 pts</span>. Translation: AI infrastructure revenue earns less per dollar than the software/enterprise mix it displaces, and memory-chip inflation persists through FY27. Adjusted gross margin has slid <b>68.7% (FY25) → 65.6% (Q1) → "just shy of 65%" guided (FY27)</b>.</p>
+  <div class="callout c-green">
+    <div class="t">✅ The counterweight: enormous operating leverage</div>
+    Opex fell $192M while revenue rose $3.6B — <b>62 cents of every incremental revenue dollar reached operating income</b>. Non-GAAP operating margin hit a record 37.8%; net income +59%. Even margin-dilutive AI revenue is adding absolute profit at an accelerating rate. The bear question isn't "is it profitable" — it's "does the multiple deserve to expand when the mix turns more hardware-like."
+  </div>
+
+  <h3>3.3 The balance-sheet bet nobody is pricing <span class="tag tag-c">CONFIRMED — 10-Q note 13</span></h3>
+  <table>
+    <tr><th>Exposure</th><th class="num">Oct 2026</th><th class="num">Jul 2026</th><th class="num">Oct 2025</th></tr>
+    <tr><td>Inventories</td><td class="num">$6.4B</td><td class="num">$5.7B</td><td class="num r">$3.4B (+88% YoY)</td></tr>
+    <tr><td>Inventory purchase commitments</td><td class="num"><b>$21.9B</b></td><td class="num">$17.2B</td><td class="num">$8.3B</td></tr>
+    <tr><td>— due beyond 1 year</td><td class="num">$5.4B</td><td class="num">$2.8B</td><td class="num r">$0.4B (12x YoY)</td></tr>
+    <tr><td>Deposits / advances</td><td class="num">$1.4B</td><td class="num">$1.1B</td><td class="num">$1.0B</td></tr>
+    <tr><td><b>Total supply-side exposure</b></td><td class="num"><b>$29.6B</b></td><td class="num">$24.0B</td><td class="num">$12.7B</td></tr>
+    <tr><td>Contracted product backlog (RPO)</td><td class="num">$23.4B</td><td class="num">$23.4B</td><td class="num">$21.9B</td></tr>
+  </table>
+  <p>Supply-side exposure now <b>exceeds contracted product backlog</b>. The delta is Cisco's own forecast of hyperscaler demand carried on its book. The 10-Q warns those orders "may sometimes be canceled," custom designs are "difficult to sell to alternate customers," and a demand slip could force <b>"material excess and obsolete" charges</b>. The reserve against above-forecast commitments is only <b>$351M</b>. Cisco is betting its balance sheet that the $9B AI guide arrives on schedule.</p>
+
+  <h3>3.4 FY26 recap &amp; capital returns <span class="tag tag-c">CONFIRMED — annual report / proxy</span></h3>
+  <ul>
+    <li>FY26: revenue $63.3B (+11.8%), net income $13.3B (+30%), non-GAAP EPS $4.33 (+14%), op margin 34.8% (+40 bps)</li>
+    <li>Returned <b>$12.7B = 99% of free cash flow</b>: $6.6B dividends + $6.1B buybacks; <b>15th consecutive</b> annual dividend increase</li>
+    <li>Q1 FY27 alone returned $3.7B ($1.7B div + $2.0B buybacks @ ~$112.38 avg); $6.1B authorization remaining</li>
+    <li>TTM FCF $13.7B (20.5% margin) · ROE 30.4% · ROIC 23.5% · interest coverage 12.2x · Altman Z 3.9 · Piotroski 7 — healthy, not distressed</li>
+    <li class="muted">Caveat: buying back at $112+ averages is poor timing if the stock mean-reverts; net share count shrinks only ~0.2%/yr after dilution</li>
+  </ul>
+
+  <!-- ============ GUIDANCE ============ -->
+  <h2>4 · FY27 Guidance (raised Nov 12) <span class="tag tag-c">CONFIRMED</span></h2>
+  <table>
+    <tr><th>Item</th><th>Guidance</th><th>Implied</th></tr>
+    <tr><td>Revenue</td><td><b>$74.8 – 75.8B</b></td><td class="g">+19% vs FY26 $63.3B</td></tr>
+    <tr><td>Non-GAAP EPS</td><td><b>$5.47 – 5.53</b></td><td class="g">+27% vs $4.33</td></tr>
+    <tr><td>GAAP EPS</td><td>$4.38 – 4.44</td><td>+~20%</td></tr>
+    <tr><td>Hyperscaler AI infra revenue</td><td><b>$9B</b> (raised from $7.5B)</td><td>&gt;2x FY26's ~$4B · ~12% of revenue but <b>~37% of growth</b></td></tr>
+    <tr><td>Q2 FY27</td><td>Rev $18.0–18.2B · EPS $1.34–1.36 · GM 65–66%</td><td class="a">⚠ sequentially lower revenue than Q1 — the sour note</td></tr>
+  </table>
+  <p class="tbl-note">CFO Patterson: growth to accelerate to 19% revenue / 27% EPS; supply secured for the raised guide "with room to exceed"; but flagged "tougher compares and a little bit less visibility" in H2.</p>
+
+  <!-- ============ VALUATION ============ -->
+  <h2>5 · Valuation — Is $131 Justified?</h2>
+  <div class="cards">
+    <div class="card"><div class="k">Trailing P/E</div><div class="val r">35.2x</div><div class="sub">vs 10-yr median ~15.6x · 5-yr median ~19.9x</div></div>
+    <div class="card"><div class="k">Forward P/E (FY27 guide)</div><div class="val a">~24x</div><div class="sub">vs 5-yr forward median ~19–20x</div></div>
+    <div class="card"><div class="k">PEG</div><div class="val">1.83</div><div class="sub">EPS growth forecast 3-yr ~14.9%</div></div>
+    <div class="card"><div class="k">FCF yield</div><div class="val">2.8%</div><div class="sub">P/FCF 36x · EV/EBITDA 24.6x</div></div>
+    <div class="card"><div class="k">Avg analyst target</div><div class="val r">$129.04</div><div class="sub">BELOW current price · range $109–160</div></div>
+    <div class="card"><div class="k">RSI (14-day)</div><div class="val r">76</div><div class="sub">overbought · +25% above 200-DMA ($105.57)</div></div>
+  </div>
+
+  <h3>Peer check — Cisco is the cheap AI-networking name</h3>
+  <table>
+    <tr><th></th><th class="num">CSCO</th><th class="num">ANET</th><th class="num">HPE</th><th class="num">Peer avg (fwd)</th></tr>
+    <tr><td>Forward P/E</td><td class="num g"><b>~20–24x</b></td><td class="num">34–42x</td><td class="num">~24x</td><td class="num">~44x</td></tr>
+    <tr><td>Trailing P/E</td><td class="num">31–35x</td><td class="num">50–55x</td><td class="num">~24x</td><td class="num">—</td></tr>
+    <tr><td>Latest-qtr revenue growth</td><td class="num g">+24%</td><td class="num g">+58%</td><td class="num">+31%</td><td class="num">—</td></tr>
+    <tr><td>Net margin</td><td class="num">~21–22%</td><td class="num">~39–40%</td><td class="num">~7%</td><td class="num">—</td></tr>
+    <tr><td>Dividend yield</td><td class="num">1.3%</td><td class="num">0%</td><td class="num">~2%</td><td class="num">—</td></tr>
+    <tr><td>Beta</td><td class="num">1.01</td><td class="num">1.60</td><td class="num">—</td><td class="num">—</td></tr>
+  </table>
+  <p class="tbl-note">Cisco trades at a discount to Arista because its growth is concentrated in a few buyers and its mix is shifting toward lower-margin hardware. Its moat is breadth: campus + data center + security + proprietary Silicon One silicon + pricing power (+2.6 pts this quarter; HSBC estimates pricing added ~7 pts to revenue growth).</p>
+
+  <h3>Analyst landscape (Dec 2026)</h3>
+  <ul>
+    <li>Consensus <b class="g">Buy</b> — 28 analysts: 15 Strong Buy / 3 Buy / 10 Hold / <b>0 Sell</b></li>
+    <li>Average target <b class="r">$129.04 — below the current price</b>; high $160, BofA $150, Rosenblatt $140, Evercore $130 (cut from $150 on Nov 24), low $109 (Barclays, Equal-Weight)</li>
+    <li><b>Six firms cut targets on Nov 13 despite the beat</b> (Citi 139→120, Wells 150→130, Rosenblatt 165→140, Truist 140→127, Piper 125→112, Barclays 123→109); Morgan Stanley downgraded Nov 5 ("AI expectations largely priced in")</li>
+    <li>When a stock exceeds consensus target right after a beat-and-raise, the marginal buyer is momentum, not fundamentals</li>
+  </ul>
+
+  <h3>My 12-month scenarios (your 650 shares)</h3>
+  <table>
+    <tr><th>Scenario</th><th class="num">Prob.</th><th class="num">Price</th><th class="num">Position value</th><th class="num">Return</th></tr>
+    <tr><td>🐂 <b>Bull</b> — supercycle delivers; PQC + campus refresh convert; 23–25x on FY28 ~$6.10 EPS</td><td class="num">30%</td><td class="num">$145–160</td><td class="num">$94K–104K</td><td class="num g">+10% to +21%</td></tr>
+    <tr><td>⚖️ <b>Base</b> — executes; margins stabilize ~65%; 20–22x on FY28</td><td class="num">45%</td><td class="num">$122–138</td><td class="num">$79K–90K</td><td class="num">−7% to +5%</td></tr>
+    <tr><td>🐻 <b>Bear</b> — AI capex digests / margin miss / recession; 16–18x on flat EPS</td><td class="num">25%</td><td class="num">$88–105</td><td class="num">$57K–68K</td><td class="num r">−33% to −20%</td></tr>
+    <tr><td><b>Probability-weighted</b></td><td class="num"></td><td class="num"><b>~$128</b></td><td class="num"><b>~$83.4K</b></td><td class="num a"><b>−2.6%</b></td></tr>
+  </table>
+  <div class="callout c-amber">
+    <div class="t">🎯 The mathematical core of the verdict</div>
+    Expected 12-month return at $131.8 ≈ <b>zero</b>, with a fat left tail (bear −33% outweighs bull +21%). Over <b>2–3 years</b>, if the $9B AI guide compounds and EPS grows ~15%/yr (HSBC's model through FY2031), today's price looks reasonable. Hence: <b>trim the 12-month froth, keep the multi-year compounder.</b>
+  </div>
+
+  <!-- ============ BULL vs BEAR ============ -->
+  <h2>6 · Bull vs Bear — The Cases Side by Side</h2>
+  <div class="cols">
+    <div class="col-bull">
+      <h3>🐂 BULL CASE</h3>
+      <ul>
+        <li>Fastest revenue/EPS growth in 15+ years; guidance raised; consensus FY27 EPS up 7% in one month post-print</li>
+        <li>AI infra $9B FY27 guide (&gt;2x FY26); 18 design wins in 5 quarters; Nexus AI orders +47%; Silicon One silicon at the frontier</li>
+        <li>Campus refresh: $40B+ install base, only ~10% penetrated; Wi-Fi 7; orders +14% even ex-hyperscalers</li>
+        <li>PQC mandate: NSA/CISA directive + federal purchase rules from Jan 2027 force router/switch/firewall upgrades</li>
+        <li>Record margins &amp; operating leverage: 62% of incremental revenue drops to operating income; record $4.4B OCF</li>
+        <li>Cash machine: $13.7B TTM FCF, $12.7B returned in FY26, 15 yrs dividend growth, $6.1B buyback authorization left</li>
+        <li>Cheapest AI-networking name on forward earnings (20–24x vs ANET 34–42x); consensus still Buy; high targets $150–160</li>
+      </ul>
+    </div>
+    <div class="col-bear">
+      <h3>🐻 BEAR CASE</h3>
+      <ul>
+        <li>Trailing P/E 35x = 2.3x its 10-yr median multiple; stock above average analyst target; RSI 76; +24% in 30 days</li>
+        <li>Gross-margin erosion: 68.7% → 65.6% → "just shy of 65%" guided; memory costs persist through FY27</li>
+        <li>$29.6B supply commitments vs $23.4B contracted backlog; $351M reserve; orders cancellable "with limited notice"; concentration language tightened to "increasingly concentrated"</li>
+        <li>Q2 guide sequentially lower; product orders decelerated 35% → 21%; AI-order metric disclosure discontinued</li>
+        <li>AI capex ultimately rests on loss-making OpenAI/Anthropic spend (Light Reading: "coming AI bust" risk); John Chambers: "recession is a realistic possibility" in 2027</li>
+        <li>Splunk ($28B) underdelivering: subscriptions +2.3%, observability declining; buybacks at $112+ = poor timing</li>
+        <li>Dot-com rhyme: AI demand may be pulled-forward capex — Cisco took ~20–25 years to recover its last infrastructure boom</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ============ REASONING ============ -->
+  <h2>7 · Verdict Reasoning — Why "Hold + Trim" and Nothing Else</h2>
+  <ol>
+    <li><b>The fundamental story is real, not just momentum.</b> Unlike most all-time-high stories, estimates are being revised <i>up</i> (FY27 EPS consensus $5.14→$5.48; HSBC raised FY27–29 EPS 8–18%). Selling 100% of a business entering its strongest growth phase in 15 years — with three identified multi-year demand engines (AI infra, campus refresh, PQC) — means selling the compounder at its moment of maximum fundamental acceleration.</li>
+    <li><b>But price has outrun 12-month fundamentals.</b> Above consensus target ($129), +25% over the 200-day MA, RSI 76, +24% in 30 days on narrative catalysts rather than new company financials. Probability-weighted value ~$128 &lt; $131.8. Trimming 20–25% converts paper froth into realized gains without abandoning the thesis.</li>
+    <li><b>The risks are specific and monitorable</b> — margin trajectory, the $29.6B commitment book vs cancellable hyperscaler orders, H2 visibility — not existential (Altman Z 3.9, coverage 12x, FCF $13.7B). Specific risks justify position-sizing discipline, not panic exits.</li>
+    <li><b>Concentration &amp; tax logic.</b> At ~$85.7K (₹79L): if CSCO exceeds 10–15% of your portfolio, trimming is portfolio management regardless of outlook. A partial sale also spreads capital-gains realization; a full exit crystallizes it all at once. <span class="muted">(For India-resident holders, foreign-equity gains carry their own holding-period classification — confirm with your tax advisor before any large sale.)</span></li>
+    <li><b>The dividend pays you to wait.</b> 1.27% yield, 15 consecutive years of increases, 44.8% payout ratio. The core position self-funds its own patience. Ex-date Jan 4, 2027.</li>
+  </ol>
+  <div class="callout c-blue">
+    <div class="t">🔁 What would flip the verdict</div>
+    <b>→ BUY/ADD:</b> a pullback toward <b>$105–112</b> (December breakout zone / 200-DMA area) with fundamentals intact.<br>
+    <b>→ SELL:</b> any kill criterion below triggers.
+  </div>
+
+  <!-- ============ ACTION PLAN ============ -->
+  <h2>8 · Action Plan</h2>
+  <div class="callout c-green">
+    <div class="t">✅ Execution — this week, into strength</div>
+    • Laddered limit sells for <b>130–162 shares (20–25%)</b> in the <span class="kbd">$130–136</span> zone → proceeds ~$17–21K (₹15.7–19.7L)<br>
+    • Keep <b>488–520 shares</b> as core; redeploy trim proceeds per your asset allocation (not necessarily back into CSCO)
+  </div>
+  <div class="callout c-amber">
+    <div class="t">🛡️ Protective rules — pick one and commit</div>
+    • <b>Trailing stop:</b> sell a further tranche on a weekly close below <span class="kbd">~$112</span> (Dec 3 breakout base / November congestion), or<br>
+    • <b>Event rule:</b> reassess fully after <b>Q2 FY27 earnings (~Feb 10, 2027)</b> — the first print that must show the $9B AI guide converting with gross margin ≥65%
+  </div>
+  <h3>Quarterly monitoring checklist (10-Q lines, priority order)</h3>
+  <ol>
+    <li>Purchase commitments vs product RPO — does the $29.6B-vs-$23.4B gap narrow or widen?</li>
+    <li>Excess-and-obsolete commitment reserve (now $351M) — a big jump means demand is slipping</li>
+    <li>Inventory trajectory — management said it will keep rising; verify it's matched by bookings</li>
+    <li>Non-GAAP gross margin holding ≥65%; memory-cost commentary</li>
+    <li>Hyperscaler AI revenue pacing toward $9B; watch Microsoft/Google/Amazon/Meta capex guides for "pullback" language</li>
+    <li>Security segment returning to double-digit growth (promised "within a couple of quarters")</li>
+  </ol>
+  <div class="callout c-red">
+    <div class="t">☠️ Kill criteria — convert HOLD → SELL (trim to ≤25% of original) if ANY triggers</div>
+    • A major hyperscaler announces capex digestion/cuts, or Cisco loses a marquee AI design win<br>
+    • Non-GAAP gross margin prints below 63% for two consecutive quarters<br>
+    • Any material excess-and-obsolete write-down disclosed<br>
+    • FY27 EPS guidance cut below $5.47, or a Q3 guide implying H2 revenue decline<br>
+    • Concentration worsens in the 10-Q again ("increasingly concentrated" → any customer crossing 10% disclosure)
+  </div>
+  <h3>Key dates ahead</h3>
+  <table>
+    <tr><th>Date</th><th>Event</th></tr>
+    <tr><td><b>Jan 4, 2027</b></td><td>Dividend ex-date ($0.42/sh; pay Jan 20) — ~$273 gross on 650 shares</td></tr>
+    <tr><td><b>Jan 2027</b></td><td>NSA/CISA federal post-quantum-cryptography purchase requirements take effect</td></tr>
+    <tr><td><b>~Feb 10, 2027</b></td><td>Q2 FY27 earnings — the proof-point quarter for the $9B AI guide &amp; margins</td></tr>
+    <tr><td>Jan (ongoing)</td><td>UBS / Barclays conference-season catalysts; analyst-target updates</td></tr>
+  </table>
+
+  <!-- ============ RISKS TO VERDICT ============ -->
+  <h2>9 · Risks to This Verdict (where I could be wrong)</h2>
+  <ul>
+    <li><b>Too cautious:</b> if the PQC + campus + AI triple cycle compounds exactly as management frames it ("very early stages of a multi-year networking supercycle"), the trimmed 20–25% underperforms hold-everything by ~$4–5K over 12 months. That is the accepted cost of insurance.</li>
+    <li><b>Too aggressive:</b> one bad hyperscaler capex print in Jan–Feb could gap the stock −15–20% (it fell −27.5% June→Nov); the trim protects ~$17–21K of that.</li>
+    <li><b>Model risk:</b> scenario probabilities are judgment, not science. The bear case assumes multiple compression that a genuine "AI infrastructure winner" re-rating would avoid — HSBC's 16.1x CY27E vs sector 20.3x is the bull's anchor, and GuruFocus's $82 "significantly overvalued" flag is a backward-looking model that misses inflections.</li>
+  </ul>
+
+  <!-- ============ FOOTER ============ -->
+  <div class="footer">
+    <p><b>DISCLAIMER:</b> Research synthesis for education — <b>not personalized financial advice</b>. The author is not a SEBI-registered or US investment advisor. Data compiled December 18, 2026 from public sources (prices intraday, will move). Verify all figures against your broker before acting. Taxes (capital gains, 25% US dividend withholding for India-resident holders), position sizing, and jurisdiction-specific rules are yours to confirm with a licensed advisor.</p>
+    <p style="margin-top:10px"><b>PRIMARY SOURCES (top 20 of ~40 collected):</b></p>
+    <ol class="src">
+      <li>Cisco Q1 FY27 press release, PRNewswire (Nov 12, 2026)</li>
+      <li>Cisco Q1 FY27 10-Q note 13 analysis — roboinvestor.ai ($21.9B commitments, RPO, reserve)</li>
+      <li>Cisco 2026 Proxy Statement &amp; Annual Report — cisco.com ($12.7B FY26 returns, TSR)</li>
+      <li>stockanalysis.com/stocks/CSCO + /statistics (Dec 18) — price, multiples, RSI, MAs, FCF, scores</li>
+      <li>Reuters — Cisco lifts FY27 AI-infra forecast to $9B (Nov 12, 2026)</li>
+      <li>Investing.com — HSBC upgrade note (Nov 17); ATH $130.37; rally explanations (Dec)</li>
+      <li>Benzinga / TipRanks / MarketBeat / stockanalysis forecast pages — analyst target ledger</li>
+      <li>24/7 Wall St (Dec 16) — bull/bear targets, EPS consensus revision data</li>
+      <li>Dividend Line X-Ray (Nov 2026) — margin bridge, orders history, Splunk assessment</li>
+      <li>Light Reading (Aug 2026) — hyperscaler concentration / AI-bust risk</li>
+      <li>TIKR (Dec) — PQC rally mechanics; 21x fwd-earnings framing</li>
+      <li>Tickeron (Dec 15) — 30-day rally decomposition</li>
+      <li>Fintols / MetaCap / GNG Research / SimplyWall.st — CSCO vs ANET peer tables</li>
+      <li>GuruFocus — forward P/E vs 10-yr median; GF Value $82.36</li>
+      <li>Arincen — daily P/E history; FY27/FY28 implied estimates</li>
+      <li>Futurum Group — Silicon One / Nexus AI order analysis</li>
+      <li>AlphaSense — Q1 FY27 highlights (orders by customer type)</li>
+      <li>sec-api.io — TTM peer comparison table</li>
+      <li>TradingKey (Dec 4) — technical levels ($104.90 / $112.23)</li>
+      <li>Wall Street Conservative — dividend/buyback coverage math</li>
+    </ol>
+    <p style="margin-top:12px" class="muted">Generated Dec 18, 2026 · deep-research workflow · slug: cisco-csco-hold-sell-verdict</p>
+  </div>
+
+</div>
+</body>
+</html>

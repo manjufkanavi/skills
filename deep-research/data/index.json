@@ -950,5 +950,16 @@
     "total_queries": 10,
     "rounds": 2,
     "timestamp": "2026-12-18T21:03:41+05:30"
+  },
+  "cisco-csco-hold-sell-verdict": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/cisco-csco-hold-sell-verdict",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/cisco-csco-hold-sell-verdict",
+    "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/cisco-csco-hold-sell-verdict-20261218-2205",
+    "pages_count": 30,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 9,
+    "rounds": 2,
+    "timestamp": "2026-12-18T22:05:00+05:30"
   }
 }

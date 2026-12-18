@@ -1,0 +1,51 @@
+{
+  "topic": "cisco-csco-hold-sell-verdict",
+  "timestamp": "2026-12-18T22:05:00+05:30",
+  "themes": [
+    {
+      "theme": "verdict",
+      "clusters": [
+        "HOLD core + TRIM 20-25% into ATH strength",
+        "prob-weighted 12m value ~$128 vs $131.8",
+        "flip levels: add <$112, sell on kill criteria"
+      ]
+    },
+    {
+      "theme": "fundamentals",
+      "clusters": [
+        "Q1 FY27 rev +24% record, EPS +40%",
+        "FY27 guide raised: rev $74.8-75.8B, EPS $5.47-5.53",
+        "AI infra guide $9B >2x FY26",
+        "Networking +43%, orders broad-based"
+      ]
+    },
+    {
+      "theme": "risks",
+      "clusters": [
+        "gross margin erosion 68.7->~65%",
+        "$29.6B supply commitments vs $23.4B backlog, $351M reserve",
+        "hyperscaler concentration + cancellable orders",
+        "Q2 guide sequentially lower",
+        "AI capex rests on loss-making LLM labs"
+      ]
+    },
+    {
+      "theme": "valuation",
+      "clusters": [
+        "trailing P/E 35x vs 10y median 15.6x",
+        "fwd P/E ~24x, below ANET 34-42x",
+        "avg target $129 below price; RSI 76",
+        "six PT cuts Nov 13 despite beat"
+      ]
+    },
+    {
+      "theme": "catalysts",
+      "clusters": [
+        "NSA/CISA PQC directive Dec 2, federal rules Jan 2027",
+        "campus refresh $40B base ~10% penetrated",
+        "Silicon One, 18 design wins/5q",
+        "Splunk SecOps AWS, OpenAI Shirudo"
+      ]
+    }
+  ]
+}
