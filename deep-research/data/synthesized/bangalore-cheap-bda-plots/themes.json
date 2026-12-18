@@ -1,0 +1,44 @@
+{
+ "topic": "bangalore-cheap-bda-plots",
+ "clusters": [
+  {
+   "theme": "entry-price-band",
+   "members": [
+    "Bidadi-Harohalli 1500-4000",
+    "Hoskote 2500-4500",
+    "Anekal-Chandapura 2500-5800",
+    "Nelamangala 2800-6500",
+    "Devanahalli/Karanth 5500-9000"
+   ]
+  },
+  {
+   "theme": "infrastructure-catalysts",
+   "members": [
+    "GBIT township Bidadi",
+    "STRR Package 1 Nelamangala",
+    "Metro Phase 4 DPRs (Tumakuru, Attibele, Hoskote, Bidadi, Harohalli)",
+    "Blue Line airport + BBC",
+    "Yellow Line opened Aug 2025 + Attibele extension DPR"
+   ]
+  },
+  {
+   "theme": "approval-reality",
+   "members": [
+    "BDA only within BBMP limits",
+    "BMRDA/DTCP/BIAAPA in periphery",
+    "K-RERA registration mandatory",
+    "A-khata for construction + loans"
+   ]
+  },
+  {
+   "theme": "track-record",
+   "members": [
+    "Nelamangala plots +128% 5yr",
+    "Kanakapura BMRDA 17-22% CAGR 2016-2025",
+    "Attibele land +122% 3yr",
+    "Hoskote +70.6% 5yr",
+    "Bannerghatta +30-40% 2025-27 Colliers forecast"
+   ]
+  }
+ ]
+}
