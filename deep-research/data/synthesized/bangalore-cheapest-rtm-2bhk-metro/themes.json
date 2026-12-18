@@ -1,0 +1,30 @@
+{
+  "topic": "bangalore-cheapest-rtm-2bhk-metro",
+  "themes": [
+    {
+      "theme": "metro-network-baseline-dec-2026",
+      "summary": "Operational: Purple, Green, Yellow (RV Rd-Bommasandra, Aug 2025), Pink elevated section (Kalena Agrahara-SG Palya incl. Hulimavu, Nov 14 2026). Blue Line in trials only - Yelahanka/Devanahalli/Bagalur cheapies fail the 10 km metro filter.",
+      "evidence": ["ohblr.in/namma-metro", "stationseekers.com/bengaluru/map", "jica.go.jp Pink Line PR", "economictimes Pink Line article", "en.wikipedia.org Yellow Line"]
+    },
+    {
+      "theme": "yellow-line-ecity-value-belt",
+      "summary": "Electronic City corridor offers the lowest new-build RTM 2BHK rates (~Rs 4,600-5,000/sq ft): Celebrity Srivaru Rs 53.8-55.9 L (1170-1215 sq ft), Habulus Pride Rs 57-62 L (1161-1242 sq ft, Dec 2024 build, Bommasandra metro 4.6 km, RERA-not-applied flag).",
+      "evidence": ["bigestate.io Celebrity Srivaru", "addressofchoice.com Celebrity Srivaru", "housing.com Habulus Pride", "houssed.com Habulus Pride", "roofandfloor.com Habulus Pride", "getrightproperty.com Habulus Pride"]
+    },
+    {
+      "theme": "pink-line-bannerghatta-uplift",
+      "summary": "Pink Line opening (Nov 2026) gave Hulimavu/Gottigere direct metro access; Chamundi Crystal Hulimavu ~Rs 62 L for 1125-1200 sq ft RTM; JCSV Pride 4.0 Gottigere Rs 86.76 L RERA-clean runner-up.",
+      "evidence": ["99acres.com Hulimavu listings", "magicbricks.com Chamundi Crystal", "squareyards.com Chamundi Crystal", "99acres.com 75L-1Cr RTM listings"]
+    },
+    {
+      "theme": "green-line-south-corridors",
+      "summary": "Kanakapura Rd / JP Nagar west: Plumeria Lifestyle @ Brigade Meadows Rs 58.9-64 L (1110-1190 sq ft, RERA, Silk Institute metro 5.8 km); GR Green Lines JP Nagar 7th Phase Rs 72-76 L (1085-1160 sq ft, Konanakunte Cross metro 1.0 km, OC verification needed).",
+      "evidence": ["homes247.in Plumeria price sheet", "magicbricks.com Plumeria listings", "mypropertypoint.com Plumeria", "housing.com Brigade Meadows", "housing.com Green Lines", "housystan.com GR Green Lines"]
+    },
+    {
+      "theme": "exclusions-and-caveats",
+      "summary": "Pyramid Temple Bells RR Nagar (Rs 69.3 L, Jnanabharathi metro 0.47 km) excluded as 2014 construction; Vmaks Laurel Attibele price data conflicting (Rs 54.8 L headline is smallest unit) and metro borderline; Obel Shanthi possession-status conflict; E-City resale belt (Mantri Webcity Rs 44-54 L) cheaper but older stock. Portal rates are advertised not transaction prices; dealer asks vary 2x (Plumeria Rs 63.5 L owner vs Rs 1.3 Cr dealer).",
+      "evidence": ["commonfloor.com Pyramid Temple Bells", "housing.com Pyramid Temple Bells", "squareyards.com Vmaks Laurel", "housing.com Vmaks Laurel", "squareyards.com Obel Shanthi", "onecityproperty.com E-City resale article"]
+    }
+  ]
+}
