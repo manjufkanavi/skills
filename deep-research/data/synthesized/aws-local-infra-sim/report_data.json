@@ -1,0 +1,66 @@
+{
+  "topic": "aws-local-infra-sim",
+  "date": "2026-12-18",
+  "tools": [
+    {
+      "tool": "Floci",
+      "repo": "floci-io/floci",
+      "stars": 32608,
+      "license": "MIT",
+      "lang": "Java/Quarkus (GraalVM native)",
+      "status": "active (v2.7.0, 2026-12-15)",
+      "coverage": "143 service entries / 4,507 operations (official matrix floci.io/floci/services)",
+      "real_containers": "Lambda, RDS, Neptune, ElastiCache, MSK, ECS, EC2, EKS, OpenSearch, CodeBuild, Managed Flink, Athena(DuckDB)",
+      "footprint": "~24ms startup, ~13 MiB idle, ~90 MB image, ~40 MB native binary",
+      "usecases": "Drop-in LocalStack CE replacement (port 4566, no auth); Terraform/CDK/OpenTofu local deploys; CI integration tests; Lambda execution; multi-cloud family (floci-az/gcp/oci); web console"
+    },
+    {
+      "tool": "Moto",
+      "repo": "getmoto/moto",
+      "stars": 8771,
+      "license": "Apache-2.0",
+      "lang": "Python",
+      "status": "active (2026-12-09)",
+      "coverage": "134 service namespaces tracked; 3,352/10,544 ops implemented (31.8%) per official IMPLEMENTATION_COVERAGE.md",
+      "real_containers": "none - in-process mocks (+ standalone moto[server] mode for any language)",
+      "footprint": "pip install, no Docker needed for in-process mode",
+      "usecases": "Python unit tests mocking boto3 (@mock_aws decorator); fast in-process test doubles; server mode for cross-language/integration tests; dashboard at /moto-api/"
+    },
+    {
+      "tool": "MiniStack",
+      "repo": "ministackorg/ministack",
+      "stars": 5244,
+      "license": "MIT",
+      "lang": "Python",
+      "status": "active (2026-12-17)",
+      "coverage": "60+ services official; README matrix lists ~90 distinct service APIs incl. full Bedrock family (control+runtime+agent+agentcore), IoT, EMR, EKS, MSK",
+      "real_containers": "RDS=real Postgres/MySQL, ElastiCache=real Redis/Valkey, Athena=real SQL via DuckDB, ECS/Lambda=real Docker; Bedrock proxy to Ollama/llama.cpp/vLLM",
+      "footprint": "~270 MB image, ~30 MB RAM idle, <2s startup, pip installable",
+      "usecases": "Integration tests with real DB engines; multi-account & multi-region isolation on one endpoint; IMDSv2/ECS task creds; Terraform/CDK/Pulumi compatible"
+    },
+    {
+      "tool": "FakeCloud",
+      "repo": "faiscadev/fakecloud",
+      "stars": 810,
+      "license": "AGPL-3.0",
+      "lang": "Rust",
+      "status": "active (2026-12-15)",
+      "coverage": "107 services / 7,729 operations; claims 100% Smithy conformance (260,001/260,001 variants); Bedrock 222 ops across 4 APIs (self-reported)",
+      "real_containers": "Lambda (31 runtimes), RDS (Postgres/MySQL/MariaDB/Oracle/SQL Server/Db2), ElastiCache (Redis/Valkey/Memcached), ECS, EC2; Docker or k8s backend",
+      "footprint": "single binary ~130 MB, ~30 MiB idle, ~300ms startup, no Docker needed to run fakecloud itself",
+      "usecases": "Integration tests w/ assertion SDKs (TS/Python/Go/PHP/Java/Rust/.NET); opt-in SigV4 + IAM enforcement; runs upstream terraform-provider-aws TestAcc suites; 15+ cross-service wirings (EventBridge->SFN, S3->Lambda, SES inbound)"
+    },
+    {
+      "tool": "LocalStack (Community, frozen)",
+      "repo": "localstack/localstack",
+      "stars": 65081,
+      "license": "restricted (CE archived; unified product needs account+token)",
+      "lang": "Python",
+      "status": "ARCHIVED 2026-03-23, last release v4.14.0 (2026-02-26)",
+      "coverage": "docs list ~104 service emulations (combined CE+Pro); CE frozen, no security updates",
+      "real_containers": "Lambda via real runtime containers (Pro adds more)",
+      "footprint": "~1 GB image, ~143-500 MB idle RAM, ~3.3s startup",
+      "usecases": "Legacy deployments only; historical default; free Hobby plan non-commercial; commercial CI requires paid plan from $39/mo"
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Best Open Source Tools to Simulate AWS Infrastructure Locally</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--green:#3fb950;--gold:#d29922;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.55;overflow:hidden}
+.deck{position:relative;width:100vw;height:100vh}
+.slide{position:absolute;inset:0;display:none;overflow-y:auto;padding:6vh 8vw 12vh}
+.slide.active{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.title-slide{display:none;place-content:center;text-align:center;background:radial-gradient(1200px 600px at 50% -10%,#1c2a3f 0%,var(--bg) 60%)}
+.title-slide.active{display:grid}
+h1{font-size:2.6em;background:linear-gradient(90deg,var(--accent),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:.4em}
+h2{font-size:1.7em;color:var(--accent);border-bottom:2px solid var(--border);padding-bottom:.3em;margin-bottom:.7em}
+h3{font-size:1.25em;color:var(--green);margin:1em 0 .4em}
+p,li{color:var(--text);margin-bottom:.55em}
+ul{padding-left:1.3em}
+strong{color:#fff}
+a{color:var(--accent);text-decoration:none}
+code{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:.1em .4em;font-size:.9em;color:#79c0ff}
+pre{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:1em;overflow-x:auto;margin:.8em 0}
+table{border-collapse:collapse;width:100%;margin:.9em 0;font-size:.86em;background:var(--panel)}
+th,td{border:1px solid var(--border);padding:.5em .7em;text-align:left;vertical-align:top}
+th{background:#1f2937;color:var(--accent)}
+tr:nth-child(even) td{background:#11161d}
+blockquote{border-left:4px solid var(--gold);padding:.4em 1em;color:var(--muted);margin:.8em 0}
+.nav{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:10}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--border);cursor:pointer;transition:.25s}
+.dot.on{background:var(--accent);transform:scale(1.25)}
+.counter{position:fixed;bottom:16px;right:22px;color:var(--muted);font-size:.85em;z-index:10}
+.bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--green));z-index:11;transition:width .3s}
+.hint{position:fixed;bottom:16px;left:22px;color:var(--muted);font-size:.8em;z-index:10}
+</style></head><body>
+<div class="bar" id="bar"></div>
+<div class="deck"><section class="slide title-slide" data-name="title"><h1>Best Open Source Tools to Simulate AWS Infrastructure Locally</h1>
+<p><strong>Deep research run:</strong> 2026-12-18 · 25 pages scraped (TinyFish, serialized) · repo stats verified via GitHub API · official docs/matrix pages fetched directly</p></section>
+<section class="slide" data-name="1. Why this question changed in 2026"><h2>1. Why this question changed in 2026</h2>
+<p>For a decade the default answer was <strong>LocalStack</strong>. On <strong>March 23, 2026</strong> LocalStack archived its Community Edition repository, moved to a single unified image that <strong>requires an account + auth token</strong>, froze CE security updates, and made commercial CI use paid (free Hobby plan is non-commercial only; commercial seats from ~$39/mo). CONFIRMED via the official repo (archived, last release v4.14.0 on 2026-02-26) and LocalStack's own blog ("The Road Ahead").</p>
+<p>The community responded within weeks: <strong>Floci</strong> launched two days before the archival and is now the consensus successor. This report ranks the five tools that matter in December 2026.</p></section>
+<section class="slide" data-name="2. Top 5 (ranked)"><h2>2. Top 5 (ranked)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Tool</th>
+<th>License</th>
+<th>Stars</th>
+<th>Status</th>
+<th>Coverage (services / operations)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Floci</strong></td>
+<td>MIT</td>
+<td>32.6k</td>
+<td>Active (v2.7.0, Dec 15 2026)</td>
+<td><strong>143 services / 4,507 ops</strong> (official matrix)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Moto</strong></td>
+<td>Apache-2.0</td>
+<td>8.8k</td>
+<td>Active</td>
+<td>134 service namespaces / 3,352 of 10,544 ops (31.8%)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>MiniStack</strong></td>
+<td>MIT</td>
+<td>5.2k</td>
+<td>Active</td>
+<td>60+ headline; official catalog lists <strong>90 service entries</strong>; CloudFormation engine with 161 resource types</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>FakeCloud</strong></td>
+<td>AGPL-3.0</td>
+<td>810</td>
+<td>Active</td>
+<td><strong>107 services / 7,729 ops</strong>; claims 100% Smithy conformance (260,001 variants)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>LocalStack CE</strong></td>
+<td>restricted/frozen</td>
+<td>65k</td>
+<td><strong>ARCHIVED Mar 2026</strong></td>
+<td>~104 service pages in docs (CE+Pro combined); frozen at v4.14</td>
+</tr>
+</tbody>
+</table>
+<p>Near-misses excluded: Testcontainers (test framework, not an AWS simulator), AWS SAM CLI / DynamoDB Local / MinIO / ElasticMQ / S3Mock (single-service), LocalEmu (license unclear), cloudemu &amp; nimbus (too small/new).</p></section>
+<section class="slide" data-name="3. Tool deep-dives"><h2>3. Tool deep-dives</h2></section>
+<section class="slide" data-name="3.1 Floci — the drop-in successor"><h3>3.1 Floci — the drop-in successor</h3>
+<ul>
+<li><strong>What it is:</strong> free, MIT-licensed AWS emulator; Quarkus + GraalVM native binary. Same port (4566), same env conventions as LocalStack — swap the image, keep everything else. No account, no token, no feature gates.</li>
+<li><strong>Scenario coverage:</strong> 143 service entries / 4,507 operations with exact per-operation counts (floci.io/floci/services). Spans core app (S3, DynamoDB, Lambda, SQS/SNS, IAM 181 ops, STS, KMS), events (EventBridge family, Step Functions, SWF, CloudWatch, X-Ray), API/identity (API GW v1+v2, AppSync, Cognito, ACM, Route53), containers/compute (ECS, EC2, EKS, Lightsail, MWAA, ECR, EFS, CodeBuild/Deploy/Pipeline, Batch, Auto Scaling, Beanstalk, ELB), data/AI (Athena, Glue, EMR family, Redshift family, OpenSearch, Bedrock family, SageMaker, QuickSight), databases (Aurora DSQL, RDS, Neptune, DocumentDB, DMS, MemoryDB, ElastiCache, Timestream), messaging (SES, Kinesis, MSK, MQ, IoT Core), security/governance (WAF, GuardDuty, Security Hub, Organizations, Control Tower, IAM Identity Center, Macie…), cost/billing (Budgets, Cost Explorer, CUR), resilience (Backup, Config, FIS, CloudFormation, Cloud Control API).</li>
+<li><strong>Real infrastructure where fidelity matters:</strong> Lambda, RDS, Neptune, ElastiCache, MSK, ECS, EC2, EKS, OpenSearch, CodeBuild, Managed Flink run as <strong>real Docker containers</strong> (SigV4/IAM auth like production); ECR proxies a real registry; EKS runs k3s; DocumentDB runs real mongo.</li>
+<li><strong>Use cases:</strong> replacing broken LocalStack CI; local Terraform/CDK/OpenTofu deployments (<code>AWS_ENDPOINT_URL=http://localhost:4566</code>); integration tests needing real HTTP endpoints + cross-service wiring; fast ephemeral CI (≈24 ms startup, ≈13 MiB idle, ≈90 MB image vs LocalStack ≈1 GB / ≈143–500 MB); web console at <code>/_floci/ui</code>; multi-cloud siblings floci-az / floci-gcp / floci-oci.</li>
+<li><strong>Limits:</strong> young project (launched Mar 2026); AI-assisted codebase — validate behavior against real AWS for critical paths; smaller community than LocalStack ever had. Independent desk review (K. Riedl, Nov 2026) confirms the claims but advises: use Floci as a fast feedback layer, keep contract/IAM/networking/deployment-fidelity tests in real AWS; "13 MiB" is idle RAM, not total footprint; matrix grew 137→143 entries between v2.4 and v2.7.</li>
+</ul></section>
+<section class="slide" data-name="3.2 Moto — the Python unit-test standard"><h3>3.2 Moto — the Python unit-test standard</h3>
+<ul>
+<li><strong>What it is:</strong> Apache-2.0 Python library that mocks AWS at the boto3 level (<code>@mock_aws</code> decorator), plus a standalone <code>moto[server]</code> mode for any language.</li>
+<li><strong>Scenario coverage:</strong> 134 service namespaces tracked in the official IMPLEMENTATION_COVERAGE.md; 3,352 of 10,544 operations implemented (<strong>31.8%</strong> overall). 8 services ≥90% complete (incl. DynamoDB Streams, Firehose, EventBridge Pipes/Scheduler, Service Discovery, EBS, Aurora DSQL); weakest: Bedrock (9%), Forecast, Personalize, CodeCommit.</li>
+<li><strong>Use cases:</strong> fastest possible Python unit tests (in-memory, no network/container); testing S3/DynamoDB/SQS/SNS/Lambda-invocation logic inside pytest; server mode for cross-process or non-Python callers; <code>/moto-api/</code> dashboard.</li>
+<li><strong>Limits:</strong> in-process mode can't test other processes/containers; doesn't exercise the real HTTP/wire layer well enough for Terraform/CDK validation; Lambda has no real runtime. It is a <strong>test double, not an infrastructure simulator</strong>.</li>
+</ul></section>
+<section class="slide" data-name="3.3 MiniStack — real engines behind the mocks"><h3>3.3 MiniStack — real engines behind the mocks</h3>
+<ul>
+<li><strong>What it is:</strong> MIT, Python, pip-installable or Docker; port 4566; positioned explicitly as the free LocalStack alternative.</li>
+<li><strong>Scenario coverage:</strong> officially "60+ AWS services"; the README coverage matrix actually lists ~90 distinct service APIs — including the full Bedrock family (control plane 66 ops, runtime with streaming + guardrails, Agent 72 ops, Agent Runtime 31 ops, AgentCore), IoT Core/Jobs/Wireless, EMR, EKS, MSK, OpenSearch, WAF, Config, Backup, CloudFront, Route53, CloudFormation (with change sets, drift detection, StackSets), plus IMDSv1/v2 and ECS task-metadata/credential endpoints.</li>
+<li><strong>Real infrastructure:</strong> RDS spins up <strong>real Postgres/MySQL containers</strong>, ElastiCache <strong>real Redis/Valkey</strong>, Athena <strong>real SQL via DuckDB</strong>, ECS/Lambda real Docker; <strong>Bedrock proxy</strong> forwards Converse/InvokeModel to Ollama, llama.cpp or vLLM for real local LLM completions through the Bedrock API.</li>
+<li><strong>Unique:</strong> multi-account &amp; multi-region isolation on one endpoint (12-digit access key = account); ~270 MB image, ~30 MB RAM idle, &lt;2 s startup.</li>
+<li><strong>Use cases:</strong> integration tests that need genuine database behavior; multi-tenant/multi-region topology simulation; deterministic Bedrock-shaped LLM tests; Terraform/CDK/Pulumi against a local endpoint.</li>
+<li><strong>Limits:</strong> smaller ecosystem than Floci; Python-based (heavier than native binaries); some services control-plane stubs.</li>
+</ul></section>
+<section class="slide" data-name="3.4 FakeCloud — the conformance maximalist"><h3>3.4 FakeCloud — the conformance maximalist</h3>
+<ul>
+<li><strong>What it is:</strong> AGPL-3.0 single-binary Rust emulator; brew/cargo/docker install; no account/token.</li>
+<li><strong>Scenario coverage (self-reported):</strong> <strong>107 services / 7,729 operations</strong> — the largest operation count in this list — with "true 100% Smithy conformance": 260,001 Smithy-model-generated test variants pass on every commit, validated against AWS's own models; CI also runs upstream <code>terraform-provider-aws</code> <code>TestAcc*</code> acceptance suites. Bedrock surface alone: 222 ops across 4 APIs with real streaming, guardrails, agents, flows + fault injection.</li>
+<li><strong>Real infrastructure:</strong> Lambda (31 runtimes), RDS (Postgres/MySQL/MariaDB/Oracle/SQL Server/Db2 — 6 engines), ElastiCache (Redis/Valkey/Memcached), ECS, EC2 — Docker <strong>or native Kubernetes pods</strong> backend.</li>
+<li><strong>Use cases:</strong> integration tests with first-party assertion SDKs (TypeScript, Python, Go, PHP, Java, Rust, .NET) to inspect what your code called; opt-in SigV4 verification + IAM policy enforcement (soft/strict) across IAM/STS/SQS/SNS/S3/KMS/Lambda/DynamoDB/ELBv2; 15+ real cross-service wirings (EventBridge→Step Functions, S3→Lambda, SES inbound→S3/SNS/Lambda); LocalStack- and amazonaws.com-compatible URL routing for zero-change migration.</li>
+<li><strong>Limits:</strong> AGPL-3.0 (copyleft — fine for internal testing, awkward if you embed/distribute); smallest community of the five (810 stars); young project; conformance claims are self-reported (though CI-verified).</li>
+</ul></section>
+<section class="slide" data-name="3.5 LocalStack Community Edition — frozen legacy"><h3>3.5 LocalStack Community Edition — frozen legacy</h3>
+<ul>
+<li><strong>What it is:</strong> the historical default (65k stars). CE repo archived read-only 2026-03-23; unified product now requires an account + auth token; CE gets <strong>no further updates or security patches</strong>.</li>
+<li><strong>Scenario coverage:</strong> docs list ~104 service emulations (CE + Pro combined; Pro gates advanced features, persistence, multi-region). Frozen at v4.14.0.</li>
+<li><strong>Use cases today:</strong> only existing/pinned deployments and teams willing to pay for the unified product (free non-commercial Hobby tier; OSS projects can apply). Heaviest footprint of the five (~1 GB image, ~3.3 s startup).</li>
+<li><strong>Verdict:</strong> no longer a viable <em>open source</em> recommendation — included for completeness because most readers' mental model and existing CI still reference it.</li>
+</ul></section>
+<section class="slide" data-name="4. Head-to-head comparison"><h2>4. Head-to-head comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Floci</th>
+<th>Moto</th>
+<th>MiniStack</th>
+<th>FakeCloud</th>
+<th>LocalStack CE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>License</td>
+<td>MIT ✅</td>
+<td>Apache-2.0 ✅</td>
+<td>MIT ✅</td>
+<td>AGPL-3.0 ⚠️</td>
+<td>frozen/restricted ❌</td>
+</tr>
+<tr>
+<td>Services</td>
+<td>143</td>
+<td>134 (mock)</td>
+<td>60–90</td>
+<td>107</td>
+<td>~104 (frozen)</td>
+</tr>
+<tr>
+<td>Operations</td>
+<td>4,507</td>
+<td>3,352 impl.</td>
+<td>~thousands</td>
+<td><strong>7,729</strong></td>
+<td>n/a published</td>
+</tr>
+<tr>
+<td>Real containers</td>
+<td>✅ 11 svc types</td>
+<td>❌</td>
+<td>✅ PG/MySQL/Redis/DuckDB/ECS</td>
+<td>✅ 6 RDS engines, k8s opt.</td>
+<td>partial (Lambda)</td>
+</tr>
+<tr>
+<td>Terraform/CDK local deploy</td>
+<td>✅</td>
+<td>❌ (no wire layer)</td>
+<td>✅</td>
+<td>✅ (+ TestAcc CI)</td>
+<td>✅ (frozen)</td>
+</tr>
+<tr>
+<td>Auth/account needed</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td><strong>Yes (token)</strong></td>
+</tr>
+<tr>
+<td>Startup / idle RAM</td>
+<td><strong>24 ms / 13 MiB</strong></td>
+<td>instant (in-proc)</td>
+<td>&lt;2 s / 30 MB</td>
+<td>300 ms / 30 MiB</td>
+<td>3.3 s / 143–500 MB</td>
+</tr>
+<tr>
+<td>Multi-account/region</td>
+<td>partitions ok</td>
+<td>❌</td>
+<td>✅ unique</td>
+<td>❌</td>
+<td>Pro only</td>
+</tr>
+<tr>
+<td>Test assertion SDKs</td>
+<td>via console/API</td>
+<td>native (pytest)</td>
+<td>❌</td>
+<td>✅ 7 languages</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Community momentum</td>
+<td><strong>32.6k ★, fast releases</strong></td>
+<td>mature, stable</td>
+<td>5.2k ★</td>
+<td>810 ★</td>
+<td>dead (archived)</td>
+</tr>
+<tr>
+<td>Bedrock/AI emulation</td>
+<td>✅ incl. AgentCore</td>
+<td>❌ (9%)</td>
+<td>✅ + Ollama proxy</td>
+<td>✅ 222 ops</td>
+<td>partial</td>
+</tr>
+</tbody>
+</table></section>
+<section class="slide" data-name="5. Verdict — best tool to simulate AWS infrastructure locally"><h2>5. Verdict — best tool to simulate AWS infrastructure locally</h2>
+<p><strong>🏆 Floci</strong> is the best overall choice in December 2026:
+1. <strong>Broadest free, truly-open coverage</strong> — 143 services / 4,507 exactly-counted operations, MIT, no account or token.
+2. <strong>It simulates <em>deployments</em>, not just APIs</strong> — point Terraform/CDK/OpenTofu at <code>localhost:4566</code> and provision real infra shapes; heavyweight services (Lambda, RDS, ECS, EKS, EC2…) run as real Docker containers with production-like SigV4/IAM auth.
+3. <strong>Built for the post-LocalStack world</strong> — drop-in on port 4566, converts LocalStack env vars automatically, ~24 ms startup makes it painless in CI, and it's the only one with a multi-cloud sibling family (Azure/GCP/OCI).
+4. <strong>Healthiest project</strong> — 32.6k stars in ~9 months, releases every few days, active console ecosystem.</p>
+<p><strong>Pair it with Moto</strong> for Python unit tests (fastest feedback, zero containers) — the two cover different layers and compose well (serplark/mulgadc consensus: "use two tools, not one").</p>
+<p><strong>Choose otherwise when:</strong> you need maximum wire-level conformance and can accept AGPL → <strong>FakeCloud</strong> (7,729 ops, 100% Smithy variants, terraform-provider-aws TestAcc in CI); you need genuine database engines or multi-account/multi-region topologies → <strong>MiniStack</strong>; you're locked into a paid LocalStack contract → stay, but know the open-source path forward is Floci.</p></section>
+<section class="slide" data-name="6. References (primary)"><h2>6. References (primary)</h2>
+<ol>
+<li>floci-io/floci — GitHub (README, service matrix) + floci.io/floci/services (exact op counts)</li>
+<li>getmoto/moto — IMPLEMENTATION_COVERAGE.md (official, parsed: 134 namespaces, 31.8% ops)</li>
+<li>ministackorg/ministack — GitHub README coverage matrix + ministack.org</li>
+<li>faiscadev/fakecloud — GitHub README + fakecloud.dev (parity matrix, security docs)</li>
+<li>localstack/localstack — archived repo + blog.localstack.cloud/the-road-ahead-for-localstack + docs.localstack.cloud feature coverage</li>
+<li>encore.dev/articles/localstack-alternatives (Nov 2026 ranking)</li>
+<li>serplark.com/blog/localstack-alternatives (8-tool comparison)</li>
+<li>mulgadc.com/blog/localstack-alternatives-production (survey + Spinifex note)</li>
+<li>dev.to/peytongreen_dev — "LocalStack Is Gone: Floci vs Moto vs Testcontainers"</li>
+<li>upgundecha/awesome-cloud-emulators (curated taxonomy)</li>
+<li>builder.aws.com — "Test AWS Locally Without an AWS Bill: A Practical Guide to Floci"</li>
+<li>docker.com blog — LocalStack extension (context)</li>
+</ol></section></div>
+<div class="nav" id="nav"><span class="dot" data-i="0"></span><span class="dot" data-i="1"></span><span class="dot" data-i="2"></span><span class="dot" data-i="3"></span><span class="dot" data-i="4"></span><span class="dot" data-i="5"></span><span class="dot" data-i="6"></span><span class="dot" data-i="7"></span><span class="dot" data-i="8"></span><span class="dot" data-i="9"></span><span class="dot" data-i="10"></span><span class="dot" data-i="11"></span></div>
+<div class="counter" id="counter"></div>
+<div class="hint">← → navigate · Home/End</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')],dots=[...document.querySelectorAll('.dot')];
+let i=0;
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));
+ slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+ dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+ document.getElementById('counter').textContent=(i+1)+' / '+slides.length;
+ document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';}
+dots.forEach(d=>d.onclick=()=>show(+d.dataset.i));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown')show(i+1);
+ else if(e.key==='ArrowLeft'||e.key==='PageUp')show(i-1);
+ else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);});
+let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;
+ if(Math.abs(dx)>60)show(i+(dx<0?1:-1));tx=null;});
+show(0);
+</script></body></html>

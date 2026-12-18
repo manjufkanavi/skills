@@ -1,0 +1,37 @@
+{
+  "clusters": [
+    {
+      "theme": "LocalStack CE sunset reshaped the market (Mar 2026)",
+      "evidence": [
+        "localstack repo archived",
+        "blog.localstack.cloud/the-road-ahead-for-localstack",
+        "dev.to LocalStack Is Gone",
+        "mulgadc survey"
+      ]
+    },
+    {
+      "theme": "Floci is the consensus drop-in successor",
+      "evidence": [
+        "serplark 8-tool comparison #1",
+        "encore.dev ranking #2",
+        "mulgadc short answer",
+        "32.6k stars in ~9 months"
+      ]
+    },
+    {
+      "theme": "Real-container backing differentiates from shallow mocks",
+      "evidence": [
+        "floci containers list",
+        "ministack real PG/Redis",
+        "fakecloud 6 RDS engines + k8s backend"
+      ]
+    },
+    {
+      "theme": "Two layers: full emulators vs test-mock libraries",
+      "evidence": [
+        "moto in-process 31.8% op coverage",
+        "emulators support Terraform/CDK HTTP layer"
+      ]
+    }
+  ]
+}
