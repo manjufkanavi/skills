@@ -983,5 +983,16 @@
     "total_queries": 14,
     "rounds": 3,
     "timestamp": "2026-12-19T00:25:00+05:30"
+  },
+  "qwen4-35b-1m-hardware-india": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/qwen4-35b-1m-hardware-india",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/qwen4-35b-1m-hardware-india",
+    "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/qwen4-35b-1m-hardware-india-20261219-132005",
+    "pages_count": 87,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 28,
+    "rounds": 4,
+    "timestamp": "2026-12-19T13:20:05+05:30"
   }
 }

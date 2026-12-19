@@ -1,0 +1,61 @@
+{
+  "topic": "qwen4-35b-1m-hardware-india",
+  "collected": "2026-12-19T13:20:05+05:30",
+  "themes": [
+    {
+      "theme": "qwen4-35b-a3b-architecture-and-1m-memory-math",
+      "summary": "Qwen/Qwen4-35B-A3B (56.82B stored params: 35B MoE core with 3B active/token, 20.48B Layer-2 n-gram/PLE engram table, 2B MTP head) achieves 1,048,576-token native context via 3+1 hybrid attention (30 Gated DeltaNet linear layers + 10 Qwen Sparse Attention layers). Full 1M KV cache is only 5.83 GB (q4_0) or 10.95 GB (q8_0), and llama.cpp PR #34111 3-tier NVMe SSD sparse KV paging cuts 1M context VRAM to 1,506 MiB while Unsloth/llama.cpp mmap offloads the 11.5-21.8 GB engram to RAM/NVMe SSD.",
+      "evidence": [
+        "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+        "https://unsloth.ai/docs/models/qwen4",
+        "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/discussions/75",
+        "https://localllmadvisor.com/models/qwen4-35b-a3b.html",
+        "https://raw.githubusercontent.com/ahwurm/localharness/main/docs/reference-architectures/qwen4-35b-a3b.md"
+      ]
+    },
+    {
+      "theme": "quantization-floors-and-runtime-benchmarks",
+      "summary": "On 16GB VRAM + 32GB RAM + NVMe SSD, UD-Q2_K_XL / UD-IQ3_XXS runs 1M context with 4.7 GiB VRAM free (PR #34111); --moe-cache-mib lifts 16GB GPU decode to 127 tok/s (95 tok/s on 8GB, 131-138 tok/s on 24GB). On 24GB GPUs (RTX 3090/3090 Ti), UD-IQ4_XS (95.2% accuracy vs 95.3% BF16) holds 1M context 100% resident in 22.4-23.5 GiB VRAM at 86-200+ tok/s decode and ~2,846-3,509 tok/s cold prefill. CPU-only DDR5 drops to ~1.5-3.5 tok/s decode and 5-15 tok/s prefill (unusable for 1M prompts).",
+      "evidence": [
+        "https://unsloth.ai/docs/models/qwen4",
+        "https://github.com/Niko1221/Strata/issues/8533",
+        "https://github.com/2409324124/Qwen4-35B-A3B-Benchmarks",
+        "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/discussions/67",
+        "https://gist.github.com/cfryerdev/4a363b798cf2525dd0dd837b166bba6c"
+      ]
+    },
+    {
+      "theme": "india-dec-2026-memory-and-gpu-supply-shock",
+      "summary": "Live Dec 19 2026 checks show severe RAM, SSD, and entry-GPU price/stock tightening in India: 64GB DDR5 kits cost Rs 1,08,299-1,32,680 (MDComputers), 32GB DDR4 costs Rs 26,399 in stock (cheaper Rs 12k kits OOS), 512GB Gen4 NVMe starts at Rs 9,499, and sub-Rs 35k RX 7600 XT / sub-Rs 40k RTX 3060 / sub-Rs 72k RTX 5060 Ti listings are largely Out Of Stock or Notify Me. Using a budget AM4 DDR4 host (Ryzen 5 5500 + B450M + 32GB DDR4 + 512GB Gen4 NVMe + 750W PSU + case = Rs 60,388) saves >Rs 90,000 vs DDR5.",
+      "evidence": [
+        "https://mdcomputers.in/product/corsair-vengeance-lpx-32gb-ddr4-cmk32gx4m2e3200c16",
+        "https://mdcomputers.in/product/msi-b450m-a-pro-max-ii-motherboard",
+        "https://www.primeabgb.com/online-price-reviews-india/amd-ryzen-5-5500-desktop-processor-6-cores-12-threads-3-6ghz-100-100000457box/",
+        "https://mdcomputers.in/product/verbatim-vi5000-512gb-nvme-ssd-31825",
+        "https://mdcomputers.in/product/ant-esports-rx750-bronze-smps"
+      ]
+    },
+    {
+      "theme": "top-5-cheapest-in-stock-india-hardware",
+      "summary": "Ranked complete runnable setups in India (Dec 19 2026): (1) NEXTRON RX 7600 XT 16GB + AM4 Host ~Rs 1,05,387 (GPU Rs 44,999, Computech Store); (2) Gigabyte RTX 3060 12GB + AM4 Host ~Rs 1,11,286 (GPU Rs 50,898, Computech Store); (3) Pre-Owned RTX 3090 24GB + AM4 Host ~Rs 1,20,387 (GPU ~Rs 59,999, GameLoot; IT Hunt/Computify OOS); (4) Apple Mac mini M6 24GB/32GB Turnkey Rs 1,23,900 (24GB/256GB Apple India) / Rs 1,47,900 (32GB CTO Apple India or 24GB/512GB Flipkart); (5) Sapphire Pulse RX 9060 XT 16GB + AM4 Host ~Rs 1,29,288 (GPU Rs 68,900, Vedant Computers). Runner-up: Gigabyte RTX 5060 Ti 16GB (Rs 1,11,230 MDComputers, ~Rs 1,71,618 total).",
+      "evidence": [
+        "https://computechstore.in/product/nextron-rx-7600-xt-16gb-graphics-card/",
+        "https://computechstore.in/product/gigabyte-rtx-3060-windforce-oc-12gb/",
+        "https://www.apple.com/in/shop/buy-mac/mac-mini",
+        "https://www.flipkart.com/apple-mac-mini-mhqm4hn-a-os-m6-0-gb-graphics-card-24-na-512-ssd-pc/p/itm12feb30928cf4",
+        "https://www.vedantcomputers.com/sapphire-radeon-rx-9060-xt-11350-03-20g",
+        "https://mdcomputers.in/product/gigabyte-rtx-5060-ti-windforce-gpu-gv-n506twf2max-oc-16gd"
+      ]
+    },
+    {
+      "theme": "excluded-high-cost-alternatives",
+      "summary": "AMD Strix Halo Ryzen AI Max+ 395 128GB mini PCs (Rs 3.49L-5.99L), NVIDIA RTX Spark N1X / EdgeMesa (Rs 5.45L), Sapphire Radeon AI Pro R9700 32GB (Rs 2.12L GPU-only), Mac mini M5 Pro 24GB (Rs 1.99L), and 32GB gaming laptops (Rs 1.40L-3.60L) cost 1.8x-5x more. Refurbished Xeon DDR4 workstations (HP Z440 64GB Rs 25.5k-38k IndiaMART, Rs 69k ServerCart) lack standardized PCIe/PSU headroom for 350W GPUs without mods.",
+      "evidence": [
+        "https://computechstore.in/product/computech-gati-prebuilt-pc/",
+        "https://www.vedantcomputers.com/sapphire-radeon-rx-9060-xt-11350-03-20g?srsltid=AY6E962O39L_0_S-MN8M1hrPF-tt3rJVc2j1gPSWy5oIAYQiCK5aJKkU",
+        "https://www.flipkart.com/apple-mac-mini-mhqn4hn-a-os-m5-pro-0-gb-graphics-card-24-na-512-ssd-pc/p/itm8ce4dadec6f73",
+        "https://mdcomputers.in/product/msi-classic-gaming-graphics-card-rx-7900-xtx-trio-24g"
+      ]
+    }
+  ]
+}
