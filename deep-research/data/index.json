@@ -1016,5 +1016,16 @@
     "total_queries": 15,
     "rounds": 2,
     "timestamp": "2026-12-20T20:00:00+05:30"
+  },
+  "local-lfm3-kokoro-ocr-apps": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/local-lfm3-kokoro-ocr-apps",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/local-lfm3-kokoro-ocr-apps",
+    "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/local-lfm3-kokoro-ocr-apps-20261220-220048",
+    "pages_count": 56,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 10,
+    "rounds": 2,
+    "timestamp": "2026-12-20T22:00:48+05:30"
   }
 }

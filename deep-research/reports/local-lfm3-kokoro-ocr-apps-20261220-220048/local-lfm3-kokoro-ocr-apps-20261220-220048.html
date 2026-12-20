@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cool Web Apps to Build with Local LFM3-1.7B + Kokoro TTS + OCR (Dec 2026)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1.25rem 4rem;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+  }
+  main { max-width: 1080px; margin: 0 auto; }
+  h1, h2, h3 {
+    color: #f0f6fc;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.35rem;
+    margin-top: 2rem;
+  }
+  h1 { font-size: 1.85rem; color: var(--accent); }
+  h2 { font-size: 1.35rem; color: var(--green); }
+  h3 { font-size: 1.1rem; border-bottom: none; color: var(--accent); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--green);
+    background: var(--surface);
+    border-radius: 0 6px 6px 0;
+  }
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.12rem 0.35rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+  }
+  pre code { border: none; padding: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 0.92rem;
+    display: block;
+    overflow-x: auto;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.55rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: rgba(22, 27, 34, 0.55); }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 1.75rem 0; }
+  ul, ol { padding-left: 1.5rem; }
+  li { margin: 0.35rem 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Cool &amp; Viable Web Apps to Build with <code>LFM3-1.7B</code> + Kokoro TTS + OCR on a Custom Domain</h1>
+<p><strong>Research date:</strong> 20 December 2026 · <strong>Sources:</strong> 56 fetched pages (<code>pages.json</code>) plus targeted product/streaming lookups across official model cards, CPU benchmarks, arXiv papers, GitHub repos, and Reddit communities.</p>
+<hr />
+<h2>Executive Summary &amp; Stack Reality Check</h2>
+<p>Your measured Linux VM profile — <strong><code>LFM3-1.7B-QAD-Q4_0</code> (993.1 MiB)</strong> at <strong>32K context</strong>, <strong>113.78 tok/s prompt processing</strong> (288.00 s for a full 32K prompt), and <strong>17.78 tok/s decode</strong> (7.20 s for ~128 tokens) — combined with <strong>Kokoro-82M</strong> (82M params, Apache 2.0) and a <strong>CPU OCR engine</strong> on a <strong>custom-domain Linux VM</strong>, lands in a sweet spot that almost no commercial cloud product serves well: <strong>zero-cloud, privacy-guaranteed document-to-voice intelligence</strong>.</p>
+<p>Three critical hardware truths dictate which apps feel magical versus sluggish on this exact stack:</p>
+<ol>
+<li><strong>Never stuff 32K tokens into a live interactive turn.</strong> At <code>113.78 tok/s</code> prefill, a 32K prompt stalls for <strong>288 seconds (~4.8 minutes)</strong> before the first token decodes. Keep live RAG/page prompts to <strong>1,000–3,000 tokens</strong> (<strong>9–26 seconds</strong> prefill, or <strong>1–3 seconds</strong> with <code>llama.cpp</code> KV prompt-prefix caching across follow-up turns) and reserve 16K–32K ingestion for <strong>background job queues</strong> (e.g., email/webhook/upload workers).</li>
+<li><strong>Your <code>17.78 tok/s</code> decode (~13 words/s) is ~4–5× faster than human speech (~2.5–3 words/s).</strong> Paired with <strong>Kokoro-82M ONNX</strong> (~0.47–0.51 RTF on a 4-core CPU, ~2× real-time) and <strong>sentence/clause chunking over WebSockets or SSE</strong>, the LLM produces text faster than Kokoro needs to speak it. Once the first short sentence (~1.8–2.0 s CPU TTS synthesis) starts playing, playback is <strong>gapless</strong>.</li>
+<li><strong>Never run full-page OCR when a PDF already has a text layer, and avoid PaddleOCR 3.x's PaddlePaddle CPU runtime.</strong> Docling's measured CPU benchmarks show <code>--no-ocr</code> runs in <strong>1.30 s/page</strong> vs. <strong>~15 s/page</strong> for forced full-page OCR on 4 vCPUs, and PaddleOCR 3.4.1 CPU has a documented 43 GB OOM bug (<code>#17955</code>). Use <strong><code>pypdfium2</code>/<code>pdfplumber</code> first</strong>, falling back to <strong>RapidOCR (<code>PP-OCRv6 small</code> on ONNX Runtime: 0.45 s/page, ~1.5–1.7 GB peak RAM, 0.17% CER)</strong> or <strong><code>PP-OCRv6 tiny</code> (0.22 s/page, ~395 MB–1.3 GB peak RAM)</strong> for camera photos and scanned pages.</li>
+</ol>
+<blockquote>
+<p><strong>Important LFM3-1.7B Operating Rules:</strong>
+- <strong>Disable or cap <code>&lt;think&gt;</code> tokens for live voice apps.</strong> <code>LFM3-1.7B</code> enables reasoning (<code>&lt;think&gt;</code>) by default; for interactive audio or JSON formatting, set <code>enable_thinking=False</code> (or <code>--reasoning-budget</code> / token caps) so a simple 1-sentence answer doesn't burn 30 seconds thinking first.
+- <strong>Play to LFM3's strengths:</strong> Liquid AI explicitly recommends <code>LFM3-1.7B</code> for <strong>structured JSON extraction, tool calling (BFCL v4 <code>71.39</code> vendor-reported), instruction following (<code>96.66%</code> IFEval), and retrieval-grounded summarization</strong> — <em>not</em> open-book trivia or heavy coding.
+- <strong>License check:</strong> <code>LFM3-1.7B</code> uses <strong>LFM Open License v1.0</strong> (free for personal use, research, and commercial entities under <strong>\$10M annual revenue</strong>; commercial license required at or above \$10M). Kokoro-82M and RapidOCR/ONNX Runtime are <strong>Apache 2.0</strong>.</p>
+</blockquote>
+<hr />
+<h2>Verified Component Budget (Fitting Everything on One Linux VM)</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Recommended Runtime / Model</th>
+<th>Disk / Weights</th>
+<th>Measured CPU Speed</th>
+<th>Peak RAM Budget</th>
+<th>Key Gotcha</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Local LLM</strong></td>
+<td><code>LFM3-1.7B-QAD-Q4_0</code> via <code>llama.cpp</code> server (<code>b12124+</code>)</td>
+<td>993.1 MiB (<code>~1.05 GB</code>)</td>
+<td><strong>113.78 tok/s</strong> prefill · <strong>17.78 tok/s</strong> decode (user VM); 384 MiB KV @ 32K</td>
+<td><strong>~1.6–1.7 GB</strong> @ 32K ctx</td>
+<td>Ollama Linux stable lacks LFM3 on older builds (<code>412</code> error); compile/use <code>llama.cpp</code> directly</td>
+</tr>
+<tr>
+<td><strong>TTS Engine</strong></td>
+<td><code>Kokoro-82M v1.0</code> (<code>kokoro-onnx</code> fp32/q8 or <code>Kokoro-FastAPI</code> CPU)</td>
+<td>86–326 MB + 28 MB voices</td>
+<td><strong>0.47–0.51 RTF</strong> (~2× real-time on 4 cores; ~1.8 s first short sentence)</td>
+<td><strong>~0.8–1.5 GB</strong> (bound ONNX threads!)</td>
+<td>54 fixed voices across 9 languages (EN, ES, FR, HI, IT, JA, PT-BR, ZH); <strong>no voice cloning</strong>, no German/Kannada</td>
+</tr>
+<tr>
+<td><strong>OCR / PDF</strong></td>
+<td><code>pypdfium2</code>/<code>pdfplumber</code> + <strong>RapidOCR (<code>PP-OCRv6 small</code> ONNX)</strong></td>
+<td>31.6 MB (<code>small</code>) / 6.6 MB (<code>tiny</code>)</td>
+<td><strong>0.45 s/page</strong> (<code>small</code>) · <strong>0.22 s/page</strong> (<code>tiny</code>) on 4 vCPU</td>
+<td><strong>~0.4–1.7 GB</strong> (run in single worker)</td>
+<td>Avoid PaddleOCR 3.x PaddlePaddle CPU backend (memory leaks &amp; 43 GB OOM <code>#17955</code>)</td>
+</tr>
+<tr>
+<td><strong>Web + Queue</strong></td>
+<td>FastAPI + WebSocket/SSE + SQLite/Redis + Caddy (TLS on your domain)</td>
+<td>&lt;100 MB</td>
+<td>Real-time streaming</td>
+<td><strong>~200 MB</strong></td>
+<td>Run heavy OCR + 32K batch jobs in a 1-worker background queue so interactive TTS stays responsive</td>
+</tr>
+</tbody>
+</table>
+<p>Total resident footprint with careful thread/worker limits (<code>OMP_NUM_THREADS</code> / bounded ONNX intra-op threads + 1 background OCR worker): <strong>~3.5–5.0 GB RAM</strong>, fitting comfortably on an <strong>8 GB–16 GB Linux VM</strong>.</p>
+<hr />
+<h2>Demand Signals: Why Users Want Apps Built on This Exact Stack</h2>
+<p>Research across <code>r/selfhosted</code>, <code>r/LocalLLM</code>, <code>r/audiobooks</code>, <code>r/iosapps</code>, and indie-hacker analyses surfaces four consistent pain points that your stack solves natively:</p>
+<ol>
+<li><strong>Speechify Subscription &amp; Dark-Pattern Fatigue:</strong> Reddit users routinely criticize Speechify's <strong>\$139/year (\$29/mo)</strong> pricing, credit-card-walled trials, and auto-renewals. Indie willingness-to-pay clusters around <strong>\$4–\$6/month</strong>, <strong>\$19–\$49 one-time/lifetime licenses</strong>, or <strong>pay-as-you-go packs</strong> with a <strong>no-CC free tier</strong> (e.g., 5–10 pages free).</li>
+<li><strong>Academic &amp; Messy PDFs Read Verbatim:</strong> The #1 complaint with generic TTS readers is reading page numbers, running headers, <code>[12]</code> citations, tables, and raw LaTeX/OCR garbage out loud. An LLM between OCR and TTS that <strong>rewrites tables/math into spoken prose and strips boilerplate</strong> (like <em>Yapit</em>'s pitch, but truly 100% local) is a huge differentiator.</li>
+<li><strong>Privacy Anxiety on Cloud "Audio Overview" Tools:</strong> Tools like Google NotebookLM (Gemini Notebook) and many "open-source" clones (e.g., <em>Open NotebookLM</em> defaulting to Fireworks AI Llama-3.3-70B) send sensitive PDFs to third-party APIs. Users refuse to upload medical bills, tax forms, NDAs, contracts, or proprietary research to cloud servers.</li>
+<li><strong>Incomplete Self-Hosted Tools:</strong> <code>Kokoro-FastAPI</code> only handles raw pasted text (no PDF library, OCR, or reading progress); <code>OpenWebTTS</code> and <code>VOCODEX</code> are early-stage or rely on cloud <code>edge-tts</code>/Gemini batch tiers.</li>
+</ol>
+<hr />
+<h2>Top 8 Cool Things to Build (Ranked by Fit, Uniqueness &amp; Domain Potential)</h2>
+<h3>1. <strong>"ReadClean" — Anti-Speechify Clean-Audio Reader &amp; Private Podcast Studio</strong></h3>
+<ul>
+<li><strong>What it is:</strong> A sleek web app on your domain (<code>read.&lt;yourdomain&gt;</code>) where you drop any <strong>scanned PDF, photo of book pages, EPUB, or article URL</strong>. RapidOCR + <code>pdfplumber</code> extracts text + layout; <code>LFM3-1.7B</code> strips headers/footers/footnotes, converts tables and formulas into natural spoken narration (or generates a <strong>2-host Kokoro dialogue podcast</strong> using two preset voices like <code>af_heart</code> + <code>am_adam</code>), and streams audio sentence-by-sentence with synchronized word/paragraph highlighting and saved playback position.</li>
+<li><strong>Why it shines on your stack:</strong> Directly attacks the #1 Reddit complaint about Speechify (\$139/yr) and <code>Kokoro-FastAPI</code> (copy-paste only). LFM3's <strong>96.66% IFEval</strong> makes it reliable at rewriting messy OCR chunks into clean spoken English when chunked page-by-page (~800–1,500 tokens/chunk = ~7–13s prefill per page in a background prefetch queue while you listen to page 1!).</li>
+<li><strong>Monetization / Domain angle:</strong> Host a public demo capped at 5 pages (no credit card), sell <strong>\$19–\$39 lifetime self-host/BYO-URL licenses</strong> or <strong>\$5/mo</strong> hosted privacy tier for students &amp; researchers.</li>
+</ul>
+<h3>2. <strong>"BillGuard / ClauseCast" — Private Medical Bill, EOB, Lease &amp; Legal Explainer + Audio Brief</strong></h3>
+<ul>
+<li><strong>What it is:</strong> Snap a photo or upload a multi-page <strong>hospital bill, insurance EOB, rental lease, tax notice, or employment contract</strong>. RapidOCR extracts line items and clauses; <code>LFM3-1.7B</code> (using JSON structured output + deterministic Python arithmetic checks!) extracts <strong>dates, dollar totals, hidden fees, cancellation deadlines, and suspicious line items</strong>, flags math mismatches in Python, and reads a <strong>90-second plain-English audio brief</strong> via Kokoro while letting you tap any clause to hear it explained.</li>
+<li><strong>Why it shines on your stack:</strong> Medical/legal documents are the single category where users <strong>refuse cloud AI</strong> (HIPAA/privacy). LFM3's <strong>tool calling + structured JSON</strong> strength pairs cleanly with deterministic Python validation (so the 1.7B model never hallucinates arithmetic!).</li>
+<li><strong>Domain angle:</strong> Very strong SEO/sharing hook (<code>"Zero-retention private bill &amp; lease audio reviewer — runs on bare-metal local weights, nothing leaves our EU/local VM, auto-wiped on close"</code>).</li>
+</ul>
+<h3>3. <strong>"SnapTutor" — Physical Book &amp; Manga Photo-to-Audio Language Immersion Reader</strong></h3>
+<ul>
+<li><strong>What it is:</strong> Point your phone browser at a page from a <strong>physical foreign-language textbook, newspaper, menu, or novel</strong> (Spanish, French, Japanese, Mandarin, Italian, Portuguese, Hindi, or English — all 8+ languages Kokoro-82M supports!). RapidOCR (<code>PP-OCRv6</code>) extracts the text; <code>LFM3-1.7B</code> (which supports all 16 major languages) generates <strong>context-aware word/idiom explanations</strong> (never 10 dictionary definitions!), creates a bilingual breakdown, and Kokoro reads each sentence aloud at adjustable speed (<code>0.75×</code> slow learner mode vs <code>1.0×</code> native) and exports <strong>Anki audio flashcards</strong>.</li>
+<li><strong>Why it shines on your stack:</strong> Matches <strong>9 of Kokoro-82M's supported languages</strong> (<code>en</code>, <code>es</code>, <code>fr</code>, <code>hi</code>, <code>it</code>, <code>ja</code>, <code>pt-br</code>, <code>zh</code>) and LFM3's 16-language coverage! Even better: camera photos of 1 book page are tiny (~300–600 tokens), meaning prefill takes <strong>only 3–5 seconds</strong> on your VM!</li>
+<li><strong>Domain angle:</strong> Viral mobile-first PWA on your domain; instant utility for travelers, language learners, and Anki power users.</li>
+</ul>
+<h3>4. <strong>"Paperless-Voice" / Inbox-to-Briefing Personal Knowledge &amp; Snail-Mail Butler</strong></h3>
+<ul>
+<li><strong>What it is:</strong> Connect a private subdomain (<code>vault.&lt;yourdomain&gt;</code>) or email-in address / Telegram bot / mobile shortcut. Whenever you snap physical <strong>letters, receipts, school circulars, utility bills, or long PDFs</strong>, a background worker runs RapidOCR + <code>LFM3-1.7B</code> (here, long <strong>32K context</strong> &amp; <strong>288 s background prefill</strong> don't matter at all because it runs asynchronously!), auto-tags/renames/files the document into SQLite + FTS5/vector search, and generates a <strong>morning 3-minute Kokoro audio digest</strong> ("You have 2 bills due Friday totaling \$184, plus 1 school permission slip...").</li>
+<li><strong>Why it shines on your stack:</strong> Turns your <code>288 s</code> 32K prefill latency from a bug into a <strong>non-issue</strong> via overnight/background batching, and solves the exact <code>r/selfhosted</code> Paperless/Evernote workflow wish ("OCR + rule-based tagging + mobile upload + spoken summary").</li>
+</ul>
+<h3>5. <strong>"CalmRead" — Dyslexia, ADHD &amp; Low-Vision Accessible Web &amp; Document Companion</strong></h3>
+<ul>
+<li><strong>What it is:</strong> A distraction-free web app (and optional bookmarklet/PWA on your domain) built specifically for <strong>dyslexia, ADHD, and eye strain</strong>: OpenDyslexic typography, bionic/focus-line highlighting, AI <strong>Reading-Level Simplifier</strong> (Grade 5 / Plain English / Bullet TL;DR via <code>LFM3-1.7B</code>), and <strong>synchronized Kokoro TTS</strong> with warm natural voices (<code>af_heart</code>, <code>bf_emma</code>). Supports uploading scanned handouts/worksheets (via RapidOCR) that standard browser extensions cannot read!</li>
+<li><strong>Why it shines on your stack:</strong> Browser extensions like <em>Elu</em> and <em>ClearPath</em> struggle with <strong>scanned image PDFs</strong> and require client WebGPU. Your VM handles OCR + LFM3 simplification + Kokoro voice on the server so it works on <strong>any cheap Chromebook, iPad, or phone</strong>!</li>
+</ul>
+<h3>6. <strong>"CommuteCast" — Custom Private RSS Podcast Feed from Anything (PDFs, Papers, Newsletters)</strong></h3>
+<ul>
+<li><strong>What it is:</strong> Paste an arXiv/article URL, forward a newsletter, or upload a scanned PDF on your domain. Your server extracts &amp; cleans text, uses <code>LFM3-1.7B</code> to write a crisp <strong>single-narrator or 2-host podcast script</strong> (skipping references and boilerplate), renders an MP3/Opus via Kokoro-82M, and publishes it to a <strong>secret tokenized RSS podcast feed</strong> (<code>https://&lt;yourdomain&gt;/feed/&lt;token&gt;.xml</code>) that you subscribe to in <strong>Apple Podcasts, Pocket Casts, or AntennaPod</strong>!</li>
+<li><strong>Why it shines on your stack:</strong> Zero real-time latency pressure! Because you listen in your normal podcast app during a commute, 1–4 minutes of background LFM3 + Kokoro rendering is completely invisible. Your custom domain makes private authenticated RSS feeds work seamlessly in every podcast player.</li>
+</ul>
+<h3>7. <strong>"QuizCast / FlashVoice" — Hands-Free Oral Exam &amp; Study-Guide Coach</strong></h3>
+<ul>
+<li><strong>What it is:</strong> Upload lecture slides, scanned textbook chapters, or handwritten-note PDFs. Background job extracts pages via RapidOCR and uses <code>LFM3-1.7B</code> (JSON mode) to generate structured <strong>concept cards, Socratic questions, and model answers</strong>. In "Walk &amp; Study" mode on your phone, Kokoro asks you a question aloud, waits for your answer (via browser Web Speech API / Whisper, or quick tap self-grade), gives <strong>concise 1–2 sentence LFM3 feedback</strong> (~4–6 s prefill + ~1.8 s Kokoro TTFA), and tracks spaced repetition (FSRS).</li>
+<li><strong>Why it shines on your stack:</strong> Ideal match for <code>LFM3-1.7B</code>'s short-turn strengths (structured JSON card generation in background + short 2-sentence grading prompts in real time).</li>
+</ul>
+<h3>8. <strong>"StorySnap" — Kids' Picture-Book &amp; Bedtime Moral Story Reader (Zero-Screen Audio)</strong></h3>
+<ul>
+<li><strong>What it is:</strong> Parents snap photos of pages from a physical kids' book (or enter a prompt + child's name/characters), and the app OCRs the page or drafts a short interactive branching story using <code>LFM3-1.7B</code> with <strong>distinct Kokoro character voices</strong> (e.g., narrator <code>af_bella</code> + character <code>am_michael</code> / <code>bf_isabella</code>), streaming cozy bedtime audio to a phone or smart speaker with a lock-screen media player.</li>
+<li><strong>Why it shines on your stack:</strong> Kids' books have short text per page (~50–200 tokens -&gt; <strong>&lt;2 seconds</strong> LFM3 prefill!), and Kokoro's 54 distinct voices let you assign multi-character narration out of the box without voice cloning.</li>
+</ul>
+<hr />
+<h2>Reference Architecture for Your Linux VM + Custom Domain</h2>
+<pre><code class="language-text">[Browser / Mobile PWA on https://app.yourdomain.com]
+   │  ├── HTTPS + WebSocket/SSE (Caddy reverse proxy, auto-TLS)
+   │  └── Media Session API (lock-screen play/pause/scrub)
+   ▼
+[FastAPI Orchestrator + Job Queue (SQLite + Huey/ARQ)]
+   │
+   ├──► Path A (Born-Digital PDF / URL): pypdfium2 / trafilatura (~0.1–1.3s/page)
+   ├──► Path B (Scanned PDF / Camera Photo): RapidOCR PP-OCRv6-small ONNX (~0.45s/page, 1 worker)
+   │
+   ├──► [Interactive Queue — Short Prompts 1K–3K tok (9–26s prefill, KV-cached)]
+   │       └── llama-server (LFM3-1.7B-QAD-Q4_0, enable_thinking=False for voice)
+   │             └── Token Stream ──► Sentence/Clause Chunker (., ?, !, 15-word cap)
+   │                                    └──► Kokoro-82M ONNX (bounded CPU threads, ~0.5 RTF)
+   │                                           └──► Raw PCM/Opus over WebSocket (~1.8s TTFA)
+   │
+   └──► [Background Queue — 8K–32K Docs / Podcast Episodes / RSS Feeds]
+           └── Batch OCR + LFM3 Map-Reduce Summaries + Full MP3/Opus + Private RSS XML
+</code></pre>
+<h3>Five Engineering Tricks That Make This Feel 10× Faster</h3>
+<ol>
+<li><strong>Map-Reduce Over 1.5K-Token Chunks Instead of One 32K Prompt:</strong> Even though <code>LFM3-1.7B</code> supports 32K (and 256K), feeding 32K tokens in one shot costs <strong>288 seconds</strong> of prefill before token #1 appears. Instead, chunk a 32K doc into <strong>2K-token pages</strong>, run <strong>page-by-page extraction/narration</strong> so <strong>Page 1 starts speaking in ~15–20 seconds</strong> while Pages 2–16 render asynchronously in the background!</li>
+<li><strong>Pre-Warm <code>llama-server</code> KV Prefix Cache:</strong> Keep your fixed system prompt + JSON schema identical across requests so <code>llama.cpp</code>'s slot prompt-cache skips re-evaluating the system prompt on follow-up Q&amp;A turns.</li>
+<li><strong>Disable Thinking Mode for Voice Responses:</strong> Pass <code>enable_thinking=False</code> (or an empty <code>&lt;think&gt;&lt;/think&gt;</code> prefill in the ChatML template) for real-time TTS replies so <code>LFM3-1.7B</code> starts speaking the answer immediately at <code>17.78 tok/s</code> instead of burning 10–30 seconds on internal monologue.</li>
+<li><strong>Bound ONNX Runtime Intra-Op Threads (<code>OMP_NUM_THREADS</code> / <code>SessionOptions</code>):</strong> Per arXiv <code>2610.00063</code>, letting ONNX Runtime grab all CPU cores causes severe contention when <code>llama-server</code>, RapidOCR, and Kokoro run concurrently. Pin Kokoro/OCR to 2–4 threads in a serialized worker and give <code>llama-server</code> dedicated threads.</li>
+<li><strong>Hash &amp; Cache Everything (<code>sha256(doc + voice + mode)</code>):</strong> Once a PDF/page is OCR'd, cleaned by LFM3, and synthesized by Kokoro, serve cached Markdown + Opus audio + timestamps instantaneously on repeat plays or shared links.</li>
+</ol>
+<hr />
+<h2>Suggested Launch Path &amp; Explicit Kill Criteria</h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Action</th>
+<th>Validation / Kill Criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Week 1 (Core Pipeline)</strong></td>
+<td>Deploy <code>llama-server</code> (<code>LFM3-1.7B-QAD-Q4_0</code>), <code>Kokoro-82M</code> ONNX, and <code>RapidOCR PP-OCRv6 small</code> behind FastAPI + Caddy on a subdomain (<code>voice.&lt;yourdomain&gt;</code>).</td>
+<td><strong>Gate:</strong> End-to-end 1-page camera photo → OCR → LFM3 clean summary → first Kokoro audio chunk plays in <strong>&lt;15 s</strong>, with total VM RAM &lt; 6 GB under concurrent test.</td>
+</tr>
+<tr>
+<td><strong>Week 2 (Pick 1 Flagship UX)</strong></td>
+<td>Build <strong>ReadClean</strong> (anti-Speechify clean PDF/photo reader + private RSS podcast feed) or <strong>BillGuard</strong> (private bill/contract audio reviewer) with zero-login 5-page instant tryout.</td>
+<td><strong>Gate:</strong> 20 real documents (academic 2-col PDFs, phone camera photos, receipts) parse cleanly without reading headers/citations verbatim.</td>
+</tr>
+<tr>
+<td><strong>Week 3–4 (Launch &amp; Validate)</strong></td>
+<td>Share on <code>r/selfhosted</code>, <code>r/LocalLLM</code>, Hacker News Show HN with transparent "zero cloud, local 1.7B + Kokoro + OCR" positioning. Add optional \$19–\$29 lifetime / supporter unlock or \$5/mo hosted quota if hosting public traffic.</td>
+<td><strong>Kill Criterion:</strong> If public VM CPU queue wait exceeds 60s at modest traffic or conversion/usage after 30 days is &lt;2% active return users, pivot the same engine to <strong>Personal Inbox-to-Briefing + Private RSS CommuteCast</strong> for personal/family/B2B-niche use.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Top Sources &amp; References</h2>
+<ol>
+<li><a href="https://docs.liquid.ai/lfm/models/lfm3-1.7b">Liquid AI Docs — LFM3-1.7B Model Overview &amp; Prompting</a></li>
+<li><a href="https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/blob/main/LFM3-1.7B-QAD-Q4_0.gguf">LiquidAI/LFM3-1.7B-GGUF &amp; LFM3-1.7B-QAD-Q4_0.gguf (Hugging Face)</a></li>
+<li><a href="https://arxiv.org/html/2612.00514v1">LFM3 Technical Report (arXiv:2612.00514)</a></li>
+<li><a href="https://www.llmbits.com/lfm3-1-7b-cpu-llama-cpp-ollama/">LLMBits: LFM3-1.7B on a Linux CPU VM (llama.cpp vs Ollama 412, KV Cache &amp; 5-Task Check)</a></li>
+<li><a href="https://github.com/sybil-solutions/local-ai-registry/blob/main/lab/runs/x86-64-avx2-cpu-lfm3-20261113.md">sybil-solutions/local-ai-registry: CPU Acceptance Run for LFM3-1.7B-QAD-Q4_0</a></li>
+<li><a href="https://github.com/torridfish/lfm3-local">torridfish/lfm3-local: Offline LFM3 Quantisation &amp; Runtime Notes</a></li>
+<li><a href="https://kingy.ai/blog/lfm3-1-7b-local-hardware-runtime-guide/">Kingy AI: How to Run LFM3-1.7B Locally (Memory &amp; LFM Open License v1.0)</a></li>
+<li><a href="https://www.snackonai.com/p/kokoro-proves-the-best-small-tts-model-is-not-a-language-model">SnackOnAI: Kokoro-82M Architecture &amp; Compute Deep Dive</a></li>
+<li><a href="https://arxiv.org/html/2610.00063v1">arXiv:2610.00063 — Pushing CPU Speech Synthesis to the Wall (Kokoro-82M CPU Tuning)</a></li>
+<li><a href="https://huggingface.co/blog/VoxRT/small-cpu-text-to-speech-models-compared-piper-kok">VoxRT: Small CPU TTS Models Compared (Piper, Kokoro, pocket-tts, Linnet)</a></li>
+<li><a href="https://www.reddit.com/r/TextToSpeech/comments/1tgnzus/detailed_cpu_benchmark_for_kokoro_82m_and/">r/TextToSpeech: Detailed CPU Benchmark for Kokoro-82M vs Supertonic 3</a></li>
+<li><a href="https://nexgpu.net/en/models/kokoro/">NexGPU: Kokoro-82M Deployment Specs, Languages &amp; Limits</a></li>
+<li><a href="https://github.com/remsky/Kokoro-FastAPI/commit/fe114c3367bc2428d260d66b01dac894bcb33ae2">remsky/Kokoro-FastAPI ONNX CPU Inference</a></li>
+<li><a href="https://pypi.org/project/kokoro-pi/">kokoro-pi: Clause-by-Clause Streaming &amp; CPU Optimization</a></li>
+<li><a href="https://paddleocr.dev/benchmarks">PaddleOCR CPU Benchmark: PP-OCRv6 vs PP-OCRv5 (ONNX Runtime vs PaddlePaddle)</a></li>
+<li><a href="https://docling.org/performance/">Docling Performance Benchmarks: Born-Digital vs Scanned CPU OCR</a></li>
+<li><a href="https://github.com/PaddlePaddle/PaddleOCR/issues/17955">PaddleOCR Issue #17955: 43 GB RAM OOM on CPU Inference</a></li>
+<li><a href="https://github.com/PaddlePaddle/PaddleOCR/issues/11639">PaddleOCR Issue #11639: Memory Leak in Long-Running CPU Services</a></li>
+<li><a href="https://github.com/byrizki/rusto-rs/blob/main/benchmarks/omnidocbench/OMNIDOCBENCH_EVALUATION_REPORT.md">rusto-rs OmniDocBench CPU Evaluation (RapidOCR vs PaddleOCR)</a></li>
+<li><a href="https://github.com/joneswack/ocr-workbench">OCR Workbench: Multi-Engine Comparison</a></li>
+<li><a href="https://ocr.cc/benchmarks/pdf-to-markdown">OCR.CC: PDF to Markdown Benchmark (Browser vs Server vs Docling CPU)</a></li>
+<li><a href="https://www.reddit.com/r/selfhosted/comments/1s9j7ks/yapit_a_selfhostable_speechify_alternative/">r/selfhosted: Yapit — Self-Hostable Speechify Alternative</a></li>
+<li><a href="https://www.reddit.com/r/LocalLLM/comments/1wbvu4w/kokoro_supertronic_free_speechify/">r/LocalLLM: FreeReader — Kokoro + Supertonic Free Speechify Alternative</a></li>
+<li><a href="https://github.com/Gyyyn/OpenWebTTS">Gyyyn/OpenWebTTS: Open-Source Speechify Alternative</a></li>
+<li><a href="https://github.com/mahmutsalman/book-reader">mahmutsalman/book-reader: Context-Aware AI Dictionary + OCR + TTS for Language Learners</a></li>
+<li><a href="https://github.com/istronaut/ReadEasy">istronaut/ReadEasy: Offline OCR + Translation + Dyslexia Readability</a></li>
+<li><a href="https://github.com/Sri-Krishna-V/Elu">Sri-Krishna-V/Elu: Local LLM Accessible Reading Assistant</a></li>
+<li><a href="https://github.com/clearpath-ext/clearpath-extension">clearpath-ext/clearpath-extension: Open-Source Accessibility Reading Tools</a></li>
+<li><a href="https://eztoolset.com/open-notebooklm-takes-an-open-source-approach-to-converting-pdfs-into-podcasts/">Open NotebookLM &amp; Privacy Caveats (eztoolset / Together AI)</a></li>
+<li><a href="https://www.zemith.com/en/contents/speechify-alternative">Zemith: Speechify Alternatives &amp; 2026 Pricing Landscape (\$139/yr Benchmark)</a></li>
+</ol>
+</main>
+</body>
+</html>

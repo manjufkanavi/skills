@@ -1,0 +1,40 @@
+[
+  {
+    "theme": "LFM3-1.7B-QAD-Q4_0 Linux VM Envelope & Prompt-Caching Reality",
+    "summary": "At 993.1 MiB (~1.6-1.7 GB RSS at 32K ctx with 384 MiB KV cache), LFM3-1.7B excels at structured JSON extraction, tool calling (BFCL v4 71.39), and instruction following (96.66% IFEval), decoding at 17.78 tok/s (~4-5x speech speed) while requiring 1K-3K chunking + enable_thinking=False to avoid the 288s full-32K prefill stall.",
+    "components": [
+      "LiquidAI/LFM3-1.7B-QAD-Q4_0",
+      "llama.cpp server"
+    ]
+  },
+  {
+    "theme": "Kokoro-82M CPU Throughput & Streaming Latency",
+    "summary": "Kokoro-82M (82M params, Apache 2.0, 54 fixed voices across 9 languages, no cloning) sustains ~0.47-0.51 RTF (~2x real-time) on 4-core CPUs. Clause/sentence chunking over WebSocket/SSE yields ~1.8s first-audio latency while thread-bounding (arXiv:2610.00063) prevents CPU contention with LLM/OCR.",
+    "components": [
+      "hexgrad/Kokoro-82M",
+      "kokoro-onnx",
+      "Kokoro-FastAPI"
+    ]
+  },
+  {
+    "theme": "CPU-Safe OCR Selection for Linux VMs",
+    "summary": "Born-digital PDFs should bypass OCR (pypdfium2/pdfplumber/Docling --no-ocr at ~1.3s/page). For scans and camera photos, RapidOCR PP-OCRv6 small on ONNX Runtime runs at 0.45s/page (~1.5-1.7 GB RAM, 0.17% CER), avoiding PaddleOCR 3.x CPU memory leaks and 43 GB OOM regressions.",
+    "components": [
+      "RapidOCR PP-OCRv6 ONNX",
+      "pypdfium2",
+      "Docling --no-ocr"
+    ]
+  },
+  {
+    "theme": "Market Gaps & High-Value App Concepts",
+    "summary": "User complaints around Speechify ($139/yr trap billing, verbatim citations/headers), privacy refusal for medical/legal docs on cloud NotebookLM, and missing UI/progress in self-hosted Kokoro tools create strong demand for clean audio readers, private bill/contract explainers, photo-to-audio language tutors, and private RSS commute podcasts.",
+    "components": [
+      "ReadClean",
+      "BillGuard",
+      "SnapTutor",
+      "Paperless-Voice",
+      "CalmRead",
+      "CommuteCast"
+    ]
+  }
+]

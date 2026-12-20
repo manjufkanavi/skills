@@ -1,0 +1,198 @@
+{
+  "topic": "Cool Web Apps to Build with Local LFM3-1.7B, Kokoro-82M, OCR, and a Custom Domain",
+  "slug": "local-lfm3-kokoro-ocr-apps",
+  "checked_date": "2026-12-20",
+  "pages_count": 56,
+  "themes": [
+    {
+      "theme": "LFM3-1.7B-QAD-Q4_0 Linux VM Envelope & Prompt-Caching Reality",
+      "summary": "At 993.1 MiB (~1.6-1.7 GB RSS at 32K ctx with 384 MiB KV cache), LFM3-1.7B excels at structured JSON extraction, tool calling (BFCL v4 71.39), and instruction following (96.66% IFEval), decoding at 17.78 tok/s (~4-5x speech speed) while requiring 1K-3K chunking + enable_thinking=False to avoid the 288s full-32K prefill stall.",
+      "components": [
+        "LiquidAI/LFM3-1.7B-QAD-Q4_0",
+        "llama.cpp server"
+      ]
+    },
+    {
+      "theme": "Kokoro-82M CPU Throughput & Streaming Latency",
+      "summary": "Kokoro-82M (82M params, Apache 2.0, 54 fixed voices across 9 languages, no cloning) sustains ~0.47-0.51 RTF (~2x real-time) on 4-core CPUs. Clause/sentence chunking over WebSocket/SSE yields ~1.8s first-audio latency while thread-bounding (arXiv:2610.00063) prevents CPU contention with LLM/OCR.",
+      "components": [
+        "hexgrad/Kokoro-82M",
+        "kokoro-onnx",
+        "Kokoro-FastAPI"
+      ]
+    },
+    {
+      "theme": "CPU-Safe OCR Selection for Linux VMs",
+      "summary": "Born-digital PDFs should bypass OCR (pypdfium2/pdfplumber/Docling --no-ocr at ~1.3s/page). For scans and camera photos, RapidOCR PP-OCRv6 small on ONNX Runtime runs at 0.45s/page (~1.5-1.7 GB RAM, 0.17% CER), avoiding PaddleOCR 3.x CPU memory leaks and 43 GB OOM regressions.",
+      "components": [
+        "RapidOCR PP-OCRv6 ONNX",
+        "pypdfium2",
+        "Docling --no-ocr"
+      ]
+    },
+    {
+      "theme": "Market Gaps & High-Value App Concepts",
+      "summary": "User complaints around Speechify ($139/yr trap billing, verbatim citations/headers), privacy refusal for medical/legal docs on cloud NotebookLM, and missing UI/progress in self-hosted Kokoro tools create strong demand for clean audio readers, private bill/contract explainers, photo-to-audio language tutors, and private RSS commute podcasts.",
+      "components": [
+        "ReadClean",
+        "BillGuard",
+        "SnapTutor",
+        "Paperless-Voice",
+        "CalmRead",
+        "CommuteCast"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "LFM3-1.7B-QAD-Q4_0.gguf \u00b7 LiquidAI/LFM3-1.7B-GGUF at main",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/blob/main/LFM3-1.7B-QAD-Q4_0.gguf",
+      "query": "\"LFM3-1.7B\" QAD Q4_0 GGUF capabilities LiquidAI"
+    },
+    {
+      "title": "LFM3-1.7B - Liquid AI Docs",
+      "url": "https://docs.liquid.ai/lfm/models/lfm3-1.7b",
+      "query": "\"LFM3-1.7B\" QAD Q4_0 GGUF capabilities LiquidAI"
+    },
+    {
+      "title": "LiquidAI/LFM3-1.7B-GGUF \u00b7 Hugging Face",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF",
+      "query": "\"LFM3-1.7B\" QAD Q4_0 GGUF capabilities LiquidAI"
+    },
+    {
+      "title": "local-ai-registry/lab/runs/x86-64-avx2-cpu-lfm3-20261113.md at main \u00b7 sybil-solutions/local-ai-registry",
+      "url": "https://github.com/sybil-solutions/local-ai-registry/blob/main/lab/runs/x86-64-avx2-cpu-lfm3-20261113.md",
+      "query": "\"LFM3-1.7B\" QAD Q4_0 GGUF capabilities LiquidAI"
+    },
+    {
+      "title": "bartowski/LFM3-1.7B-GGUF \u00b7 Hugging Face",
+      "url": "https://huggingface.co/bartowski/LFM3-1.7B-GGUF",
+      "query": "\"LFM3-1.7B\" QAD Q4_0 GGUF capabilities LiquidAI"
+    },
+    {
+      "title": "How to run LFM3-1.7B locally: runtime support, model sizes and memory - Kingy AI",
+      "url": "https://kingy.ai/blog/lfm3-1-7b-local-hardware-runtime-guide/",
+      "query": "\"LFM3-1.7B\" QAD Q4_0 GGUF capabilities LiquidAI"
+    },
+    {
+      "title": "LFM3-1.7B on a Linux CPU VM: llama.cpp Bench After the Ollama 412",
+      "url": "https://www.llmbits.com/lfm3-1-7b-cpu-llama-cpp-ollama/",
+      "query": "\"LFM3-1.7B\" QAD Q4_0 GGUF capabilities LiquidAI"
+    },
+    {
+      "title": "GitHub - torridfish/lfm3-local: Offline LFM3 on a Lunar Lake laptop: measured Vulkan / OpenVINO GPU / NPU backends, quantisation, power efficiency, and what did not work.",
+      "url": "https://github.com/torridfish/lfm3-local",
+      "query": "\"LFM3-1.7B\" QAD Q4_0 GGUF capabilities LiquidAI"
+    },
+    {
+      "title": "FastFlowLM/LFM3-1.7B-NPU2 \u00b7 Hugging Face",
+      "url": "https://huggingface.co/FastFlowLM/LFM3-1.7B-NPU2",
+      "query": "\"LFM3-1.7B\" QAD Q4_0 GGUF capabilities LiquidAI"
+    },
+    {
+      "title": "LFM3 Technical Report",
+      "url": "https://arxiv.org/html/2612.00514v1",
+      "query": "\"LFM3-1.7B\" QAD Q4_0 GGUF capabilities LiquidAI"
+    },
+    {
+      "title": "Merge pull request #7 from remsky/feat/onnx-inference \u00b7 remsky/Kokoro-FastAPI@fe114c3",
+      "url": "https://github.com/remsky/Kokoro-FastAPI/commit/fe114c3367bc2428d260d66b01dac894bcb33ae2",
+      "query": "\"Kokoro-82M\" CPU inference speed kokoro-onnx kokoro-fastapi"
+    },
+    {
+      "title": "GitHub - lukaLLM/Kokoro-FastAPI_test: Dockerized FastAPI wrapper for Kokoro-82M text-to-speech model w/CPU ONNX and NVIDIA GPU PyTorch support, handling, and auto-stitching",
+      "url": "https://github.com/lukaLLM/Kokoro-FastAPI_test",
+      "query": "\"Kokoro-82M\" CPU inference speed kokoro-onnx kokoro-fastapi"
+    },
+    {
+      "title": "Kokoro Proves the Best Small TTS Model Is Not a Language Model",
+      "url": "https://www.snackonai.com/p/kokoro-proves-the-best-small-tts-model-is-not-a-language-model",
+      "query": "\"Kokoro-82M\" CPU inference speed kokoro-onnx kokoro-fastapi"
+    },
+    {
+      "title": "Pushing CPU Speech Synthesis to the Wall: Extreme Inference Tuning under Serverless Architecture and Billing",
+      "url": "https://arxiv.org/abs/2610.00063",
+      "query": "\"Kokoro-82M\" CPU inference speed kokoro-onnx kokoro-fastapi"
+    },
+    {
+      "title": "kokoro-pi",
+      "url": "https://pypi.org/project/kokoro-pi/",
+      "query": "\"Kokoro-82M\" CPU inference speed kokoro-onnx kokoro-fastapi"
+    },
+    {
+      "title": "Pushing CPU Speech Synthesis to the Wall:Extreme Inference Tuning under Serverless Architecture & Billing",
+      "url": "https://arxiv.org/html/2610.00063v1",
+      "query": "\"Kokoro-82M\" CPU inference speed kokoro-onnx kokoro-fastapi"
+    },
+    {
+      "title": "Kokoro TTS Local Deployment: 82M Params, 4GB VRAM, $0.193/hr | NexGPU",
+      "url": "https://nexgpu.net/en/models/kokoro/",
+      "query": "\"Kokoro-82M\" CPU inference speed kokoro-onnx kokoro-fastapi"
+    },
+    {
+      "title": "Detailed CPU benchmark for Kokoro 82M and Supertonic 3, in case anyone is choosing between them : r/TextToSpeech",
+      "url": "https://www.reddit.com/r/TextToSpeech/comments/1tgnzus/detailed_cpu_benchmark_for_kokoro_82m_and/",
+      "query": "\"Kokoro-82M\" CPU inference speed kokoro-onnx kokoro-fastapi"
+    },
+    {
+      "title": "Small CPU text-to-speech models compared: Piper, Kokoro, pocket-tts and Linnet on one core",
+      "url": "https://huggingface.co/blog/VoxRT/small-cpu-text-to-speech-models-compared-piper-kok",
+      "query": "\"Kokoro-82M\" CPU inference speed kokoro-onnx kokoro-fastapi"
+    },
+    {
+      "title": "Download README.md (FastKoko)",
+      "url": "https://sourceforge.net/projects/fastkoko.mirror/files/v0.9.1/README.md/download",
+      "query": "\"Kokoro-82M\" CPU inference speed kokoro-onnx kokoro-fastapi"
+    },
+    {
+      "title": "PaddleOCR CPU Benchmark: PP-OCRv6 vs PP-OCRv5, Tested",
+      "url": "https://paddleocr.dev/benchmarks",
+      "query": "\"RapidOCR\" OR \"PaddleOCR\" OR \"Docling\" CPU memory usage Linux benchmark"
+    },
+    {
+      "title": "How Fast Is Docling? Measured Timings & Speed-ups (2026)",
+      "url": "https://docling.org/performance/",
+      "query": "\"RapidOCR\" OR \"PaddleOCR\" OR \"Docling\" CPU memory usage Linux benchmark"
+    },
+    {
+      "title": "Parallel RapidOCR workers: 46\u201347% less time on a 64-page CPU benchmark \u00b7 Issue #5458 \u00b7 docling-project/docling",
+      "url": "https://github.com/docling-project/docling/issues/5458",
+      "query": "\"RapidOCR\" OR \"PaddleOCR\" OR \"Docling\" CPU memory usage Linux benchmark"
+    },
+    {
+      "title": "GitHub - joneswack/ocr-workbench: Workbench for comparing OCR engines.",
+      "url": "https://github.com/joneswack/ocr-workbench",
+      "query": "\"RapidOCR\" OR \"PaddleOCR\" OR \"Docling\" CPU memory usage Linux benchmark"
+    },
+    {
+      "title": "PDF to Markdown benchmark: method and numbers | OCR.CC",
+      "url": "https://ocr.cc/benchmarks/pdf-to-markdown",
+      "query": "\"RapidOCR\" OR \"PaddleOCR\" OR \"Docling\" CPU memory usage Linux benchmark"
+    },
+    {
+      "title": "Memory leak in PaddleOCR. \u00b7 Issue #11639 \u00b7 PaddlePaddle/PaddleOCR",
+      "url": "https://github.com/PaddlePaddle/PaddleOCR/issues/11639",
+      "query": "\"RapidOCR\" OR \"PaddleOCR\" OR \"Docling\" CPU memory usage Linux benchmark"
+    },
+    {
+      "title": "PaddleOCR 3.x CPU inference allocates ~43 GB RAM (OOM kill) with German/Latin model \u00b7 Issue #17955 \u00b7 PaddlePaddle/PaddleOCR",
+      "url": "https://github.com/PaddlePaddle/PaddleOCR/issues/17955",
+      "query": "\"RapidOCR\" OR \"PaddleOCR\" OR \"Docling\" CPU memory usage Linux benchmark"
+    },
+    {
+      "title": "rusto-rs/benchmarks/omnidocbench/OMNIDOCBENCH_EVALUATION_REPORT.md at main \u00b7 byrizki/rusto-rs",
+      "url": "https://github.com/byrizki/rusto-rs/blob/main/benchmarks/omnidocbench/OMNIDOCBENCH_EVALUATION_REPORT.md",
+      "query": "\"RapidOCR\" OR \"PaddleOCR\" OR \"Docling\" CPU memory usage Linux benchmark"
+    },
+    {
+      "title": "docling.rs/docs/PERFORMANCE.md at master \u00b7 docling-project/docling.rs",
+      "url": "https://github.com/docling-project/docling.rs/blob/master/docs/PERFORMANCE.md",
+      "query": "\"RapidOCR\" OR \"PaddleOCR\" OR \"Docling\" CPU memory usage Linux benchmark"
+    },
+    {
+      "title": "GitHub - andersfylling/docling-v2-500m-qonnx: Quantized Granite Docling V2 500M for offline CPU OCR and document parsing with ONNX Runtime (INT8 vision, Q8 text).",
+      "url": "https://github.com/andersfylling/docling-v2-500m-qonnx",
+      "query": "\"RapidOCR\" OR \"PaddleOCR\" OR \"Docling\" CPU memory usage Linux benchmark"
+    }
+  ]
+}
