@@ -1,0 +1,122 @@
+[
+  {
+    "title": "tashfeenahmed/freellmapi (67,377 stars, MIT, TypeScript)",
+    "url": "https://github.com/tashfeenahmed/freellmapi",
+    "content": "Baseline reference: 10.1B tokens/month, 87 free LLM providers, 1,313 free model endpoints behind one /v1 OpenAI/Anthropic-compatible endpoint with AES-256-GCM encrypted keys and auto-failover."
+  },
+  {
+    "title": "FreeLLMAPI Official Site",
+    "url": "https://freellmapi.co/",
+    "content": "Catalog browser and live signed catalog feed ($19/yr for instant updates vs monthly snapshot on free installs)."
+  },
+  {
+    "title": "cheaper-inference/OmniRoute (95,179 stars, MIT, TypeScript)",
+    "url": "https://github.com/cheaper-inference/OmniRoute",
+    "content": "~11.8B free tokens/month, 540 providers (78 with free access, 140+ with free offers), 311 free models on localhost:20128/v1. Multi-account pooling, quota-aware fallback, RTK + Caveman compression."
+  },
+  {
+    "title": "OmniRoute Official Site",
+    "url": "https://omniroute.online/",
+    "content": "Landing page and cloud-sync endpoint referenced in Reddit fork audits."
+  },
+  {
+    "title": "OpenRouter Hosted AI Aggregator",
+    "url": "https://openrouter.ai/",
+    "content": "Zero-setup hosted cloud meta-aggregator offering :free models and openrouter/free auto-router. Unfunded cap ~20 RPM / 50 RPD; $10 deposit unlocks ~1,000 RPD."
+  },
+  {
+    "title": "router-for-me/CLIProxyAPI (61,025 stars, MIT, Go)",
+    "url": "https://github.com/router-for-me/CLIProxyAPI",
+    "content": "Go proxy wrapping Antigravity, ChatGPT Codex, Claude Code, Grok Build, Muse Code, Devin, Gemini CLI/AI Studio into unified OpenAI/Gemini/Claude/Codex APIs."
+  },
+  {
+    "title": "router-for-me/EasyCLI",
+    "url": "https://github.com/router-for-me/EasyCLI",
+    "content": "Desktop GUI companion for CLIProxyAPI."
+  },
+  {
+    "title": "decolua/9router (33,576 stars, MIT, JavaScript)",
+    "url": "https://github.com/decolua/9router",
+    "content": "Local smart proxy (npx 9router, localhost:20128/v1) connecting 40+ providers, Subscription->Cheap->Free fallback combos, multi-account pooling, RTK -20% to -40% token compression."
+  },
+  {
+    "title": "9Router Official Site",
+    "url": "https://9router.com/",
+    "content": "Documentation and dashboard overview for 9Router."
+  },
+  {
+    "title": "BerriAI/litellm (65,373 stars, Python/Rust)",
+    "url": "https://github.com/BerriAI/litellm",
+    "content": "Production AI gateway calling 100+ LLM APIs in OpenAI format with virtual keys, budgets, load balancing, and fallbacks across BYOK official free tiers."
+  },
+  {
+    "title": "LiteLLM Documentation",
+    "url": "https://docs.litellm.ai/docs/",
+    "content": "Official documentation for LiteLLM Proxy routing and fallbacks."
+  },
+  {
+    "title": "QuantumNous/new-api (53,832 stars, AGPL-3.0, Go)",
+    "url": "https://github.com/QuantumNous/new-api",
+    "content": "Self-hosted AI gateway & key redistribution system supporting OpenAI, Claude, and Gemini APIs; popular on Linux.do for key pooling and community relay stations."
+  },
+  {
+    "title": "songquanpeng/one-api (37,595 stars, MIT, JavaScript)",
+    "url": "https://github.com/songquanpeng/one-api",
+    "content": "Original open-source LLM API management & key redistribution system unifying upstream providers."
+  },
+  {
+    "title": "0xzr/freellmpool (169 stars, MIT, Python)",
+    "url": "https://github.com/0xzr/freellmpool",
+    "content": "Python free LLM gateway cataloging 24 providers, 118 enabled chat routes, 470 models with keyless start when available, CLI, and MCP server."
+  },
+  {
+    "title": "maximhq/bifrost (10,556 stars, Apache-2.0, Go)",
+    "url": "https://github.com/maximhq/bifrost",
+    "content": "High-performance Go LLM/MCP/agent gateway with failover, load balancing, and budgets."
+  },
+  {
+    "title": "Zanshin15/quantum-free-router (59 stars, MIT, Shell)",
+    "url": "https://github.com/Zanshin15/quantum-free-router",
+    "content": "Pre-configured zero-cost Bifrost router setup across Gemini, NVIDIA NIM, OpenCode Zen, and KiloCode."
+  },
+  {
+    "title": "xtekky/gpt4free (67,236 stars, GPL-3.0, Python)",
+    "url": "https://github.com/xtekky/gpt4free",
+    "content": "Reverse-engineered free provider scraper; heavily criticized on Reddit for frequent breakages and instability."
+  },
+  {
+    "title": "mnfst/awesome-free-llm-apis (15,550 stars, CC0-1.0)",
+    "url": "https://github.com/mnfst/awesome-free-llm-apis",
+    "content": "Community-maintained directory of permanent free LLM APIs and key limits."
+  },
+  {
+    "title": "open-free-llm-api/awesome-freellm-apis (6,900 stars, MIT)",
+    "url": "https://github.com/open-free-llm-api/awesome-freellm-apis",
+    "content": "Curated catalog of 134+ free LLM APIs across 40+ providers paired with freellm.net."
+  },
+  {
+    "title": "HeyPuter/puter (44,402 stars, AGPL-3.0, TypeScript)",
+    "url": "https://github.com/HeyPuter/puter",
+    "content": "Serverless cloud OS with puter.ai user-pays model (free for app devs to embed, end users pay past free quota)."
+  },
+  {
+    "title": "pollinations/pollinations (5,389 stars, MIT, TypeScript)",
+    "url": "https://github.com/pollinations/pollinations",
+    "content": "Open-source Gen-AI platform offering lightweight text/media endpoints."
+  },
+  {
+    "title": "Reddit r/LocalLLaMA Forum Discussions",
+    "url": "https://www.reddit.com/r/LocalLLaMA/",
+    "content": "Community consensus comparing OpenRouter, OmniRoute, freellmpool, LiteLLM, quantum-free-router, and gpt4free."
+  },
+  {
+    "title": "Reddit r/LLMDevs Forum Discussions",
+    "url": "https://www.reddit.com/r/LLMDevs/",
+    "content": "Developer comparisons of OpenRouter ($10 deposit trick), LiteLLM babysitting overhead, and ghost free tiers."
+  },
+  {
+    "title": "Hacker News Discussions on LLM Gateways & Free Tiers",
+    "url": "https://news.ycombinator.com/",
+    "content": "HN consensus on OpenRouter free privacy tradeoffs, LiteLLM complexity, FreeLLMAPI, OmniRoute, and CLIProxyAPI ToS boundaries."
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "theme": "Direct Free-Tier Aggregators & Local Routers",
+    "summary": "Tools specifically built to aggregate official free LLM tiers behind a single OpenAI/Anthropic-compatible endpoint with automatic 429 cooldowns and failover.",
+    "tools": [
+      "OmniRoute",
+      "FreeLLMAPI",
+      "9Router",
+      "freellmpool"
+    ]
+  },
+  {
+    "theme": "Hosted Cloud Meta-Aggregators",
+    "summary": "Zero-setup cloud gateways offering free model catalogs and dynamic routing, subject to daily request caps and upstream data-logging policies.",
+    "tools": [
+      "OpenRouter (:free & openrouter/free)"
+    ]
+  },
+  {
+    "theme": "CLI / OAuth Subscription Proxies",
+    "summary": "Proxies wrapping free/trial/subscription OAuth flows from coding CLIs into standard APIs, carrying strong ToS and account-ban warnings in Reddit threads.",
+    "tools": [
+      "CLIProxyAPI",
+      "9Router",
+      "OmniRoute"
+    ]
+  },
+  {
+    "theme": "ToS-Clean BYOK Gateways & Key Pools",
+    "summary": "Production-grade or self-hosted gateways fed strictly with official developer free-tier API keys (Google AI Studio, Groq, Cerebras, NVIDIA NIM).",
+    "tools": [
+      "LiteLLM Proxy",
+      "New API / One API",
+      "Bifrost + quantum-free-router"
+    ]
+  }
+]

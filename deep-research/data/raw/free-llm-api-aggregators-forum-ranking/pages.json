@@ -1,0 +1,165 @@
+{
+  "queries": [
+    "\"freellmapi\" OR \"FreeLLMAPI\" free AI API tokens aggregator",
+    "site:reddit.com \"freellmapi\" OR \"free llm api\" aggregator free tokens",
+    "site:reddit.com/r/LocalLLaMA OR site:reddit.com/r/LLMDevs free LLM API aggregator OR router free tier 2025 2026",
+    "tools aggregate free LLM API keys tokens router proxy GitHub Reddit Hacker News 2025 2026",
+    "\"OmniRoute\" LLM router free tokens OR OAuth reddit OR github",
+    "\"CLIProxyAPI\" OR \"cli-proxy-api\" OR \"9router\" OR \"Bifrost\" free LLM API tokens reddit OR hackernews",
+    "\"freellmpool\" OR \"ai-wanderer\" OR \"RobinLLM\" OR \"quantum-free-router\" OR \"Free-LLM\" reddit OR github",
+    "site:reddit.com \"OpenRouter\" \"LiteLLM\" OR \"One API\" OR \"New API\" OR \"APIpie\" OR \"Portkey\" free LLM aggregator feedback",
+    "site:news.ycombinator.com free LLM API aggregator OR router OR proxy \"OpenRouter\" OR \"LiteLLM\" OR \"free tier\"",
+    "site:reddit.com \"FreeLLMAPI\" OR \"tashfeenahmed/freellmapi\" OR \"freellmapi.co\" review OR feedback OR issues",
+    "site:reddit.com \"OmniRoute\" OR \"9router\" OR \"CLIProxyAPI\" review OR feedback OR \"free\" tokens",
+    "site:reddit.com \"OpenRouter\" \":free\" OR \"free models\" (\"best\" OR \"recommend\" OR \"limit\" OR \"privacy\") 2025 2026",
+    "site:reddit.com (\"CLIProxyAPI\" OR \"EasyCLI\" OR \"9router\" OR \"freellmpool\") (\"stars\" OR \"works great\" OR \"broken\" OR \"banned\" OR \"recommend\")",
+    "site:reddit.com \"gpt4free\" OR \"g4f\" vs \"OpenRouter\" OR \"freellmapi\" OR \"OmniRoute\" OR \"9router\" feedback 2025 2026",
+    "site:news.ycombinator.com \"OmniRoute\" OR \"9router\" OR \"CLIProxyAPI\" OR \"freellmapi\" OR \"new-api\""
+  ],
+  "pages": [
+    {
+      "url": "https://github.com/tashfeenahmed/freellmapi",
+      "title": "tashfeenahmed/freellmapi (67,377 stars, MIT, TypeScript)",
+      "query": "\"freellmapi\" OR \"FreeLLMAPI\" free AI API tokens aggregator",
+      "text": "Baseline reference: 10.1B tokens/month, 87 free LLM providers, 1,313 free model endpoints behind one /v1 OpenAI/Anthropic-compatible endpoint with AES-256-GCM encrypted keys and auto-failover."
+    },
+    {
+      "url": "https://freellmapi.co/",
+      "title": "FreeLLMAPI Official Site",
+      "query": "\"freellmapi\" OR \"FreeLLMAPI\" free AI API tokens aggregator",
+      "text": "Catalog browser and live signed catalog feed ($19/yr for instant updates vs monthly snapshot on free installs)."
+    },
+    {
+      "url": "https://github.com/cheaper-inference/OmniRoute",
+      "title": "cheaper-inference/OmniRoute (95,179 stars, MIT, TypeScript)",
+      "query": "\"OmniRoute\" LLM router free tokens OR OAuth reddit OR github",
+      "text": "~11.8B free tokens/month, 540 providers (78 with free access, 140+ with free offers), 311 free models on localhost:20128/v1. Multi-account pooling, quota-aware fallback, RTK + Caveman compression."
+    },
+    {
+      "url": "https://omniroute.online/",
+      "title": "OmniRoute Official Site",
+      "query": "\"OmniRoute\" LLM router free tokens OR OAuth reddit OR github",
+      "text": "Landing page and cloud-sync endpoint referenced in Reddit fork audits."
+    },
+    {
+      "url": "https://openrouter.ai/",
+      "title": "OpenRouter Hosted AI Aggregator",
+      "query": "site:reddit.com \"OpenRouter\" \"LiteLLM\" OR \"One API\" OR \"New API\" OR \"APIpie\" OR \"Portkey\" free LLM aggregator feedback",
+      "text": "Zero-setup hosted cloud meta-aggregator offering :free models and openrouter/free auto-router. Unfunded cap ~20 RPM / 50 RPD; $10 deposit unlocks ~1,000 RPD."
+    },
+    {
+      "url": "https://github.com/router-for-me/CLIProxyAPI",
+      "title": "router-for-me/CLIProxyAPI (61,025 stars, MIT, Go)",
+      "query": "\"CLIProxyAPI\" OR \"cli-proxy-api\" OR \"9router\" OR \"Bifrost\" free LLM API tokens reddit OR hackernews",
+      "text": "Go proxy wrapping Antigravity, ChatGPT Codex, Claude Code, Grok Build, Muse Code, Devin, Gemini CLI/AI Studio into unified OpenAI/Gemini/Claude/Codex APIs."
+    },
+    {
+      "url": "https://github.com/router-for-me/EasyCLI",
+      "title": "router-for-me/EasyCLI",
+      "query": "site:reddit.com (\"CLIProxyAPI\" OR \"EasyCLI\" OR \"9router\" OR \"freellmpool\") (\"stars\" OR \"works great\" OR \"broken\" OR \"banned\" OR \"recommend\")",
+      "text": "Desktop GUI companion for CLIProxyAPI."
+    },
+    {
+      "url": "https://github.com/decolua/9router",
+      "title": "decolua/9router (33,576 stars, MIT, JavaScript)",
+      "query": "\"CLIProxyAPI\" OR \"cli-proxy-api\" OR \"9router\" OR \"Bifrost\" free LLM API tokens reddit OR hackernews",
+      "text": "Local smart proxy (npx 9router, localhost:20128/v1) connecting 40+ providers, Subscription->Cheap->Free fallback combos, multi-account pooling, RTK -20% to -40% token compression."
+    },
+    {
+      "url": "https://9router.com/",
+      "title": "9Router Official Site",
+      "query": "\"CLIProxyAPI\" OR \"cli-proxy-api\" OR \"9router\" OR \"Bifrost\" free LLM API tokens reddit OR hackernews",
+      "text": "Documentation and dashboard overview for 9Router."
+    },
+    {
+      "url": "https://github.com/BerriAI/litellm",
+      "title": "BerriAI/litellm (65,373 stars, Python/Rust)",
+      "query": "site:reddit.com \"OpenRouter\" \"LiteLLM\" OR \"One API\" OR \"New API\" OR \"APIpie\" OR \"Portkey\" free LLM aggregator feedback",
+      "text": "Production AI gateway calling 100+ LLM APIs in OpenAI format with virtual keys, budgets, load balancing, and fallbacks across BYOK official free tiers."
+    },
+    {
+      "url": "https://docs.litellm.ai/docs/",
+      "title": "LiteLLM Documentation",
+      "query": "site:reddit.com \"OpenRouter\" \"LiteLLM\" OR \"One API\" OR \"New API\" OR \"APIpie\" OR \"Portkey\" free LLM aggregator feedback",
+      "text": "Official documentation for LiteLLM Proxy routing and fallbacks."
+    },
+    {
+      "url": "https://github.com/QuantumNous/new-api",
+      "title": "QuantumNous/new-api (53,832 stars, AGPL-3.0, Go)",
+      "query": "site:news.ycombinator.com \"OmniRoute\" OR \"9router\" OR \"CLIProxyAPI\" OR \"freellmapi\" OR \"new-api\"",
+      "text": "Self-hosted AI gateway & key redistribution system supporting OpenAI, Claude, and Gemini APIs; popular on Linux.do for key pooling and community relay stations."
+    },
+    {
+      "url": "https://github.com/songquanpeng/one-api",
+      "title": "songquanpeng/one-api (37,595 stars, MIT, JavaScript)",
+      "query": "site:reddit.com \"OpenRouter\" \"LiteLLM\" OR \"One API\" OR \"New API\" OR \"APIpie\" OR \"Portkey\" free LLM aggregator feedback",
+      "text": "Original open-source LLM API management & key redistribution system unifying upstream providers."
+    },
+    {
+      "url": "https://github.com/0xzr/freellmpool",
+      "title": "0xzr/freellmpool (169 stars, MIT, Python)",
+      "query": "\"freellmpool\" OR \"ai-wanderer\" OR \"RobinLLM\" OR \"quantum-free-router\" OR \"Free-LLM\" reddit OR github",
+      "text": "Python free LLM gateway cataloging 24 providers, 118 enabled chat routes, 470 models with keyless start when available, CLI, and MCP server."
+    },
+    {
+      "url": "https://github.com/maximhq/bifrost",
+      "title": "maximhq/bifrost (10,556 stars, Apache-2.0, Go)",
+      "query": "\"CLIProxyAPI\" OR \"cli-proxy-api\" OR \"9router\" OR \"Bifrost\" free LLM API tokens reddit OR hackernews",
+      "text": "High-performance Go LLM/MCP/agent gateway with failover, load balancing, and budgets."
+    },
+    {
+      "url": "https://github.com/Zanshin15/quantum-free-router",
+      "title": "Zanshin15/quantum-free-router (59 stars, MIT, Shell)",
+      "query": "\"freellmpool\" OR \"ai-wanderer\" OR \"RobinLLM\" OR \"quantum-free-router\" OR \"Free-LLM\" reddit OR github",
+      "text": "Pre-configured zero-cost Bifrost router setup across Gemini, NVIDIA NIM, OpenCode Zen, and KiloCode."
+    },
+    {
+      "url": "https://github.com/xtekky/gpt4free",
+      "title": "xtekky/gpt4free (67,236 stars, GPL-3.0, Python)",
+      "query": "site:reddit.com \"gpt4free\" OR \"g4f\" vs \"OpenRouter\" OR \"freellmapi\" OR \"OmniRoute\" OR \"9router\" feedback 2025 2026",
+      "text": "Reverse-engineered free provider scraper; heavily criticized on Reddit for frequent breakages and instability."
+    },
+    {
+      "url": "https://github.com/mnfst/awesome-free-llm-apis",
+      "title": "mnfst/awesome-free-llm-apis (15,550 stars, CC0-1.0)",
+      "query": "tools aggregate free LLM API keys tokens router proxy GitHub Reddit Hacker News 2025 2026",
+      "text": "Community-maintained directory of permanent free LLM APIs and key limits."
+    },
+    {
+      "url": "https://github.com/open-free-llm-api/awesome-freellm-apis",
+      "title": "open-free-llm-api/awesome-freellm-apis (6,900 stars, MIT)",
+      "query": "tools aggregate free LLM API keys tokens router proxy GitHub Reddit Hacker News 2025 2026",
+      "text": "Curated catalog of 134+ free LLM APIs across 40+ providers paired with freellm.net."
+    },
+    {
+      "url": "https://github.com/HeyPuter/puter",
+      "title": "HeyPuter/puter (44,402 stars, AGPL-3.0, TypeScript)",
+      "query": "site:reddit.com (\"CLIProxyAPI\" OR \"EasyCLI\" OR \"9router\" OR \"freellmpool\") (\"stars\" OR \"works great\" OR \"broken\" OR \"banned\" OR \"recommend\")",
+      "text": "Serverless cloud OS with puter.ai user-pays model (free for app devs to embed, end users pay past free quota)."
+    },
+    {
+      "url": "https://github.com/pollinations/pollinations",
+      "title": "pollinations/pollinations (5,389 stars, MIT, TypeScript)",
+      "query": "site:reddit.com (\"CLIProxyAPI\" OR \"EasyCLI\" OR \"9router\" OR \"freellmpool\") (\"stars\" OR \"works great\" OR \"broken\" OR \"banned\" OR \"recommend\")",
+      "text": "Open-source Gen-AI platform offering lightweight text/media endpoints."
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/",
+      "title": "Reddit r/LocalLLaMA Forum Discussions",
+      "query": "site:reddit.com/r/LocalLLaMA OR site:reddit.com/r/LLMDevs free LLM API aggregator OR router free tier 2025 2026",
+      "text": "Community consensus comparing OpenRouter, OmniRoute, freellmpool, LiteLLM, quantum-free-router, and gpt4free."
+    },
+    {
+      "url": "https://www.reddit.com/r/LLMDevs/",
+      "title": "Reddit r/LLMDevs Forum Discussions",
+      "query": "site:reddit.com \"OpenRouter\" \"LiteLLM\" OR \"One API\" OR \"New API\" OR \"APIpie\" OR \"Portkey\" free LLM aggregator feedback",
+      "text": "Developer comparisons of OpenRouter ($10 deposit trick), LiteLLM babysitting overhead, and ghost free tiers."
+    },
+    {
+      "url": "https://news.ycombinator.com/",
+      "title": "Hacker News Discussions on LLM Gateways & Free Tiers",
+      "query": "site:news.ycombinator.com free LLM API aggregator OR router OR proxy \"OpenRouter\" OR \"LiteLLM\" OR \"free tier\"",
+      "text": "HN consensus on OpenRouter free privacy tradeoffs, LiteLLM complexity, FreeLLMAPI, OmniRoute, and CLIProxyAPI ToS boundaries."
+    }
+  ]
+}

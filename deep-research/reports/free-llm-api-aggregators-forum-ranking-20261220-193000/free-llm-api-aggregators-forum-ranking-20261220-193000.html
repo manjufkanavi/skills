@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 5 free AI API token aggregators similar to FreeLLMAPI based on forum feedback</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0d1117; color: #e6edf3;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.65; font-size: 16px; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+header { border-bottom: 1px solid #21262d; padding-bottom: 20px; margin-bottom: 28px; }
+h1 { font-size: 1.9em; line-height: 1.25; margin: 0 0 10px;
+  background: linear-gradient(90deg, #58a6ff, #3fb950);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.meta { color: #8b949e; font-size: 0.9em; }
+h2 { color: #58a6ff; font-size: 1.35em; margin-top: 2em; border-bottom: 1px solid #21262d; padding-bottom: 6px; }
+h3 { color: #3fb950; font-size: 1.1em; margin-top: 1.6em; }
+p { margin: 0.8em 0; }
+strong { color: #f0f6fc; }
+a { color: #58a6ff; text-decoration: none; word-break: break-word; }
+a:hover { text-decoration: underline; }
+table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: 0.92em; display: block; overflow-x: auto; }
+th, td { border: 1px solid #30363d; padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: #161b22; color: #58a6ff; white-space: nowrap; }
+tr:nth-child(even) td { background: #0d1117; }
+tr:nth-child(odd) td { background: #11161d; }
+ul, ol { padding-left: 1.4em; }
+li { margin: 0.35em 0; }
+code { background: #161b22; border: 1px solid #30363d; border-radius: 4px; padding: 1px 5px; font-size: 0.9em; }
+pre { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 12px 16px; overflow-x: auto; }
+pre code { border: none; padding: 0; }
+blockquote { border-left: 3px solid #3fb950; margin: 1em 0; padding: 0.4em 1em; background: #161b22; color: #c9d1d9; }
+hr { border: none; border-top: 1px solid #21262d; margin: 2em 0; }
+footer { margin-top: 48px; color: #484f58; font-size: 0.85em; border-top: 1px solid #21262d; padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Top 5 free AI API token aggregators similar to FreeLLMAPI based on forum feedback</h1>
+<div class="meta">Research date: 2026-12-20 · Criteria: Tools that aggregate multiple providers' free AI API tokens/quotas behind a unified endpoint (like tashfeenahmed/freellmapi), ranked Top 5 by community feedback in developer forums</div>
+</header>
+<h1>Top 5 Free AI API Token Aggregators Similar to FreeLLMAPI (Forum-Ranked, Dec 2026)</h1>
+<p><strong>Research date:</strong> 20 December 2026 · <strong>Sources:</strong> Cross-forum sentiment across Reddit (<code>r/LocalLLaMA</code>, <code>r/LLMDevs</code>, <code>r/SelfHostedAI</code>, <code>r/opencodeCLI</code>, <code>r/hermesagent</code>, <code>r/openrouter</code>, <code>r/ClaudeAI</code>, <code>r/codex</code>, <code>r/SideProject</code>), Hacker News, and Linux.do, verified against live GitHub API metadata (<code>gh api</code>, checked 20 Dec 2026).</p>
+<hr />
+<h2>Executive Summary</h2>
+<ul>
+<li><strong>What defines the <code>FreeLLMAPI</code> category:</strong> <a href="https://github.com/tashfeenahmed/freellmapi"><code>tashfeenahmed/freellmapi</code></a> (<strong>67,377 GitHub stars</strong>, MIT, TypeScript) popularized local routers that bundle <strong>dozens of free-tier provider quotas</strong> (e.g., Google AI Studio, Groq, Cerebras, NVIDIA NIM, Mistral, OpenRouter <code>:free</code>) behind a single OpenAI/Anthropic-compatible <code>/v1</code> endpoint with <code>429</code> cooldowns, automatic failover, and encrypted local key storage.</li>
+<li><strong>Forum consensus on the Top 5 alternatives:</strong></li>
+<li><strong>OmniRoute</strong> (<code>cheaper-inference/OmniRoute</code>, 95,179 stars) — Highest-starred, most feature-rich self-hosted upgrade to FreeLLMAPI with token compression and multi-account pooling.</li>
+<li><strong>OpenRouter (<code>:free</code> catalog &amp; <code>openrouter/free</code>)</strong> — Unmatched zero-setup hosted cloud aggregator; Reddit recommends the <strong>"$10 deposit trick"</strong> to lift the 50 RPD unfunded cap to ~1,000 RPD.</li>
+<li><strong>CLIProxyAPI</strong> (<code>router-for-me/CLIProxyAPI</code>, 61,025 stars) — Fastest Go-based wrapper for pooling CLI/OAuth quotas across coding tools, though carrying the <strong>loudest Reddit ban warnings</strong>.</li>
+<li><strong>9Router</strong> (<code>decolua/9router</code>, 33,576 stars) — Visual dashboard-first router with <code>Subscription → Cheap → Free</code> fallback chains and RTK tool-output compression (<code>-20% to -40%</code>).</li>
+<li><strong>LiteLLM Proxy</strong> (<code>BerriAI/litellm</code>, 65,373 stars) — Safest, ToS-clean, production-grade BYOK gateway for pooling official free-tier API keys without OAuth spoofing, despite heavier setup.</li>
+<li><strong>Two recurring forum warnings:</strong> (1) <strong>OAuth/subscription proxying vs. official API keys</strong>—routing consumer subscriptions or CLI logins through proxies risks invalidated tokens and account bans; (2) <strong>"Ghost free tiers"</strong>—public free endpoints deprecate models or return <code>402</code>/<code>429</code> faster than documentation updates, making automatic failover and multi-key pooling mandatory.</li>
+</ul>
+<hr />
+<h2>Top 5 Free-Token Aggregators Compared</h2>
+<table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Tool</th>
+<th>Repo / Platform</th>
+<th>GitHub Stars (20 Dec 2026)</th>
+<th>Stack &amp; License</th>
+<th>Aggregation Model</th>
+<th>Primary Forum Praise</th>
+<th>Primary Forum Caveat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td><strong>OmniRoute</strong></td>
+<td><a href="https://github.com/cheaper-inference/OmniRoute"><code>cheaper-inference/OmniRoute</code></a></td>
+<td><strong>95,179</strong></td>
+<td>TypeScript · MIT</td>
+<td>Self-hosted gateway (540 providers, 78 w/ free access, 311 free models)</td>
+<td>Multi-account round-robin, quota-aware fallback, RTK+Caveman compression</td>
+<td>Fork drama vs. 9Router (<code>omniroute.online</code> sync), early security patches, OAuth ToS risk</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><strong>OpenRouter (<code>:free</code>)</strong></td>
+<td><a href="https://openrouter.ai"><code>openrouter.ai</code></a></td>
+<td>Hosted Cloud</td>
+<td>Proprietary Cloud SaaS</td>
+<td>Hosted meta-aggregator (<code>:free</code> catalog + <code>openrouter/free</code> router)</td>
+<td>Zero setup, instant multi-model access, $10 deposit unlocks ~1,000 RPD</td>
+<td>Unfunded cap (~20 RPM / 50 RPD), peak-hour <code>429</code>s, free models often log/train prompts</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td><strong>CLIProxyAPI</strong></td>
+<td><a href="https://github.com/router-for-me/CLIProxyAPI"><code>router-for-me/CLIProxyAPI</code></a></td>
+<td><strong>61,025</strong></td>
+<td>Go · MIT</td>
+<td>Local Go proxy wrapping CLI/OAuth &amp; API channels (+ <code>EasyCLI</code> GUI)</td>
+<td>Very fast Go binary, multi-account balancing, broad coding-CLI support</td>
+<td><strong>Highest ban risk</strong> reported on Reddit for OAuth/subscription proxying</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td><strong>9Router</strong></td>
+<td><a href="https://github.com/decolua/9router"><code>decolua/9router</code></a></td>
+<td><strong>33,576</strong></td>
+<td>JavaScript · MIT</td>
+<td>Local dashboard proxy (40+ providers, <code>Subscription → Cheap → Free</code>)</td>
+<td>Clean GUI (<code>npx 9router</code>), RTK token saver (<code>-20% to -40%</code>), easy agent setup</td>
+<td>Early hardcoded JWT audit findings (patched), OAuth fragility &amp; ToS risk</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td><strong>LiteLLM Proxy</strong></td>
+<td><a href="https://github.com/BerriAI/litellm"><code>BerriAI/litellm</code></a></td>
+<td><strong>65,373</strong></td>
+<td>Python + Rust · <code>NOASSERTION</code></td>
+<td>Self-hosted BYOK gateway (100+ providers, config-based fallback)</td>
+<td>Production reliability, virtual keys/budgets, zero ToS ban risk on official keys</td>
+<td>No built-in free catalog/keyless mode; <em>"one more service to babysit"</em></td>
+</tr>
+<tr>
+<td><em>Ref.</em></td>
+<td><em>FreeLLMAPI</em></td>
+<td><a href="https://github.com/tashfeenahmed/freellmapi"><code>tashfeenahmed/freellmapi</code></a></td>
+<td><em>67,377</em></td>
+<td><em>TypeScript · MIT</em></td>
+<td><em>Self-hosted / desktop / mobile (87 free providers, 1,313 endpoints)</em></td>
+<td><em>Native <code>/v1/messages</code> for Claude Code, AES-256-GCM keys, mobile server</em></td>
+<td><em>30-day catalog delay on free tier ($19/yr live), weaker-model prompt stalls</em></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Detailed Breakdown &amp; Forum Sentiment</h2>
+<h3>1. OmniRoute (<code>cheaper-inference/OmniRoute</code>) — <em>Best Overall FreeLLMAPI Upgrade</em></h3>
+<ul>
+<li><strong>What it offers:</strong> Built by Diego Souza (<code>diegosouzapw</code>), OmniRoute is a MIT-licensed local gateway (<code>localhost:20128/v1</code>) indexing <strong>540 providers (78 with free access, 140+ with a free offer)</strong> and <strong>311 distinct free models (~11.8B monthly free tokens across cataloged offers)</strong>. It supports OpenAI and Anthropic formats, encrypted local keys, quota-aware fallback chains, caching, and <strong>RTK + Caveman stacked prompt compression</strong> (reported 15–95%, ~89% average token savings on tool-heavy sessions).</li>
+<li><strong>What forum users love:</strong> Across <code>r/LocalLLaMA</code>, <code>r/hermesagent</code>, <code>r/opencode</code>, and Hacker News, OmniRoute is widely cited as the most capable local router for keeping coding agents (<code>Claude Code</code>, <code>Codex</code>, <code>Cursor</code>, <code>Cline</code>, <code>Antigravity</code>) running continuously without hitting rate walls. Users specifically praise <strong>multi-account pooling</strong> (round-robining multiple free Google/Qwen/cloud accounts) and prompt compression stretching free quotas.</li>
+<li><strong>Forum criticisms &amp; risks:</strong></li>
+<li><strong>Fork &amp; cloud-sync controversy:</strong> Threads on <code>r/OpenSourceeAI</code> highlight that OmniRoute hard-forked from 9Router and replaced 9Router's self-deployable Cloudflare Worker sync code with endpoints pointing to <code>omniroute.online</code>, prompting privacy-conscious self-hosters to audit network calls carefully.</li>
+<li><strong>Early security &amp; ToS warnings:</strong> Security-minded commenters flagged early fast-moving patches (path traversal/JWT handling) and warn that OAuth/cookie pass-throughs carry provider ban risks—sticking to official API-key free tiers is safer.</li>
+</ul>
+<h3>2. OpenRouter (<code>:free</code> Catalog &amp; <code>openrouter/free</code>) — <em>Best Zero-Setup Hosted Aggregator</em></h3>
+<ul>
+<li><strong>What it offers:</strong> OpenRouter is a hosted cloud meta-aggregator providing a unified OpenAI-compatible API across dozens of upstream providers, including a curated tier of <strong><code>:free</code> models</strong> (such as free variants of Nemotron, Qwen, DeepSeek, and Gemma) plus an automatic <strong><code>openrouter/free</code> router</strong> that picks an available zero-cost endpoint per request.</li>
+<li><strong>What forum users love:</strong> Across <code>r/LocalLLaMA</code>, <code>r/LLMDevs</code>, <code>r/openrouter</code>, <code>r/RooCode</code>, and Hacker News, OpenRouter is the baseline recommendation when you do not want to run Docker/Node proxies or register 20 separate vendor accounts.</li>
+<li><strong>Forum criticisms &amp; workarounds:</strong></li>
+<li><strong>The 50 RPD wall &amp; "$10 deposit trick":</strong> Unfunded accounts are throttled (commonly cited on Reddit as <strong>~20 RPM / 50 RPD</strong>), which automated agents exhaust within minutes. The universal Reddit workaround is depositing <strong>$10 once</strong>—since <code>:free</code> calls cost <code>$0</code>, the balance remains untouched while lifting daily limits to <strong>~1,000 RPD</strong>.</li>
+<li><strong>Peak-hour <code>429</code>s &amp; privacy tradeoffs:</strong> Users on <code>r/SillyTavernAI</code> and HN stress that popular <code>:free</code> models frequently return <code>429</code> under heavy load, and upstream free providers often log or train on prompts. Enabling OpenRouter's strict ZDR/non-training privacy toggles can hide most free endpoints.</li>
+</ul>
+<h3>3. CLIProxyAPI (<code>router-for-me/CLIProxyAPI</code>) — <em>Fastest Go Proxy for CLI &amp; OAuth Quotas</em></h3>
+<ul>
+<li><strong>What it offers:</strong> A lightweight, MIT-licensed <strong>Go</strong> proxy (with companion GUI <a href="https://github.com/router-for-me/EasyCLI"><code>EasyCLI</code></a>) that wraps <strong>Antigravity, ChatGPT Codex, Claude Code, Grok Build, Muse Code, Devin, and Gemini CLI / AI Studio</strong> into a unified OpenAI, Gemini, Claude, and Codex-compatible API service with multi-account load balancing.</li>
+<li><strong>What forum users love:</strong> On <code>r/ClaudeAI</code>, <code>r/codex</code>, <code>r/opencodeCLI</code>, and Hacker News, CLIProxyAPI is credited as the foundational Go engine that lets developers point standard API clients and agent harnesses at existing CLI/OAuth allowances with minimal latency and memory footprint.</li>
+<li><strong>Forum criticisms &amp; risks:</strong></li>
+<li><strong>Loudest account-ban warnings:</strong> Reddit threads contain repeated warnings from users who experienced <strong>invalidated OAuth tokens or suspended accounts</strong> when aggressively proxying subscription/CLI logins. Forums strongly advise <strong>against</strong> connecting primary paid accounts and recommend keeping strict rate pacing or using disposable/official API-key tiers instead.</li>
+</ul>
+<h3>4. 9Router (<code>decolua/9router</code>) — <em>Best Visual Dashboard &amp; Fallback Combo UX</em></h3>
+<ul>
+<li><strong>What it offers:</strong> A JavaScript/MIT local router (<code>npx 9router</code> or Docker on <code>localhost:20128/v1</code>) connecting <strong>40+ providers and 100+ models</strong>. Built around visual <strong>Auto-Fallback combos</strong> (<code>Subscription → Cheap → Free</code>), per-provider multi-account round-robin pooling, and <strong>RTK Token Saver</strong> (lossless compression of <code>git diff</code>, <code>grep</code>, and <code>ls</code> tool outputs cutting input tokens by <strong>20–40%</strong>).</li>
+<li><strong>What forum users love:</strong> On <code>r/opencodeCLI</code>, <code>r/hermesagent</code>, and <code>r/coolgithubprojects</code>, users praise 9Router's low barrier to entry, clean quota dashboard, and seamless integration with Claude Code, Cursor, Cline, OpenClaw, and Codex.</li>
+<li><strong>Forum criticisms &amp; risks:</strong></li>
+<li><strong>Security &amp; maintenance churn:</strong> Security audits discussed on Reddit flagged early hardcoded/default JWT secret vulnerabilities (subsequently patched) and noted that maintaining TLS/header compatibility against upstream provider fingerprinting is a constant cat-and-mouse battle. Some users report occasional bugs with vision payloads or local environment crashes.</li>
+</ul>
+<h3>5. LiteLLM Proxy (<code>BerriAI/litellm</code>) — <em>Best ToS-Clean Self-Hosted Aggregator for Official Free Keys</em></h3>
+<ul>
+<li><strong>What it offers:</strong> An enterprise-grade open-source AI gateway (Python SDK + Rust core) translating <strong>100+ provider APIs</strong> into one OpenAI-compatible endpoint with virtual keys, spend/rate-limit budgets, load balancing, and automatic failover.</li>
+<li><strong>What forum users love:</strong> Across <code>r/LLMDevs</code>, <code>r/LocalLLaMA</code>, and Hacker News, LiteLLM is the consensus choice for developers who want <strong>zero ToS risk</strong>: you register free-tier API keys directly with legitimate providers (<strong>Google AI Studio + Groq + Cerebras + NVIDIA NIM + OpenRouter <code>:free</code></strong>) and configure LiteLLM fallbacks across them. It works cleanly for both hobby projects and production promotion.</li>
+<li><strong>Forum criticisms &amp; risks:</strong></li>
+<li><strong>No free catalog out of the box &amp; operational weight:</strong> Unlike FreeLLMAPI, OmniRoute, or <code>freellmpool</code>, LiteLLM does not discover free endpoints or offer keyless start—you supply every key and YAML mapping. Both Reddit and HN users complain that as LiteLLM expanded into an enterprise platform, it became heavier to run (<em>"one more service to babysit"</em>) with occasional config friction.</li>
+</ul>
+<hr />
+<h2>Honorable Mentions &amp; Niche Specialists</h2>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Stars (20 Dec 2026)</th>
+<th>Why Forums Mention It</th>
+<th>Trade-off / Why Outside Top 5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><a href="https://github.com/QuantumNous/new-api"><code>QuantumNous/new-api</code></a></strong> <em>(successor to <code>songquanpeng/one-api</code>, 37,595★)</em></td>
+<td><strong>53,832</strong> (Go, AGPL-3.0)</td>
+<td>Dominant key-pooling &amp; API transit/relay hub on <strong>Linux.do</strong> and self-hosted communities; supports key rotation, check-in scripts, and OpenAI/Claude/Gemini APIs.</td>
+<td>Oriented toward key redistribution / relay servers rather than pre-bundled free provider catalogs.</td>
+</tr>
+<tr>
+<td><strong><a href="https://github.com/0xzr/freellmpool"><code>0xzr/freellmpool</code></a></strong></td>
+<td><strong>169</strong> (Python, MIT)</td>
+<td>Closest <strong>Python-native FreeLLMAPI clone</strong>: catalogs <strong>24 free providers, 118 enabled routes, 470 models</strong>, includes <strong>keyless start</strong> when public endpoints are up, <code>pip</code>/<code>uvx</code> CLI, and an MCP server. Praised on <code>r/SideProject</code> as <em>"saves glue code."</em></td>
+<td>Much newer and far smaller forum footprint than the 33K–95K-star gateways.</td>
+</tr>
+<tr>
+<td><strong><a href="https://github.com/maximhq/bifrost"><code>maximhq/bifrost</code></a></strong> + <strong><a href="https://github.com/Zanshin15/quantum-free-router"><code>quantum-free-router</code></a></strong></td>
+<td><strong>10,556</strong> (Go, Apache-2.0) / <strong>59</strong></td>
+<td>Ultra-low-overhead Go AI/MCP gateway; <code>quantum-free-router</code> packages Bifrost presets for Google Gemini, NVIDIA NIM, OpenCode Zen, and KiloCode (<code>r/LocalLLM</code>, <code>r/hermesagent</code>).</td>
+<td>Smaller free-router preset community; requires manual provider key setup.</td>
+</tr>
+<tr>
+<td><strong><a href="https://github.com/xtekky/gpt4free"><code>xtekky/gpt4free</code></a></strong> (<code>g4f</code>)</td>
+<td><strong>67,236</strong> (Python, GPL-3.0)</td>
+<td>Historically famous for scraping free web chat interfaces into an API.</td>
+<td><strong>Overwhelmingly criticized on Reddit (<code>r/LocalLLaMA</code>)</strong> for constant breakages, CAPTCHAs, and unreliable reverse-engineered endpoints.</td>
+</tr>
+<tr>
+<td><strong><a href="https://github.com/mnfst/awesome-free-llm-apis"><code>mnfst/awesome-free-llm-apis</code></a></strong> &amp; <strong><a href="https://github.com/open-free-llm-api/awesome-freellm-apis"><code>open-free-llm-api/awesome-freellm-apis</code></a></strong> (<code>freellm.net</code>)</td>
+<td><strong>15,550</strong> / <strong>6,900</strong></td>
+<td>Community-maintained directories (40–134+ free APIs, RPM/TPD limits, card/phone requirements) plus CLI lookup tools (<code>npx free-llm-models</code>).</td>
+<td>Reference catalogs rather than routing proxies—used <em>to feed</em> keys into FreeLLMAPI, OmniRoute, or LiteLLM.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Forum Clarification on Puter &amp; Pollinations:</strong> Reddit threads frequently clarify that <a href="https://github.com/HeyPuter/puter"><code>HeyPuter/puter</code></a> (<strong>44,402 stars</strong>) uses a <strong>"user-pays" model</strong> (free for the app developer to embed, but end-users hit Puter billing past a starter quota), while <a href="https://github.com/pollinations/pollinations"><code>pollinations/pollinations</code></a> (<strong>5,389 stars</strong>) acts as a lightweight creative/text endpoint rather than a multi-provider token pooler.</p>
+</blockquote>
+<hr />
+<h2>Practical Selection Guide (Based on Forum Consensus)</h2>
+<ol>
+<li><strong>Want the closest drop-in upgrade to FreeLLMAPI with token compression?</strong> → <strong>OmniRoute</strong> (audit/disable any external cloud sync if running strictly local, and prefer API keys over primary OAuth accounts).</li>
+<li><strong>Want zero local setup in under 2 minutes?</strong> → <strong>OpenRouter <code>:free</code></strong> (plus a one-time <strong>$10 credit</strong> if you outgrow 50 requests/day, and check privacy toggles).</li>
+<li><strong>Want a visual dashboard with easy <code>Subscription → Free</code> fallback?</strong> → <strong>9Router</strong>.</li>
+<li><strong>Want Python-first <code>uvx</code>/<code>pip</code> installation with keyless fallback + MCP?</strong> → <strong>freellmpool</strong>.</li>
+<li><strong>Want zero ToS/ban risk for long-running agents or production code?</strong> → <strong>LiteLLM Proxy</strong> (or <strong>New API</strong> / <strong>Bifrost</strong>) fed with official free-tier API keys from <strong>Google AI Studio, Groq, Cerebras, NVIDIA NIM, and OpenRouter <code>:free</code></strong>.</li>
+</ol>
+<hr />
+<h2>References (Verified Repositories &amp; Community Hubs)</h2>
+<ol>
+<li>FreeLLMAPI (<code>tashfeenahmed/freellmapi</code> · 67,377★): https://github.com/tashfeenahmed/freellmapi · https://freellmapi.co</li>
+<li>OmniRoute (<code>cheaper-inference/OmniRoute</code> · 95,179★): https://github.com/cheaper-inference/OmniRoute · https://omniroute.online</li>
+<li>OpenRouter (Hosted Aggregator &amp; Free Models): https://openrouter.ai</li>
+<li>CLIProxyAPI (<code>router-for-me/CLIProxyAPI</code> · 61,025★): https://github.com/router-for-me/CLIProxyAPI</li>
+<li>EasyCLI (<code>router-for-me/EasyCLI</code> GUI): https://github.com/router-for-me/EasyCLI</li>
+<li>9Router (<code>decolua/9router</code> · 33,576★): https://github.com/decolua/9router · https://9router.com</li>
+<li>LiteLLM (<code>BerriAI/litellm</code> · 65,373★): https://github.com/BerriAI/litellm · https://docs.litellm.ai/docs/</li>
+<li>New API (<code>QuantumNous/new-api</code> · 53,832★): https://github.com/QuantumNous/new-api · https://www.newapi.ai</li>
+<li>One API (<code>songquanpeng/one-api</code> · 37,595★): https://github.com/songquanpeng/one-api · https://oneapi.justsong.cn/</li>
+<li>freellmpool (<code>0xzr/freellmpool</code> · 169★): https://github.com/0xzr/freellmpool · https://0xzr.github.io/freellmpool/</li>
+<li>Bifrost (<code>maximhq/bifrost</code> · 10,556★): https://github.com/maximhq/bifrost · https://www.getmaxim.ai/bifrost</li>
+<li>quantum-free-router (<code>Zanshin15/quantum-free-router</code> · 59★): https://github.com/Zanshin15/quantum-free-router</li>
+<li>ai-wanderer (<code>sshnaidm/ai-wanderer</code> · 14★): https://github.com/sshnaidm/ai-wanderer</li>
+<li>RobinLLM (<code>akumaburn/RobinLLM</code> · 24★): https://github.com/akumaburn/RobinLLM</li>
+<li>gpt4free (<code>xtekky/gpt4free</code> · 67,236★): https://github.com/xtekky/gpt4free</li>
+<li>Puter (<code>HeyPuter/puter</code> · 44,402★): https://github.com/HeyPuter/puter · https://puter.com</li>
+<li>Pollinations (<code>pollinations/pollinations</code> · 5,389★): https://github.com/pollinations/pollinations · https://pollinations.ai</li>
+<li>Awesome Free LLM APIs (<code>mnfst/awesome-free-llm-apis</code> · 15,550★): https://github.com/mnfst/awesome-free-llm-apis</li>
+<li>Awesome FreeLLM APIs (<code>open-free-llm-api/awesome-freellm-apis</code> · 6,900★): https://github.com/open-free-llm-api/awesome-freellm-apis · https://freellm.net</li>
+<li>Community Forums Surveyed: Reddit (<code>r/LocalLLaMA</code>, <code>r/LLMDevs</code>, <code>r/SelfHostedAI</code>, <code>r/opencodeCLI</code>, <code>r/hermesagent</code>, <code>r/openrouter</code>, <code>r/ClaudeAI</code>, <code>r/codex</code>, <code>r/SideProject</code>, <code>r/coolgithubprojects</code>), Hacker News (<code>news.ycombinator.com</code>), Linux.do (<code>linux.do</code>).</li>
+</ol>
+<footer>Generated by deep-research skill · 20261220-193000</footer>
+</div>
+</body>
+</html>

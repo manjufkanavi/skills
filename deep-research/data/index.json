@@ -994,5 +994,16 @@
     "total_queries": 28,
     "rounds": 4,
     "timestamp": "2026-12-19T13:20:05+05:30"
+  },
+  "free-llm-api-aggregators-forum-ranking": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/free-llm-api-aggregators-forum-ranking",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/free-llm-api-aggregators-forum-ranking",
+    "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/free-llm-api-aggregators-forum-ranking-20261220-193000",
+    "pages_count": 24,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 15,
+    "rounds": 3,
+    "timestamp": "2026-12-20T19:30:00+05:30"
   }
 }
