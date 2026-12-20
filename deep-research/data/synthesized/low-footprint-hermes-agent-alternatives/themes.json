@@ -1,0 +1,44 @@
+[
+  {
+    "theme": "Hermes Agent Baseline Footprint & Why It Consumes ~334 MB RSS / 5.8 GB Disk",
+    "summary": "On the host Apple M4 Max Mac Studio, Hermes Agent v0.23.6 (Python 3.14.9, 67.9% Python / 28.2% TS) runs its gateway at ~334 MB RSS (~8.7% CPU active, ~0.4% idle) with 5.8 GB in hermes-agent and 1.8 GB in tools. Overhead comes from Python runtime + exact-pinned ecosystem (openai, pydantic, cryptography, firecrawl-anydoc, prompt_toolkit, rich) plus self-improving skills, FTS5 recall, 6 terminal backends, and media/browser tooling.",
+    "components": [
+      "NousResearch/hermes-agent",
+      "Python 3.14.9",
+      "OpenClaw baseline"
+    ]
+  },
+  {
+    "theme": "Ultra-Low-Footprint Native Alternatives (<20 MB Idle RAM): Zig, Rust, Go, C",
+    "summary": "NullClaw (Zig 99.9%, 8,261 stars) sets the Linux/macOS floor at 678 KB binary, ~1 MB peak RSS, and <2 ms Apple Silicon boot. ZeroClaw (Rust 100%, 33,840 stars) delivers <5-10 MB idle RSS, <10 ms boot, 30+ channels, SOP engine, and ACP. PicoClaw (Go 89.6%, 30,219 stars) runs <10 MB core (10-20 MB recent builds) across RISC-V/ARM/x86 with native MCP and SKILL.md support. MimiClaw (C/Lua, 5,865 stars) and ESP-Claw (C/Rust, 2,463 stars) drop Linux entirely for $5-$10 ESP32-S3 chips.",
+    "components": [
+      "nullclaw/nullclaw",
+      "zeroclaw-labs/zeroclaw",
+      "sipeed/picoclaw",
+      "memovai/mimiclaw",
+      "espressif/esp-claw"
+    ]
+  },
+  {
+    "theme": "Full-Featured Rust Gateway & Hermes-Parity Contenders (15-172 MB)",
+    "summary": "Moltis (Rust 65.3%, 3,027 stars) provides a single ~44-60 MB binary with SQLite+FTS+vector memory, MCP (stdio+HTTP/SSE), cron+CalDAV, multi-channel gateway, Web UI, and macOS Apple Container sandboxing. MicroClaw (Rust 91.7%, 760 stars) adds an embeddable Rust SDK plus SQLite WAL server. LibreFang (Rust 75.4%, 401 stars) is the active MIT continuation of archived RightNow-AI/openfang (18,302 stars, archived 2026-07-02). Mercury (itsflownium/mercury-hermes-rust-rewrite, 229 stars) directly rewrites Hermes Desktop in Rust, cutting macOS ZIP 89% (931->99 MB), macOS idle CPU 73% (4.5%->1.2%), and Windows idle RAM 77% (753->172 MiB).",
+    "components": [
+      "moltis-org/moltis",
+      "microclaw/microclaw",
+      "librefang/librefang",
+      "itsflownium/mercury-hermes-rust-rewrite"
+    ]
+  },
+  {
+    "theme": "Lean Python Tier & Excluded Heavyweight/Misclassified Candidates",
+    "summary": "HKUDS/nanobot (50,892 stars, 53.3% Python / 44.7% TS) cuts Python gateway memory roughly in half vs Hermes (~149 MiB across 8 live sessions in README; ~100-189 MB in third-party runs), though RSS still grows with transcript size. High-star exclusions include OpenClaw (396k stars, Node/TS, 300 MB-3 GB), NanoClaw (31k stars, Docker-per-agent, warns <4 GB RAM), NVIDIA NemoClaw (23k stars, OpenShell wrapper around Hermes/OpenClaw), OpenFang (18k stars, archived), and IronClaw (12.7k stars, Rust+WASM+PostgreSQL stack).",
+    "components": [
+      "HKUDS/nanobot",
+      "openclaw/openclaw",
+      "nanocoai/nanoclaw",
+      "NVIDIA/NemoClaw",
+      "RightNow-AI/openfang",
+      "nearai/ironclaw"
+    ]
+  }
+]

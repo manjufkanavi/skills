@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory- and CPU-Efficient Alternatives to Hermes Agent</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1.25rem 4rem;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+  }
+  main { max-width: 1120px; margin: 0 auto; }
+  h1, h2, h3 {
+    color: #f0f6fc;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.35rem;
+    margin-top: 2rem;
+  }
+  h1 { font-size: 1.85rem; color: var(--accent); }
+  h2 { font-size: 1.35rem; color: var(--green); }
+  h3 { font-size: 1.1rem; border-bottom: none; color: var(--accent); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--green);
+    background: var(--surface);
+    border-radius: 0 6px 6px 0;
+  }
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.12rem 0.35rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+  }
+  pre code { border: none; padding: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 0.92rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.55rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #1f242c;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #131820; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Memory- and CPU-Efficient Alternatives to Hermes Agent</h1>
+<blockquote>
+<p><strong>Research Date:</strong> December 21, 2026<br />
+<strong>Host Baseline Verified:</strong> Apple Mac Studio (<code>Mac16,9</code>, Apple M4 Max 16-core, 64 GB unified memory), where local <strong>Hermes Agent v0.23.6</strong> (<code>Python 3.14.9</code>) gateway (<code>PID 1233</code>) was measured at <strong>334,016 KB (~326 MiB / 334 MB) RSS</strong> and <strong>8.7% active CPU</strong> (<code>33m09s</code> cumulative CPU time), backed by <strong>5.8 GB</strong> in <code>~/.hermes/hermes-agent</code> and <strong>1.8 GB</strong> in <code>~/.hermes/tools</code>.<br />
+<strong>Target Optimization Scope:</strong> Low-RAM / low-CPU deployments across <code>$5</code> Linux VPS instances (512 MB–1 GB RAM), single-board computers (Raspberry Pi / RISC-V), microcontrollers (<code>$5</code>–<code>$10</code> ESP32-S3), and lean macOS/Linux workstations.</p>
+</blockquote>
+<hr />
+<h2>1. Executive Verdict</h2>
+<p>If you want <strong>maximum memory and CPU efficiency</strong> while keeping Hermes Agent's core pattern — multi-channel chat gateway, MCP tools, cron scheduling, Markdown skills, and persistent memory — <strong>compile-native Rust, Go, and Zig agents cut idle RAM by 15x–300x</strong> compared to Python (<code>Hermes Agent</code>: ~334 MB RSS) and TypeScript/Node.js (<code>OpenClaw</code>: ~394 MB–3.1+ GB).</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Best Pick</th>
+<th>Repo &amp; Stars</th>
+<th>Language (Bytes)</th>
+<th>Claimed vs. Measured Idle RAM</th>
+<th>Binary Size / Startup</th>
+<th>Best Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ultra-Minimalist (Edge / SBC)</strong></td>
+<td><strong>NullClaw</strong></td>
+<td><a href="https://github.com/nullclaw/nullclaw">nullclaw/nullclaw</a> · ⭐ 8,261</td>
+<td>Zig (99.9%)</td>
+<td><strong>~1 MB peak RSS</strong> (measured via <code>/usr/bin/time -l</code>)</td>
+<td><strong>678 KB</strong> / <code>&lt;2 ms</code> (Apple Silicon), <code>&lt;8 ms</code> (0.8 GHz)</td>
+<td>Sub-10 MB servers, <code>$5</code> ARM/RISC-V boards, dense multi-agent hosting</td>
+</tr>
+<tr>
+<td><strong>Best All-Round Low-Footprint Gateway</strong></td>
+<td><strong>ZeroClaw</strong></td>
+<td><a href="https://github.com/zeroclaw-labs/zeroclaw">zeroclaw-labs/zeroclaw</a> · ⭐ 33,840</td>
+<td>Rust (100.0%)</td>
+<td><code>&lt;5 MB</code> claimed / <strong>~5–10 MB QA idle</strong> (grows w/ embeddings or browser sidecar)</td>
+<td><strong>3.4–8.8 MB</strong> / <code>&lt;10 ms</code></td>
+<td>Always-on <code>$5</code> VPS, 30+ channels, SOP cron engine, supervised security</td>
+</tr>
+<tr>
+<td><strong>Best Go / Cross-Arch Embedded</strong></td>
+<td><strong>PicoClaw</strong></td>
+<td><a href="https://github.com/sipeed/picoclaw">sipeed/picoclaw</a> · ⭐ 30,219</td>
+<td>Go (89.6%), TS (9.7%)</td>
+<td><code>&lt;10 MB</code> core / <strong>10–20 MB</strong> disclosed on recent PR builds</td>
+<td><strong>~8–15 MB</strong> / <code>&lt;1 s</code> (0.6–0.8 GHz core)</td>
+<td>Raspberry Pi Zero 2 W, RISC-V/MIPS/ARM boards, native <code>SKILL.md</code> + MCP</td>
+</tr>
+<tr>
+<td><strong>Best Feature-Parity Rust Server</strong></td>
+<td><strong>Moltis</strong></td>
+<td><a href="https://github.com/moltis-org/moltis">moltis-org/moltis</a> · ⭐ 3,027</td>
+<td>Rust (65.3%), HTML (9.1%), TS (8.5%), Swift (6.2%)</td>
+<td><strong>~30–70 MB idle</strong> (200–400 MB peak with local index/UI)</td>
+<td><strong>~44–60 MB</strong> single binary</td>
+<td>Workstation/Mac Mini/VPS needing Web UI, Apple Containers, voice, FTS+vector</td>
+</tr>
+<tr>
+<td><strong>Best Embeddable Rust SDK + Server</strong></td>
+<td><strong>MicroClaw</strong></td>
+<td><a href="https://github.com/microclaw/microclaw">microclaw/microclaw</a> · ⭐ 760</td>
+<td>Rust (91.7%), TS (4.1%)</td>
+<td><strong>Low tens of MB</strong> (SQLite WAL, no separate vector DB)</td>
+<td>Single Rust binary / crate</td>
+<td>Rust embedding or lightweight Telegram/Discord/Slack server with Seatbelt/Landlock</td>
+</tr>
+<tr>
+<td><strong>Best Lean Python Alternative</strong></td>
+<td><strong>NanoBot</strong></td>
+<td><a href="https://github.com/HKUDS/nanobot">HKUDS/nanobot</a> · ⭐ 50,892</td>
+<td>Python (53.3%), TS (44.7%)</td>
+<td><strong>~149 MiB</strong> (8 live sessions, README) / <strong>~100–189 MB</strong> 3rd-party idle</td>
+<td>Python package / <code>&gt;30 s</code> on 0.8 GHz</td>
+<td>Users who want Python hackability at ~2x lower RAM than Hermes</td>
+</tr>
+<tr>
+<td><strong>Bare-Metal Microcontroller</strong></td>
+<td><strong>MimiClaw</strong></td>
+<td><a href="https://github.com/memovai/mimiclaw">memovai/mimiclaw</a> · ⭐ 5,865</td>
+<td>C (69.6%), Lua (20.8%)</td>
+<td><strong>~1–5 MB PSRAM</strong> (no Linux OS)</td>
+<td>Firmware on 16 MB flash / 8 MB PSRAM</td>
+<td><code>$5</code>–<code>$10</code> ESP32-S3 chip running Telegram + cron + Lua skills 24/7</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>2. Why Hermes Agent Uses ~334 MB RSS and 5.8 GB on Disk</h2>
+<p>Hermes Agent (<code>NousResearch/hermes-agent</code>, ⭐ 274,809, <code>67.9% Python / 28.2% TypeScript</code>) is engineered as a <strong>full-spectrum self-improving research &amp; coding platform</strong>, not a minimal message router. Inspecting the local installation (<code>v0.23.6</code>, <code>pyproject.toml</code>, <code>gateway/platforms/</code>, and <code>tools/</code>) explains its baseline footprint:</p>
+<ol>
+<li><strong>Interpreter + Exact-Pinned Python Ecosystem:</strong> Running on Python 3.14.9, every core session loads <code>openai==2.54.0</code>, <code>pydantic==2.14.1</code>, <code>cryptography==50.0.2</code>, <code>httpx[socks]</code>, <code>firecrawl-anydoc</code>, <code>prompt_toolkit</code>, <code>rich</code>, <code>ruamel.yaml</code>, <code>croniter</code>, and <code>snowballstemmer</code>.</li>
+<li><strong>Disk Footprint (~7.6 GB Combined):</strong> <code>~/.hermes/hermes-agent</code> (<code>5.8 GB</code>) plus <code>~/.hermes/tools</code> (<code>1.8 GB</code>) bundle local Python/Node runtimes, git history, skills hubs, and media/extraction helpers.</li>
+<li><strong>Always-Loaded Feature Surface:</strong> Multi-platform gateway (<code>api_server.py</code>, webhooks, OpenAI routes), 100+ built-in tool modules (<code>delegate_task_tool.py</code>, <code>session_search_tool.py</code> with FTS5, <code>skill_manager_tool.py</code>, <code>code_execution_tool.py</code>, <code>browser_tool.py</code>, <code>computer_use</code>, <code>tts_tool.py</code>, <code>vision_tools.py</code>), and 6 terminal backends (local, Docker, SSH, Modal, Daytona, Vercel Sandbox).</li>
+</ol>
+<blockquote>
+<p><strong>Important Nuance on CPU &amp; LLM Inference:</strong> When calling <strong>cloud LLM APIs</strong>, idle CPU across Hermes (<code>~0.4%</code> quiet, <code>~8.7%</code> active on M4 Max) and Rust/Go/Zig agents is low; compiled binaries mainly eliminate <strong>interpreter startup latency (<code>&lt;2–10 ms</code> vs seconds)</strong>, <strong>GC/allocator spikes</strong>, and <strong>300+ MB baseline RAM</strong>. Conversely, if you run <strong>local LLM weights or local embedding models</strong> (e.g., Ollama / <code>llama.cpp</code>) on the same host, model weights and KV cache (<code>1–16+ GB</code>) dwarf the agent harness regardless of language.</p>
+</blockquote>
+<hr />
+<h2>3. Ranked Alternatives (Verified via GitHub API, Sorted by Stars)</h2>
+<p>All metrics below were verified directly via authenticated <code>gh api</code> queries (<code>repos/&lt;owner&gt;/&lt;repo&gt;</code> and <code>/languages</code> byte composition) and primary repository documentation on <strong>December 21, 2026</strong>.</p>
+<h3>3.1 <code>HKUDS/nanobot</code> — Lean Python + WebUI Gateway</h3>
+<ul>
+<li><strong>Repository:</strong> <a href="https://github.com/HKUDS/nanobot">HKUDS/nanobot</a> · ⭐ <strong>50,892</strong> · <strong>MIT</strong> · Last push <code>2026-12-20</code></li>
+<li><strong>Verified Languages:</strong> <code>Python 53.3%</code>, <code>TypeScript 44.7%</code>, <code>CSS 0.8%</code>, <code>JavaScript 0.6%</code></li>
+<li><strong>Footprint:</strong> README documents <strong>~149 MiB</strong> on a single Python gateway running 8 concurrent live sessions across a 4-pane workbench; independent third-party tests report <strong>~100–189 MB</strong> baseline RSS (<code>&gt;30 s</code> cold start on constrained 0.8 GHz edge hardware). Note that RSS scales upward with long conversation transcripts loaded into memory.</li>
+<li><strong>Purpose &amp; Fit:</strong> Roughly half the RAM of Hermes Agent while keeping Python extensibility, MCP (<code>Stdio</code> &amp; <code>HTTP</code>), Markdown <code>skills/</code>, cron scheduling, "Memory &amp; Dream", and Telegram/Discord/Slack/WeChat connectors. Best if you want Python code readability over ultra-low RAM.</li>
+</ul>
+<h3>3.2 <code>zeroclaw-labs/zeroclaw</code> — Production Rust Gateway &amp; SOP Engine</h3>
+<ul>
+<li><strong>Repository:</strong> <a href="https://github.com/zeroclaw-labs/zeroclaw">zeroclaw-labs/zeroclaw</a> · ⭐ <strong>33,840</strong> · <strong>Apache-2.0</strong> · Last push <code>2026-12-20</code></li>
+<li><strong>Verified Languages:</strong> <code>Rust 100.0%</code></li>
+<li><strong>Footprint:</strong> <strong>3.4–8.8 MB</strong> single static binary; <code>&lt;5 MB</code> claimed base RAM, <strong>~5–10 MB QA idle RSS</strong> (with higher spikes if local embeddings or headless browser sidecars are enabled); <code>&lt;10 ms</code> cold start.</li>
+<li><strong>Purpose &amp; Fit:</strong> Purpose-built Rust alternative with an official <a href="https://www.zeroclaw.com/compare/hermes-agent">Hermes Agent comparison</a>. Offers 30+ channel adapters (<code>crates/zeroclaw-channels/</code>), SQLite + embeddings memory, HTTP/WebSocket gateway + web dashboard, event-triggered SOP (Standard Operating Procedure) + cron engine, ACP (IDE JSON-RPC 2.0), and <code>supervised</code> default security with workspace sandboxing.</li>
+</ul>
+<h3>3.3 <code>sipeed/picoclaw</code> — Cross-Architecture Go Edge Agent</h3>
+<ul>
+<li><strong>Repository:</strong> <a href="https://github.com/sipeed/picoclaw">sipeed/picoclaw</a> · ⭐ <strong>30,219</strong> · <strong>MIT</strong> · Last push <code>2026-11-26</code></li>
+<li><strong>Verified Languages:</strong> <code>Go 89.6%</code>, <code>TypeScript 9.7%</code>, <code>Makefile 0.3%</code>, <code>Shell 0.2%</code></li>
+<li><strong>Footprint:</strong> Single static binary (<code>~8–15 MB</code>) targeting RISC-V, ARM, MIPS, and x86; <code>&lt;10 MB</code> original core footprint, with Sipeed <strong>transparently disclosing <code>10–20 MB</code> RAM on recent builds</strong> due to rapid feature PRs; <code>&lt;1 s</code> boot on 0.6–0.8 GHz single-core CPUs.</li>
+<li><strong>Purpose &amp; Fit:</strong> Inspired by NanoBot and engineered for <code>$10</code> embedded Linux boards (Raspberry Pi Zero 2 W, Sipeed RISC-V). Supports native MCP (<code>picoclaw mcp add/list/show</code>), <code>SKILL.md</code> + ClawHub compatibility, natural-language cron, sub-agent status (<code>spawn_status</code>), WebUI launcher, and Telegram/Discord/Slack/Matrix/IRC/LINE/WeCom.</li>
+</ul>
+<h3>3.4 <code>nullclaw/nullclaw</code> — Minimalist Zig Infrastructure</h3>
+<ul>
+<li><strong>Repository:</strong> <a href="https://github.com/nullclaw/nullclaw">nullclaw/nullclaw</a> · ⭐ <strong>8,261</strong> · <strong>MIT</strong> · Last push <code>2026-12-14</code></li>
+<li><strong>Verified Languages:</strong> <code>Zig 99.9%</code></li>
+<li><strong>Footprint:</strong> <strong>678 KB</strong> static <code>ReleaseSmall</code> binary (libc-only), <strong>~1 MB peak RSS</strong> (measured via <code>/usr/bin/time -l</code> on macOS arm64), <code>&lt;2 ms</code> startup on Apple Silicon and <code>&lt;8 ms</code> on a 0.8 GHz edge core.</li>
+<li><strong>Purpose &amp; Fit:</strong> The absolute floor for Linux/macOS RAM and CPU consumption. Ships a vtable-swappable architecture with 50+ providers, 19 channels (Telegram, Discord, Signal, etc.), 35+ tools, 10 memory engines, MCP, CLI cron management (<code>cron add/pause/resume</code>), <code>workspace/skills/</code>, and multi-layer sandboxing (Landlock, Firejail, Bubblewrap, Docker). Trade-off: Zig ecosystem maturity and steeper customization ergonomics.</li>
+</ul>
+<h3>3.5 <code>memovai/mimiclaw</code> — Bare-Metal C + Lua Firmware (<code>$5</code> Chip)</h3>
+<ul>
+<li><strong>Repository:</strong> <a href="https://github.com/memovai/mimiclaw">memovai/mimiclaw</a> · ⭐ <strong>5,865</strong> · <strong>MIT</strong> · Last push <code>2026-12-19</code></li>
+<li><strong>Verified Languages:</strong> <code>C 69.6%</code>, <code>Lua 20.8%</code>, <code>Python 8.1%</code>, <code>Shell 0.7%</code></li>
+<li><strong>Footprint:</strong> Runs directly on FreeRTOS on an <strong>ESP32-S3</strong> (<code>16 MB flash</code>, <code>8 MB PSRAM</code>, <code>~$5–$10</code>) with <strong>no Linux OS</strong> (<code>~1–5 MB</code> RAM envelope).</li>
+<li><strong>Purpose &amp; Fit:</strong> Offloads an always-on Telegram/Feishu personal bot (<code>MEMORY.md</code>, <code>cron.json</code>, offline Lua skills, query-ranked L3 memory) onto dedicated microcontroller hardware instead of a VPS or workstation. Not a local shell/dev-workstation replacement for Hermes. <em>(Closely related: <a href="https://github.com/espressif/esp-claw">espressif/esp-claw</a>, ⭐ 2,463, Apache-2.0, <code>C 63.0% / Rust 16.9%</code>, official Espressif IoT agent firmware with MCP + Telegram/WeChat/Feishu/QQ.)</em></li>
+</ul>
+<h3>3.6 <code>moltis-org/moltis</code> — Single-Binary Rust Server + Mac/Web UI</h3>
+<ul>
+<li><strong>Repository:</strong> <a href="https://github.com/moltis-org/moltis">moltis-org/moltis</a> · ⭐ <strong>3,027</strong> · <strong>MIT</strong> · Last push <code>2026-12-20</code></li>
+<li><strong>Verified Languages:</strong> <code>Rust 65.3%</code>, <code>HTML 9.1%</code>, <code>TypeScript 8.5%</code>, <code>Swift 6.2%</code></li>
+<li><strong>Footprint:</strong> Single self-contained Rust binary (<strong>~44–60 MB</strong>), <strong>~30–70 MB idle RSS</strong> (<code>200–400 MB</code> peak with active local indexing/UI; zero Node.js/Python dependencies).</li>
+<li><strong>Purpose &amp; Fit:</strong> Closest <strong>architectural &amp; UX counterpart</strong> to Hermes Agent among low-footprint systems. Includes an explicit comparison with Hermes in its README and delivers: SQLite + FTS + hybrid vector memory, MCP (<code>stdio</code> + <code>HTTP/SSE</code>), cron + CalDAV, Telegram/WhatsApp/Signal/Discord/Teams/Matrix/Slack/Nostr, voice, automatic edit checkpoints, encrypted secrets (<code>XChaCha20-Poly1305 + Argon2id</code>), Docker/Podman + <strong>native Apple Containers</strong> on macOS, plus a native macOS DMG client (<code>Moonframe</code>).</li>
+</ul>
+<h3>3.7 <code>microclaw/microclaw</code> — Embeddable Rust SDK &amp; Server</h3>
+<ul>
+<li><strong>Repository:</strong> <a href="https://github.com/microclaw/microclaw">microclaw/microclaw</a> · ⭐ <strong>760</strong> · <strong>MIT</strong> · Last push <code>2026-12-10</code></li>
+<li><strong>Verified Languages:</strong> <code>Rust 91.7%</code>, <code>TypeScript 4.1%</code>, <code>Shell 1.9%</code>, <code>CSS 0.8%</code></li>
+<li><strong>Footprint:</strong> Single Rust binary backed by embedded <strong>SQLite WAL</strong> (no mandatory external vector DB), low tens of MB idle RSS.</li>
+<li><strong>Purpose &amp; Fit:</strong> Dual product (standalone <code>MicroClaw Server</code> + <code>microclaw</code> crate SDK). Supports Anthropic-compatible skills, MCP, hooks, A2A, ACP, subagents, durable queued delivery, <code>AGENTS.md</code>/<code>SOUL.md</code> memory with optional <code>sqlite-vec</code>, and macOS Seatbelt / Linux Bubblewrap+Landlock / Docker sandboxing across Telegram, Discord, Slack, Web, and generic webhooks.</li>
+</ul>
+<hr />
+<h2>4. Hermes Agent Feature Parity Matrix</h2>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Hermes Agent (Baseline)</th>
+<th>ZeroClaw</th>
+<th>PicoClaw</th>
+<th>NullClaw</th>
+<th>Moltis</th>
+<th>MicroClaw</th>
+<th>NanoBot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Idle RSS (No Local LLM)</strong></td>
+<td>~334 MB (measured)</td>
+<td>~5–10 MB</td>
+<td>~10–20 MB</td>
+<td><strong>~1 MB</strong></td>
+<td>~30–70 MB</td>
+<td>~15–40 MB</td>
+<td>~100–189 MB</td>
+</tr>
+<tr>
+<td><strong>Multi-Channel Gateway</strong></td>
+<td>TG, Discord, Slack, WA, Signal, Matrix, CLI</td>
+<td>30+ channels</td>
+<td>TG, Discord, Slack, Matrix, IRC, LINE</td>
+<td>19 channels</td>
+<td>TG, Signal, WA, Teams, Discord, Matrix, Slack, Web</td>
+<td>TG, Discord, Slack, Web, Webhook</td>
+<td>TG, Discord, Slack, WeChat, WebUI</td>
+</tr>
+<tr>
+<td><strong>MCP Support</strong></td>
+<td>Built-in client</td>
+<td>Native (strict egress)</td>
+<td>Native (<code>picoclaw mcp</code>)</td>
+<td>Built-in</td>
+<td><code>stdio</code> + <code>HTTP/SSE</code></td>
+<td>Built-in</td>
+<td><code>Stdio</code> + <code>HTTP</code></td>
+</tr>
+<tr>
+<td><strong>Cron / Scheduling</strong></td>
+<td>Built-in <code>croniter</code></td>
+<td>SOP engine + cron</td>
+<td>NL cron tool</td>
+<td><code>cron</code> CLI</td>
+<td><code>moltis-cron</code> + CalDAV</td>
+<td>Built-in scheduler</td>
+<td>Cron service + WebUI</td>
+</tr>
+<tr>
+<td><strong>Skills Format</strong></td>
+<td><code>SKILL.md</code> + <strong>autonomous self-creation/improvement</strong></td>
+<td>Modular + WASM</td>
+<td><code>SKILL.md</code> + ClawHub</td>
+<td><code>workspace/skills/</code></td>
+<td>Bundled/workspace + checkpoints</td>
+<td>Anthropic-compatible skills</td>
+<td>Markdown <code>skills/</code></td>
+</tr>
+<tr>
+<td><strong>Memory &amp; Recall</strong></td>
+<td><code>MEMORY.md</code> / <code>USER.md</code> + <strong>FTS5</strong> + Honcho</td>
+<td>SQLite + embeddings</td>
+<td>File/workspace memory</td>
+<td>10 pluggable engines</td>
+<td>SQLite + FTS + vector</td>
+<td>SQLite WAL + optional <code>sqlite-vec</code></td>
+<td>Markdown + JSONL + Dream</td>
+</tr>
+<tr>
+<td><strong>Subagents / Delegation</strong></td>
+<td><code>delegate_task</code> + Python RPC</td>
+<td>ACP + SOP flows</td>
+<td><code>spawn_status</code> sub-agents</td>
+<td>Multi-runtime</td>
+<td>Session branching</td>
+<td>Subagents + Local Workers</td>
+<td>Multi-session workbench</td>
+</tr>
+<tr>
+<td><strong>Terminal / Sandbox Backends</strong></td>
+<td>Local, Docker, SSH, Modal, Daytona, Vercel</td>
+<td>Supervised + workspace sandbox</td>
+<td>Local / Docker</td>
+<td>Landlock, Firejail, Bubblewrap, Docker</td>
+<td>Docker, Podman, <strong>Apple Containers</strong></td>
+<td>Seatbelt, Bubblewrap, Landlock, Docker</td>
+<td>Local / Docker</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Key Parity Gap:</strong> Only Hermes Agent natively ships its <strong>closed autonomous skill-creation/self-improvement loop</strong>, <strong>6 cloud/serverless sandbox backends (Modal/Daytona/Vercel)</strong>, and <strong>Python code-execution RPC</strong>. If you rely heavily on those three, switching to a 1–60 MB binary trades away autonomous Python skill synthesis for predictability and low RAM.</p>
+</blockquote>
+<hr />
+<h2>5. Honourable Mentions</h2>
+<ol>
+<li><strong><code>librefang/librefang</code></strong> (<a href="https://github.com/librefang/librefang">GitHub</a> · ⭐ <strong>401</strong> · Rust <code>75.4%</code> / TS <code>14.8%</code> / Python <code>5.6%</code> · <strong>MIT</strong> · Pushed <code>2026-12-20</code>): Active open-source continuation of the archived <code>RightNow-AI/openfang</code> Agent OS. Ships static musl Linux builds, 45 channel adapters, 60 bundled skills (<code>HAND.toml</code> + <code>SKILL.md</code>), 25 MCP templates + A2A, SQLite + vector memory, and 16 security layers (WASM sandbox, Merkle audit, taint tracking). Worth watching as star count matures (<code>~32–40 MB</code> idle RSS heritage).</li>
+<li><strong><code>itsflownium/mercury-hermes-rust-rewrite</code></strong> (<a href="https://github.com/itsflownium/mercury-hermes-rust-rewrite">GitHub</a> · ⭐ <strong>229</strong> · Rust <code>97.7%</code> · <strong>MIT</strong> · Pushed <code>2026-12-20</code>): Independent community <strong>native Rust rewrite of Hermes Desktop</strong>. Benchmarks against Stock Hermes Desktop 1.0.0 show <strong>89% smaller macOS download</strong> (<code>931 MB -&gt; 99 MB</code>), <strong>73% lower macOS idle CPU</strong> (<code>4.5% -&gt; 1.2%</code>), <strong>77% lower Windows idle RAM</strong> (<code>753 MiB -&gt; 172 MiB</code>), and <strong>96% smaller unpacked disk footprint</strong> (<code>6.50 GB -&gt; 275 MB</code>), while keeping <code>/learn</code> reviewable skill edits, Reliquary recall, embedded Herdr TUI, and Hermes Plugins v1 compatibility. Best for <strong>desktop UX parity</strong>, though heavier than CLI/daemon-only ZeroClaw/NullClaw.</li>
+<li><strong><code>ultraworkers/claw-code</code></strong> (<a href="https://github.com/ultraworkers/claw-code">GitHub</a> · ⭐ <strong>194,262</strong> · Rust <code>96.0%</code> · <strong>MIT</strong> · Pushed <code>2026-12-20</code>): High-velocity Rust CLI coding harness. Included as an honourable mention for <strong>interactive coding CLI</strong> workloads only — it is not a 24/7 multi-channel/cron gateway like Hermes.</li>
+</ol>
+<hr />
+<h2>6. Considered but Filtered Out (With Reasons)</h2>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Stars</th>
+<th>Language (Bytes)</th>
+<th>Exclusion Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OpenClaw</strong> (<a href="https://github.com/openclaw/openclaw">openclaw/openclaw</a>)</td>
+<td>396,524</td>
+<td>TypeScript (88.8%)</td>
+<td><strong>Heavier than Hermes:</strong> Node.js runtime consumes ~394 MB–3.1+ GB RAM and slow cold starts (<code>3–6 s</code> / <code>&gt;500 s</code> on 0.8 GHz).</td>
+</tr>
+<tr>
+<td><strong>NanoClaw</strong> (<a href="https://github.com/nanocoai/nanoclaw">nanocoai/nanoclaw</a>)</td>
+<td>31,325</td>
+<td>TypeScript (95.3%)</td>
+<td><strong>Not low-RAM:</strong> Spawns a Docker container per agent, requires Node + pnpm + Docker, and its own README warns below <strong>4 GB RAM</strong>.</td>
+</tr>
+<tr>
+<td><strong>NVIDIA NemoClaw</strong> (<a href="https://github.com/NVIDIA/NemoClaw">NVIDIA/NemoClaw</a>)</td>
+<td>23,244</td>
+<td>Rust (94.4%)</td>
+<td><strong>Not a replacement:</strong> Enterprise OpenShell/Landlock/seccomp governance wrapper that runs <em>around</em> Hermes or OpenClaw, adding container overhead.</td>
+</tr>
+<tr>
+<td><strong>OpenFang</strong> (<a href="https://github.com/RightNow-AI/openfang">RightNow-AI/openfang</a>)</td>
+<td>18,302</td>
+<td>Rust (88.6%)</td>
+<td><strong>Archived (<code>2026-07-02</code>):</strong> Superseded by active MIT fork <code>librefang/librefang</code>.</td>
+</tr>
+<tr>
+<td><strong>IronClaw</strong> (<a href="https://github.com/nearai/ironclaw">nearai/ironclaw</a>)</td>
+<td>12,727</td>
+<td>Rust (83.1%), Py (8.1%), TS (7.2%)</td>
+<td><strong>Heavy stack overhead:</strong> Security-first WASM + Docker + <strong>PostgreSQL</strong> (<code>PostgreSQL vs SQLite</code>) design scales memory/CPU far above SQLite-backed peers under active tool workloads.</td>
+</tr>
+<tr>
+<td><strong>TinyAGI / TinyClaw</strong> (<a href="https://github.com/TinyAGI/tinyagi">TinyAGI/tinyagi</a>)</td>
+<td>3,640</td>
+<td>TypeScript (85.9%)</td>
+<td><strong>Node.js/TypeScript runtime:</strong> Multi-agent orchestrator rather than a compiled low-footprint systems alternative.</td>
+</tr>
+<tr>
+<td><strong>Name Collisions</strong> (<code>matcornic/hermes</code>, <code>informalsystems/hermes</code>)</td>
+<td>3,047 / 505</td>
+<td>Go (100%) / Rust (95.5%)</td>
+<td><strong>Unrelated software:</strong> Go HTML email generator and Cosmos IBC blockchain relayer, respectively.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>7. Practical Selection Guide</h2>
+<ul>
+<li><strong>Deploying on a <code>$5</code> VPS (512 MB–1 GB RAM) or dense multi-tenant containers:</strong> Choose <strong>ZeroClaw</strong> (best balance of 30+ channels, SOP/cron, security, <code>&lt;10 MB</code> RAM) or <strong>NullClaw</strong> (if you need <code>~1 MB</code> peak RSS and sub-10 ms cold starts).</li>
+<li><strong>Deploying on a Raspberry Pi, RISC-V board, or ARM SBC:</strong> Choose <strong>PicoClaw</strong> (native Go cross-compilation, <code>&lt;1 s</code> boot, <code>10–20 MB</code> RAM, WebUI + MCP).</li>
+<li><strong>Replacing Hermes on a Mac Studio / Mac Mini / Linux server with minimal feature loss:</strong> Choose <strong>Moltis</strong> (<code>~30–70 MB</code> idle, single Rust binary, SQLite+FTS+vector, Apple Containers, Web UI + Moonframe macOS app, MCP <code>stdio</code>+<code>SSE</code>) — or <strong>Mercury</strong> if you specifically want Hermes Desktop UX and Plugins v1 compatibility at <code>~73%</code> lower idle CPU and <code>~89%</code> smaller macOS footprint.</li>
+<li><strong>Offloading an always-on Telegram + Cron bot to <code>$5</code> hardware with zero Linux overhead:</strong> Choose <strong>MimiClaw</strong> (or <strong>ESP-Claw</strong>) on an ESP32-S3 dev board.</li>
+</ul>
+<hr />
+<h2>8. References</h2>
+<ol>
+<li><a href="https://github.com/NousResearch/hermes-agent">NousResearch/hermes-agent</a> — Upstream Hermes Agent repository and architecture docs (checked Dec 21, 2026)</li>
+<li><a href="https://github.com/openclaw/openclaw">openclaw/openclaw</a> — Reference TypeScript/Node.js multi-channel assistant (checked Dec 21, 2026)</li>
+<li><a href="https://github.com/HKUDS/nanobot">HKUDS/nanobot</a> — Lightweight Python + WebUI personal agent (<code>~149 MiB</code> 8-session gateway benchmark)</li>
+<li><a href="https://github.com/zeroclaw-labs/zeroclaw">zeroclaw-labs/zeroclaw</a> — 100% Rust personal assistant infrastructure</li>
+<li><a href="https://www.zeroclaw.com/compare/hermes-agent">ZeroClaw vs Hermes Agent Comparison</a> — Official architecture and runtime footprint comparison</li>
+<li><a href="https://github.com/sipeed/picoclaw">sipeed/picoclaw</a> — Go ultra-lightweight edge agent (includes <code>10–20 MB</code> disclosure on recent PRs)</li>
+<li><a href="https://github.com/nullclaw/nullclaw">nullclaw/nullclaw</a> — Zig static binary (<code>678 KB</code> / <code>~1 MB</code> RSS / <code>/usr/bin/time -l</code> benchmark)</li>
+<li><a href="https://github.com/memovai/mimiclaw">memovai/mimiclaw</a> — Pure C + Lua FreeRTOS personal agent for ESP32-S3</li>
+<li><a href="https://github.com/espressif/esp-claw">espressif/esp-claw</a> — Official Espressif C/Rust IoT agent framework</li>
+<li><a href="https://github.com/moltis-org/moltis">moltis-org/moltis</a> — Single-binary Rust persistent agent server with Hermes/OpenClaw comparison table</li>
+<li><a href="https://github.com/microclaw/microclaw">microclaw/microclaw</a> — Embeddable Rust Agent Engine SDK &amp; SQLite WAL server</li>
+<li><a href="https://github.com/librefang/librefang">librefang/librefang</a> — Active MIT Rust continuation of OpenFang Agent OS</li>
+<li><a href="https://github.com/RightNow-AI/openfang">RightNow-AI/openfang</a> — Archived Rust Agent OS (<code>~32 MB</code> binary / <code>~40 MB</code> idle benchmarks)</li>
+<li><a href="https://github.com/itsflownium/mercury-hermes-rust-rewrite">itsflownium/mercury-hermes-rust-rewrite</a> — Rust rewrite of Hermes Desktop with Stock Hermes 1.0.0 benchmarks</li>
+<li><a href="https://github.com/nearai/ironclaw">nearai/ironclaw</a> — Rust WASM + PostgreSQL security-focused Agent OS</li>
+<li><a href="https://github.com/nanocoai/nanoclaw">nanocoai/nanoclaw</a> — Container-per-agent TypeScript assistant (<code>4 GB RAM</code> warning)</li>
+<li><a href="https://github.com/NVIDIA/NemoClaw">NVIDIA/NemoClaw</a> — NVIDIA OpenShell sandbox wrapper for Hermes and OpenClaw</li>
+<li><a href="https://github.com/TinyAGI/tinyagi">TinyAGI/tinyagi</a> — TypeScript multi-agent orchestrator (fka TinyClaw)</li>
+<li><a href="https://github.com/ultraworkers/claw-code">ultraworkers/claw-code</a> — Rust CLI coding harness</li>
+<li><a href="https://github.com/suyoumo/ClawProBench">suyoumo/ClawProBench</a> — Live-first agent benchmark harness (<code>arXiv:2608.22510</code>)</li>
+<li><a href="https://github.com/clawbench-dev/clawbench">clawbench-dev/clawbench</a> — Multi-device Go/TS AI workbench</li>
+<li><a href="https://canitrunopenclaw.com/">CanItRunOpenClaw Benchmarks</a> — Hardware &amp; RSS evaluation comparisons for Claw-family agents</li>
+</ol>
+</main>
+</body>
+</html>
