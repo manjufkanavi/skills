@@ -1005,5 +1005,16 @@
     "total_queries": 15,
     "rounds": 3,
     "timestamp": "2026-12-20T19:30:00+05:30"
+  },
+  "open-source-under-2b-coding-agentic-llm": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/open-source-under-2b-coding-agentic-llm",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/open-source-under-2b-coding-agentic-llm",
+    "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/open-source-under-2b-coding-agentic-llm-20261220-200000",
+    "pages_count": 61,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 15,
+    "rounds": 2,
+    "timestamp": "2026-12-20T20:00:00+05:30"
   }
 }

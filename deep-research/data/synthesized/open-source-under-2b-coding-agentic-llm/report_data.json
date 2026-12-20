@@ -1,0 +1,356 @@
+{
+  "topic": "Most Capable Open-Source Models Under 2B Parameters for Coding and Agentic Purposes",
+  "slug": "open-source-under-2b-coding-agentic-llm",
+  "checked_date": "2026-12-20",
+  "pages_count": 61,
+  "themes": [
+    {
+      "theme": "Overall Sub-2B Agentic & Coding Leader (Open Weights, Non-OSI License)",
+      "summary": "LiquidAI/LFM3-1.7B (1.73B total params, 256K context, tri-hybrid conv+SWA+attention) dominates sub-2B agentic and coding benchmarks (BFCL v4 71.39, ToolSandbox 80.36, SWE-bench Verified 43.40%, LiveCodeBench v6 73.46%, IFEval 96.66%), though under LFM Open License v1.0 (free <$10M revenue; commercial license required above) and vendor-reported pending broader third-party coding replication.",
+      "models": [
+        "LiquidAI/LFM3-1.7B",
+        "LiquidAI/LFM2.5-1.2B-Instruct",
+        "LiquidAI/LFM2-1.2B-Tool"
+      ]
+    },
+    {
+      "theme": "Strictly OSI-Open-Source (Apache 2.0) Sub-2B Contenders",
+      "summary": "When Apache 2.0 / MIT licensing without revenue caps is required, ibm-granite/granite-4.0-1b (1.6B, HumanEval 74%, BFCL v3 54.82%), ibm-granite/granite-4.0-h-1b (1.5B hybrid Mamba2, HumanEval 73%, MBPP 69%, 128K ctx), Qwen/Qwen3-1.7B (1.7B, dual thinking mode, 32K ctx, BFCL v3 46.30%), Qwen/Qwen2.5-Coder-1.5B-Instruct (1.54B, HumanEval 70.7%, HumanEval+ 66.5%), and openbmb/MiniCPM5-1B (1.08B, 131K ctx, LiveCodeBench v6 33.5%) lead different niches.",
+      "models": [
+        "ibm-granite/granite-4.0-1b",
+        "ibm-granite/granite-4.0-h-1b",
+        "Qwen/Qwen3-1.7B",
+        "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+        "openbmb/MiniCPM5-1B",
+        "prism-ml/Bonsai-1.7B",
+        "HuggingFaceTB/SmolLM2-1.7B-Instruct"
+      ]
+    },
+    {
+      "theme": "Parameter-Boundary Disqualifications (>2B Total Marketing Traps)",
+      "summary": "Several widely cited '2B' models exceed 2.0B total parameters: openbmb/MiniCPM5-2B (2.52B total, 1.98B non-embedding, Apache 2.0), Qwen/Qwen3.5-2B (~2.27B total with vision encoder, Apache 2.0), and google/gemma-4-E2B-it (5.1B total, 2.3B effective via PLE, Apache 2.0).",
+      "models": [
+        "openbmb/MiniCPM5-2B",
+        "Qwen/Qwen3.5-2B",
+        "google/gemma-4-E2B-it"
+      ]
+    },
+    {
+      "theme": "Specialized Function-Calling & Edge Coding Architectures",
+      "summary": "Hybrid SSM/convolution+attention architectures (LFM3, Granite 4.0 H, Falcon-H1-1.5B-Deep) and 1-bit quantization-aware models (PrismML Bonsai-1.7B at 0.25 GB) enable long-context (128K-256K) tool calling and fast local decode on laptops and phones.",
+      "models": [
+        "tiiuae/Falcon-H1-1.5B-Deep-Instruct",
+        "infly/OpenCoder-1.5B-Instruct",
+        "katanemo/Arch-Function-1.5B",
+        "facebook/MobileLLM-R1-950M"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Update README.md \u00b7 LiquidAI/LFM3-1.7B at f382538",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B/commit/f382538cba9c99c6706a608e91c567c7b530b751",
+      "query": "site:huggingface.co/LiquidAI/LFM3-1.7B"
+    },
+    {
+      "title": "LiquidAI/LFM3-1.7B-FP8 \u00b7 Hugging Face",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-FP8",
+      "query": "site:huggingface.co/LiquidAI/LFM3-1.7B"
+    },
+    {
+      "title": "LiquidAI/LFM3-1.7B-Base \u00b7 Hugging Face",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-Base",
+      "query": "site:huggingface.co/LiquidAI/LFM3-1.7B"
+    },
+    {
+      "title": "LiquidAI/LFM3-1.7B \u00b7 Hugging Face",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B",
+      "query": "site:huggingface.co/LiquidAI/LFM3-1.7B"
+    },
+    {
+      "title": "LiquidAI/LFM3-1.7B at main",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B/tree/main",
+      "query": "site:huggingface.co/LiquidAI/LFM3-1.7B"
+    },
+    {
+      "title": "LiquidAI/LFM3-1.7B-GGUF \u00b7 Hugging Face",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF",
+      "query": "site:huggingface.co/LiquidAI/LFM3-1.7B"
+    },
+    {
+      "title": "LiquidAI/LFM3-1.7B-ONNX \u00b7 Hugging Face",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-ONNX",
+      "query": "site:huggingface.co/LiquidAI/LFM3-1.7B"
+    },
+    {
+      "title": "LiquidAI/LFM3-1.7B-GGUF at main",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/tree/main",
+      "query": "site:huggingface.co/LiquidAI/LFM3-1.7B"
+    },
+    {
+      "title": "Update README.md \u00b7 LiquidAI/LFM3-1.7B-Base at 52affab",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-Base/commit/52affabf8b04f9e77dda82287582feff984472a0",
+      "query": "site:huggingface.co/LiquidAI/LFM3-1.7B"
+    },
+    {
+      "title": "modeling_lfm3.py \u00b7 LiquidAI/LFM3-1.7B at main",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/modeling_lfm3.py",
+      "query": "site:huggingface.co/LiquidAI/LFM3-1.7B"
+    },
+    {
+      "title": "LFM3-1.7B Benchmarks & Speed (December 2026)",
+      "url": "https://benchlm.ai/models/lfm3-1-7b",
+      "query": "LiquidAI LFM3-1.7B blog release benchmarks BFCL LiveCodeBench SWE-bench"
+    },
+    {
+      "title": "Introducing LFM3: Every Modality for Specialized Intelligence | Blog",
+      "url": "https://www.liquid.ai/blog/lfm3",
+      "query": "LiquidAI LFM3-1.7B blog release benchmarks BFCL LiveCodeBench SWE-bench"
+    },
+    {
+      "title": "LiquidAI/LFM3-1.7B \u00b7 Add evaluation results",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B/discussions/6",
+      "query": "LiquidAI LFM3-1.7B blog release benchmarks BFCL LiveCodeBench SWE-bench"
+    },
+    {
+      "title": "Introducing LFM3: Every Modality for Specialized Intelligence | Blog",
+      "url": "https://www.liquid.ai/blog/lfm3?full=1",
+      "query": "LiquidAI LFM3-1.7B blog release benchmarks BFCL LiveCodeBench SWE-bench"
+    },
+    {
+      "title": "LFM3: Technical Deep Dive into Liquid AI's Tri-Hybrid Multimodal Family",
+      "url": "https://local-ai-zone.github.io/blog/lfm3-deep-dive.html",
+      "query": "LiquidAI LFM3-1.7B blog release benchmarks BFCL LiveCodeBench SWE-bench"
+    },
+    {
+      "title": "Liquid AI Opens Six LFM3 Models on One 1.7B Backbone",
+      "url": "https://rits.shanghai.nyu.edu/ai/liquid-ai-opens-six-lfm3-models-on-one-1-7b-backbone/",
+      "query": "LiquidAI LFM3-1.7B blog release benchmarks BFCL LiveCodeBench SWE-bench"
+    },
+    {
+      "title": "SWE-bench Leaderboards",
+      "url": "https://www.swebench.com/",
+      "query": "LiquidAI LFM3-1.7B blog release benchmarks BFCL LiveCodeBench SWE-bench"
+    },
+    {
+      "title": "LFM3-1.7B Benchmarks, Pricing & Specs (December 2026)",
+      "url": "https://llmbenchmark.ai/models/liquid-lfm-3-1-7b",
+      "query": "LiquidAI LFM3-1.7B blog release benchmarks BFCL LiveCodeBench SWE-bench"
+    },
+    {
+      "title": "LiquidAI LFM3-1.7B Benchmarks at Launch: Results Liquid Reported (December 2026)",
+      "url": "https://llmbenchmark.ai/launches/liquid-lfm-3-1-7b",
+      "query": "LiquidAI LFM3-1.7B blog release benchmarks BFCL LiveCodeBench SWE-bench"
+    },
+    {
+      "title": "LiquidAI/LFM2.5-1.2B-Instruct \u00b7 Hugging Face",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct",
+      "query": "site:huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct OR site:huggingface.co/LiquidAI/LFM2-1.2B-Tool"
+    },
+    {
+      "title": "LiquidAI/LFM2-1.2B-Tool \u00b7 Hugging Face",
+      "url": "https://huggingface.co/LiquidAI/LFM2-1.2B-Tool",
+      "query": "site:huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct OR site:huggingface.co/LiquidAI/LFM2-1.2B-Tool"
+    },
+    {
+      "title": "LiquidAI/LFM2-1.2B-Tool-GGUF \u00b7 Hugging Face",
+      "url": "https://huggingface.co/LiquidAI/LFM2-1.2B-Tool-GGUF",
+      "query": "site:huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct OR site:huggingface.co/LiquidAI/LFM2-1.2B-Tool"
+    },
+    {
+      "title": "Model Catalog",
+      "url": "https://endpoints.huggingface.co/catalog",
+      "query": "site:huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct OR site:huggingface.co/LiquidAI/LFM2-1.2B-Tool"
+    },
+    {
+      "title": "Models \u00b7 Hugging Face",
+      "url": "https://huggingface.co/docs/hub/en/models",
+      "query": "site:huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct OR site:huggingface.co/LiquidAI/LFM2-1.2B-Tool"
+    },
+    {
+      "title": "Hugging Face Hub documentation",
+      "url": "https://huggingface.co/docs/hub/en/index.md",
+      "query": "site:huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct OR site:huggingface.co/LiquidAI/LFM2-1.2B-Tool"
+    },
+    {
+      "title": "State of Open Source on Hugging Face: Fall 2026",
+      "url": "https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026",
+      "query": "site:huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct OR site:huggingface.co/LiquidAI/LFM2-1.2B-Tool"
+    },
+    {
+      "title": "Hugging Face \u2013 The AI community building the future.",
+      "url": "https://huggingface.co/?activityType=update-model&feedType=following",
+      "query": "site:huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct OR site:huggingface.co/LiquidAI/LFM2-1.2B-Tool"
+    },
+    {
+      "title": "The Model Hub \u00b7 Hugging Face",
+      "url": "https://huggingface.co/docs/hub/models-the-hub",
+      "query": "site:huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct OR site:huggingface.co/LiquidAI/LFM2-1.2B-Tool"
+    },
+    {
+      "title": "Hugging Face \u2013 Blog",
+      "url": "https://huggingface.co/blog?community_sort=recent",
+      "query": "site:huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct OR site:huggingface.co/LiquidAI/LFM2-1.2B-Tool"
+    },
+    {
+      "title": "Qwen/Qwen3.5-2B \u00b7 Hugging Face",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-2B",
+      "query": "site:huggingface.co/Qwen/Qwen3.5-2B parameters benchmarks"
+    },
+    {
+      "title": "Update README.md \u00b7 Qwen/Qwen3.5-2B at 32881f5",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-2B/commit/32881f55f0f610f8d29fc12f9e2e3e8102bf6e2b",
+      "query": "site:huggingface.co/Qwen/Qwen3.5-2B parameters benchmarks"
+    },
+    {
+      "title": "Add ParseBench evaluation results \u00b7 Qwen/Qwen3.5-2B at 2d4b917",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-2B/commit/2d4b9171b52e3911ee36e71101f9656ba4f05deb",
+      "query": "site:huggingface.co/Qwen/Qwen3.5-2B parameters benchmarks"
+    },
+    {
+      "title": "Manojb/small-llm-tool-use-bench \u00b7 Hugging Face",
+      "url": "https://huggingface.co/Manojb/small-llm-tool-use-bench",
+      "query": "site:huggingface.co/Qwen/Qwen3.5-2B parameters benchmarks"
+    },
+    {
+      "title": "Benchmarks \u2013 Hugging Face",
+      "url": "https://huggingface.co/datasets?benchmark=benchmark:official&p=0",
+      "query": "site:huggingface.co/Qwen/Qwen3.5-2B parameters benchmarks"
+    },
+    {
+      "title": "Qwen3.5-27B at 4-bit, fully on a single RTX 5080: ~50 tok/s at 32k context, plus a complete local agent around it",
+      "url": "https://discuss.huggingface.co/t/qwen3-5-27b-at-4-bit-fully-on-a-single-rtx-5080-50-tok-s-at-32k-context-plus-a-complete-local-agent-around-it/190744",
+      "query": "site:huggingface.co/Qwen/Qwen3.5-2B parameters benchmarks"
+    },
+    {
+      "title": "huggingface.co/poolside-laguna-hackathon/kv-landlords/raw/main/vllm/docs/benchmarking/sweeps.md",
+      "url": "https://huggingface.co/poolside-laguna-hackathon/kv-landlords/raw/main/vllm/docs/benchmarking/sweeps.md",
+      "query": "site:huggingface.co/Qwen/Qwen3.5-2B parameters benchmarks"
+    },
+    {
+      "title": "tencent/Qwen3.8-27B-DSpine-b16 \u00b7 Hugging Face",
+      "url": "https://huggingface.co/tencent/Qwen3.8-27B-DSpine-b16",
+      "query": "site:huggingface.co/Qwen/Qwen3.5-2B parameters benchmarks"
+    },
+    {
+      "title": "huggingface.co/spaces/OpenEvals/every-leaderboards/raw/16cdd3e786e485b661dd53a8b418866e331e64a9/scripts/fetch_api_onl...",
+      "url": "https://huggingface.co/spaces/OpenEvals/every-leaderboards/raw/16cdd3e786e485b661dd53a8b418866e331e64a9/scripts/fetch_api_only.py",
+      "query": "site:huggingface.co/Qwen/Qwen3.5-2B parameters benchmarks"
+    },
+    {
+      "title": "InnovatorLab/InnovatorVL-v2 \u00b7 Hugging Face",
+      "url": "https://huggingface.co/InnovatorLab/InnovatorVL-v2",
+      "query": "site:huggingface.co/Qwen/Qwen3.5-2B parameters benchmarks"
+    },
+    {
+      "title": "Qwen/Qwen3-1.7B \u00b7 Hugging Face",
+      "url": "https://huggingface.co/Qwen/Qwen3-1.7B",
+      "query": "site:huggingface.co/Qwen/Qwen3-1.7B parameters benchmarks"
+    },
+    {
+      "title": "Qwen/Qwen3-1.7B-GGUF \u00b7 Hugging Face",
+      "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF",
+      "query": "site:huggingface.co/Qwen/Qwen3-1.7B parameters benchmarks"
+    },
+    {
+      "title": "Qwen/Qwen3-1.7B-Base \u00b7 Hugging Face",
+      "url": "https://huggingface.co/Qwen/Qwen3-1.7B-Base",
+      "query": "site:huggingface.co/Qwen/Qwen3-1.7B parameters benchmarks"
+    },
+    {
+      "title": "vllm/docs/benchmarking/sweeps.md \u00b7 poolside-laguna-hackathon/kv-landlords at main",
+      "url": "https://huggingface.co/poolside-laguna-hackathon/kv-landlords/blob/main/vllm/docs/benchmarking/sweeps.md?code=true",
+      "query": "site:huggingface.co/Qwen/Qwen3-1.7B parameters benchmarks"
+    },
+    {
+      "title": "Introducing the llama.cpp benchmark dashboard for AMD Ryzen and Radeon",
+      "url": "https://huggingface.co/blog/ggml-org/llamacpp-amd-bench",
+      "query": "site:huggingface.co/Qwen/Qwen3-1.7B parameters benchmarks"
+    },
+    {
+      "title": "deepseek-ai/DeepSeek-V4-Pro-0813 \u00b7 Hugging Face",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813?local-app=sglang",
+      "query": "site:huggingface.co/Qwen/Qwen3-1.7B parameters benchmarks"
+    },
+    {
+      "title": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct/raw/main/README.md",
+      "query": "site:huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct benchmarks HumanEval"
+    },
+    {
+      "title": "Qwen/Qwen3.5-2B",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-2B/raw/main/README.md",
+      "query": "site:huggingface.co/Qwen/Qwen3.5-2B parameters benchmarks"
+    },
+    {
+      "title": "Qwen/Qwen3-1.7B",
+      "url": "https://huggingface.co/Qwen/Qwen3-1.7B/raw/main/README.md",
+      "query": "site:huggingface.co/Qwen/Qwen3-1.7B parameters benchmarks"
+    },
+    {
+      "title": "Qwen/Qwen3.5-0.8B",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B/raw/main/README.md",
+      "query": "site:huggingface.co/Qwen/Qwen3.5-0.8B"
+    },
+    {
+      "title": "LiquidAI/LFM3-1.7B",
+      "url": "https://huggingface.co/LiquidAI/LFM3-1.7B/raw/main/README.md",
+      "query": "site:huggingface.co/LiquidAI/LFM3-1.7B"
+    },
+    {
+      "title": "LiquidAI/LFM2.5-1.2B-Instruct",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct/raw/main/README.md",
+      "query": "site:huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct OR site:huggingface.co/LiquidAI/LFM2-1.2B-Tool"
+    },
+    {
+      "title": "LiquidAI/LFM2-1.2B-Tool",
+      "url": "https://huggingface.co/LiquidAI/LFM2-1.2B-Tool/raw/main/README.md",
+      "query": "site:huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct OR site:huggingface.co/LiquidAI/LFM2-1.2B-Tool"
+    },
+    {
+      "title": "openbmb/MiniCPM5-1B",
+      "url": "https://huggingface.co/openbmb/MiniCPM5-1B/raw/main/README.md",
+      "query": "site:huggingface.co/openbmb/MiniCPM5-1B OR site:huggingface.co/openbmb/MiniCPM5-2B"
+    },
+    {
+      "title": "openbmb/MiniCPM5-2B",
+      "url": "https://huggingface.co/openbmb/MiniCPM5-2B/raw/main/README.md",
+      "query": "site:huggingface.co/openbmb/MiniCPM5-1B OR site:huggingface.co/openbmb/MiniCPM5-2B"
+    },
+    {
+      "title": "ibm-granite/granite-4.0-h-1b",
+      "url": "https://huggingface.co/ibm-granite/granite-4.0-h-1b/raw/main/README.md",
+      "query": "site:huggingface.co/ibm-granite/granite-4.0-h-1b OR site:huggingface.co/ibm-granite/granite-4.0-1b"
+    },
+    {
+      "title": "ibm-granite/granite-4.0-1b",
+      "url": "https://huggingface.co/ibm-granite/granite-4.0-1b/raw/main/README.md",
+      "query": "site:huggingface.co/ibm-granite/granite-4.0-h-1b OR site:huggingface.co/ibm-granite/granite-4.0-1b"
+    },
+    {
+      "title": "tiiuae/Falcon-H1-1.5B-Deep-Instruct",
+      "url": "https://huggingface.co/tiiuae/Falcon-H1-1.5B-Deep-Instruct/raw/main/README.md",
+      "query": "site:huggingface.co/tiiuae/Falcon-H1-1.5B-Deep-Instruct OR \"Falcon-H1-1.5B-Deep\" benchmarks"
+    },
+    {
+      "title": "infly/OpenCoder-1.5B-Instruct",
+      "url": "https://huggingface.co/infly/OpenCoder-1.5B-Instruct/raw/main/README.md",
+      "query": "site:huggingface.co/infly/OpenCoder-1.5B-Instruct OR site:huggingface.co/katanemo/Arch-Function-1.5B"
+    },
+    {
+      "title": "katanemo/Arch-Function-1.5B",
+      "url": "https://huggingface.co/katanemo/Arch-Function-1.5B/raw/main/README.md",
+      "query": "site:huggingface.co/infly/OpenCoder-1.5B-Instruct OR site:huggingface.co/katanemo/Arch-Function-1.5B"
+    },
+    {
+      "title": "google/gemma-4-E2B-it",
+      "url": "https://huggingface.co/google/gemma-4-E2B-it/raw/main/README.md",
+      "query": "site:huggingface.co/google/functiongemma-270m-it OR site:huggingface.co/google/gemma-4-E2B-it"
+    },
+    {
+      "title": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct/raw/main/README.md",
+      "query": "site:huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+[
+  {
+    "theme": "Overall Sub-2B Agentic & Coding Leader (Open Weights, Non-OSI License)",
+    "summary": "LiquidAI/LFM3-1.7B (1.73B total params, 256K context, tri-hybrid conv+SWA+attention) dominates sub-2B agentic and coding benchmarks (BFCL v4 71.39, ToolSandbox 80.36, SWE-bench Verified 43.40%, LiveCodeBench v6 73.46%, IFEval 96.66%), though under LFM Open License v1.0 (free <$10M revenue; commercial license required above) and vendor-reported pending broader third-party coding replication.",
+    "models": [
+      "LiquidAI/LFM3-1.7B",
+      "LiquidAI/LFM2.5-1.2B-Instruct",
+      "LiquidAI/LFM2-1.2B-Tool"
+    ]
+  },
+  {
+    "theme": "Strictly OSI-Open-Source (Apache 2.0) Sub-2B Contenders",
+    "summary": "When Apache 2.0 / MIT licensing without revenue caps is required, ibm-granite/granite-4.0-1b (1.6B, HumanEval 74%, BFCL v3 54.82%), ibm-granite/granite-4.0-h-1b (1.5B hybrid Mamba2, HumanEval 73%, MBPP 69%, 128K ctx), Qwen/Qwen3-1.7B (1.7B, dual thinking mode, 32K ctx, BFCL v3 46.30%), Qwen/Qwen2.5-Coder-1.5B-Instruct (1.54B, HumanEval 70.7%, HumanEval+ 66.5%), and openbmb/MiniCPM5-1B (1.08B, 131K ctx, LiveCodeBench v6 33.5%) lead different niches.",
+    "models": [
+      "ibm-granite/granite-4.0-1b",
+      "ibm-granite/granite-4.0-h-1b",
+      "Qwen/Qwen3-1.7B",
+      "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "openbmb/MiniCPM5-1B",
+      "prism-ml/Bonsai-1.7B",
+      "HuggingFaceTB/SmolLM2-1.7B-Instruct"
+    ]
+  },
+  {
+    "theme": "Parameter-Boundary Disqualifications (>2B Total Marketing Traps)",
+    "summary": "Several widely cited '2B' models exceed 2.0B total parameters: openbmb/MiniCPM5-2B (2.52B total, 1.98B non-embedding, Apache 2.0), Qwen/Qwen3.5-2B (~2.27B total with vision encoder, Apache 2.0), and google/gemma-4-E2B-it (5.1B total, 2.3B effective via PLE, Apache 2.0).",
+    "models": [
+      "openbmb/MiniCPM5-2B",
+      "Qwen/Qwen3.5-2B",
+      "google/gemma-4-E2B-it"
+    ]
+  },
+  {
+    "theme": "Specialized Function-Calling & Edge Coding Architectures",
+    "summary": "Hybrid SSM/convolution+attention architectures (LFM3, Granite 4.0 H, Falcon-H1-1.5B-Deep) and 1-bit quantization-aware models (PrismML Bonsai-1.7B at 0.25 GB) enable long-context (128K-256K) tool calling and fast local decode on laptops and phones.",
+    "models": [
+      "tiiuae/Falcon-H1-1.5B-Deep-Instruct",
+      "infly/OpenCoder-1.5B-Instruct",
+      "katanemo/Arch-Function-1.5B",
+      "facebook/MobileLLM-R1-950M"
+    ]
+  }
+]

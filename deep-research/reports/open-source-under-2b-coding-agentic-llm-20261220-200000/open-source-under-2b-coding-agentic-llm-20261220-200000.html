@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Most Capable Open-Source Models Under 2B Parameters (Coding &amp; Agentic, Dec 2026)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1.25rem 4rem;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+  }
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+  h1, h2, h3 {
+    color: #f0f6fc;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.35rem;
+    margin-top: 2rem;
+  }
+  h1 { font-size: 1.85rem; color: var(--accent); }
+  h2 { font-size: 1.35rem; color: var(--green); }
+  h3 { font-size: 1.1rem; border-bottom: none; color: var(--accent); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  blockquote {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--green);
+    background: var(--surface);
+    border-radius: 0 6px 6px 0;
+  }
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.12rem 0.35rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+  }
+  pre code { border: none; padding: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 0.92rem;
+    display: block;
+    overflow-x: auto;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.55rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  tr:nth-child(even) td {
+    background: rgba(22, 27, 34, 0.55);
+  }
+  hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 1.75rem 0;
+  }
+  ul, ol { padding-left: 1.5rem; }
+  li { margin: 0.35rem 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Most Capable Open-Source Models Under 2B Parameters for Coding and Agentic Workloads (Dec 2026)</h1>
+<p><strong>Research date:</strong> 20 December 2026 · <strong>Sources:</strong> 61 primary model cards, technical blogs, and independent benchmark pages collected via serialized deep-research fetch (<code>pages.json</code>).</p>
+<hr />
+<h2>Executive Summary &amp; Verdict</h2>
+<p>Evaluating "open source under 2B parameters" in late 2026 requires separating <strong>two strict boundary definitions</strong>—<strong>open-weights vs. OSI-approved open source (Apache 2.0 / MIT)</strong> and <strong>total parameters vs. non-embedding/effective parameters</strong>—because several popular "2B" models actually exceed 2.0B total weights:</p>
+<ol>
+<li><strong>Overall Capability Leader (Open Weights, Strictly &lt; 2.0B Total): <a href="https://huggingface.co/LiquidAI/LFM3-1.7B"><code>LiquidAI/LFM3-1.7B</code></a></strong> (<strong>1.73B total parameters</strong>, 256K context, tri-hybrid architecture, ~1 GB at 4-bit).</li>
+<li><strong>Why it wins:</strong> Post-trained explicitly inside real agent harnesses (<code>Hermes Agent</code>, <code>Pi</code>, <code>OpenClaw</code>) with multi-domain on-policy distillation (MOPD) and agentic RL, plus deferred <code>search_tools</code> support for large tool catalogs.</li>
+<li><strong>Published scores (<code>VENDOR-REPORTED</code>):</strong> <strong>BFCL v4 <code>71.39</code></strong>, <strong>ToolSandbox <code>80.36</code></strong>, <strong>&tau;&sup3;-bench <code>68.01</code></strong>, <strong>SWE-bench Verified <code>43.40%</code></strong> (OpenCode harness, up to 250 turns), <strong>Terminal-Bench 2.1 <code>12.92%</code></strong>, <strong>LiveCodeBench v6 <code>73.46%</code></strong>, <strong>IFEval <code>96.66%</code></strong>.</li>
+<li><strong>Independent &amp; real-world evidence (<code>PARTIAL / MIXED</code>):</strong> MacPaw's 65-task macOS agent evaluation reported <strong>64% task success</strong> vs. <code>Qwen3.5-2B</code>'s 48% (using 58% fewer tokens and &lt;1% stuck rate vs. 15%). However, BenchLM and LLMBenchmark note <strong>0 independent BFCL/SWE-bench replications</strong> as of Dec 2026, and Artificial Analysis recorded <code>0.0%</code> on FrontierCode 2.0 and Terminal-Bench 4.0.</li>
+<li><strong>License caveat:</strong> Uses <strong>LFM Open License v1.0</strong> (not OSI-approved: free for research, non-profits, and commercial entities under <strong>$10M annual revenue</strong>; paid license required at or above $10M).</li>
+<li><strong>Best Strictly OSI-Open-Source (&lt; 2.0B Total, Apache 2.0): Split by Workload</strong></li>
+<li><strong>Best Apache-2.0 Coding + Tool-Calling All-Rounder:</strong> <strong><a href="https://huggingface.co/ibm-granite/granite-4.0-1b"><code>ibm-granite/granite-4.0-1b</code></a></strong> (<strong>1.6B total</strong>, 128K context, Apache 2.0) — <strong>HumanEval <code>74%</code></strong>, <strong>HumanEval+ <code>69%</code></strong>, <strong>BigCodeBench <code>30.18%</code></strong>, <strong>BFCL v3 <code>54.82%</code></strong>, native FIM + OpenAI-schema tool calling. Its Mamba-2 hybrid sibling <strong><a href="https://huggingface.co/ibm-granite/granite-4.0-h-1b"><code>ibm-granite/granite-4.0-h-1b</code></a></strong> (<strong>1.5B</strong>, Apache 2.0) trades slight BFCL/HumanEval points (<strong><code>50.21%</code></strong> / <strong><code>73%</code></strong>) for higher <strong>MBPP (<code>69%</code>)</strong> / <strong>MBPP+ (<code>60%</code>)</strong> and faster long-context throughput.</li>
+<li><strong>Best Apache-2.0 Hybrid-Thinking &amp; Ecosystem Integration:</strong> <strong><a href="https://huggingface.co/Qwen/Qwen3-1.7B"><code>Qwen/Qwen3-1.7B</code></a></strong> (<strong>1.7B total / 1.4B non-embedding</strong>, 32K context, Apache 2.0) — <strong>HumanEval <code>67.68%</code></strong>, <strong>BFCL v3 <code>46.30%</code></strong> (Liquid eval) / <strong><code>28.41%</code></strong> (official FC), strong Qwen-Agent / MCP / vLLM / SGLang tooling.</li>
+<li><strong>Best Apache-2.0 Pure Single-Function Code Completion:</strong> <strong><a href="https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct"><code>Qwen/Qwen2.5-Coder-1.5B-Instruct</code></a></strong> (<strong>1.54B total / 1.31B non-embedding</strong>, 32K context, Apache 2.0) — <strong>HumanEval <code>70.7%</code></strong>, <strong>HumanEval+ <code>66.5%</code></strong>, <strong>MBPP <code>69.2%</code></strong>, <strong>MBPP+ <code>59.4%</code></strong>, 8-language average <code>56.7%</code>, though weaker on competitive algorithmic problems (LiveCodeBench <code>~6.1%–6.8%</code>) and lacks modern agentic RL.</li>
+<li><strong>Best Ultra-Compact (~1B) Long-Context Apache-2.0 Model:</strong> <strong><a href="https://huggingface.co/openbmb/MiniCPM5-1B"><code>openbmb/MiniCPM5-1B</code></a></strong> (<strong>1.08B total / 680M non-embedding</strong>, 131K context, Apache 2.0, standard <code>LlamaForCausalLM</code>) — <strong>LiveCodeBench v6 <code>33.5%</code></strong>, <strong>BFCL <code>25.1%</code></strong>.</li>
+<li><strong>Best Ultra-Low-Memory (0.25 GB) Apache-2.0 Tool Caller:</strong> <strong><a href="https://huggingface.co/prism-ml/Bonsai-1.7B-gguf"><code>prism-ml/Bonsai-1.7B</code></a></strong> (<strong>1.7B, Q1_0 1-bit GGUF</strong>, Apache 2.0) — independent Apple Silicon M4 benchmark scored <strong>BFCL <code>55.3%</code></strong> and <strong>NexusRaven <code>54.2%</code></strong> at <strong>0.4s/query</strong> (requires PrismML <code>llama.cpp</code> fork or MLX).</li>
+<li><strong>Parameter-Boundary Disqualifications (&gt; 2.0B Total Marketing Traps):</strong></li>
+<li><strong><a href="https://huggingface.co/openbmb/MiniCPM5-2B"><code>openbmb/MiniCPM5-2B</code></a></strong> (<strong>2.52B total</strong>, <strong>1.98B non-embedding</strong>, Apache 2.0): Strictly exceeds 2.0B total parameters, though under 2.0B non-embedding. If your constraint is <code>&lt; 2B non-embedding</code>, it is a standout Apache-2.0 alternative (<strong>BFCL v4 <code>66.6%</code></strong>, <strong>LiveCodeBench v6 <code>69.1%</code></strong>, <strong>SWE-bench Verified <code>46.4%</code></strong>).</li>
+<li><strong><a href="https://huggingface.co/Qwen/Qwen3.5-2B"><code>Qwen/Qwen3.5-2B</code></a></strong> (<strong>~2.27B total</strong> including vision encoder, Apache 2.0): Exceeds 2.0B total; scores <strong>BFCL v4 <code>43.6%</code></strong>, <strong>TAU2-Bench <code>48.8%</code></strong>, <strong>LiveCodeBench v6 <code>20.2%</code></strong>, <strong>SWE-bench Verified <code>5.0%</code></strong> (per OpenBMB eval), and its card explicitly warns of thinking loops.</li>
+<li><strong><a href="https://huggingface.co/google/gemma-4-E2B-it"><code>google/gemma-4-E2B-it</code></a></strong> (<strong>5.1B total</strong> / <strong>2.3B effective</strong> via Per-Layer Embeddings, Apache 2.0): Disqualified on both total and active/effective parameter counts (<strong>LiveCodeBench v6 <code>44.0%</code></strong>, <strong>Tau2 <code>24.5%</code></strong>).</li>
+</ol>
+<hr />
+<h2>Master Comparison Table: Verified Sub-2B Models (&lt; 2.0B Total Parameters)</h2>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Total Params</th>
+<th>Architecture</th>
+<th>Context</th>
+<th>License (OSI?)</th>
+<th>Coding Highlights</th>
+<th>Agentic / Tool Highlights</th>
+<th>Evidence Tier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>LiquidAI/LFM3-1.7B</code></strong></td>
+<td><strong>1.73B</strong></td>
+<td>Tri-hybrid (13 conv, 5 SWA, 6 global attn)</td>
+<td>256K</td>
+<td>LFM Open v1.0 (<strong>No</strong>: &lt;$10M rev free)</td>
+<td><strong>LCB v6 <code>73.46%</code></strong>, SWE-Verified <strong><code>43.40%</code></strong>, Terminal-Bench 2.1 <strong><code>12.92%</code></strong></td>
+<td><strong>BFCL v4 <code>71.39</code></strong>, ToolSandbox <strong><code>80.36</code></strong>, MacPaw macOS <strong><code>64%</code></strong></td>
+<td>Vendor-reported + MacPaw; 0 indie BFCL/SWE runs</td>
+</tr>
+<tr>
+<td><strong><code>ibm-granite/granite-4.0-1b</code></strong></td>
+<td><strong>1.6B</strong></td>
+<td>Dense Transformer (GQA, RoPE)</td>
+<td>128K</td>
+<td>Apache 2.0 (<strong>Yes</strong>)</td>
+<td><strong>HumanEval <code>74%</code></strong>, HE+ <strong><code>69%</code></strong>, BigCodeBench <strong><code>30.18%</code></strong>, FIM</td>
+<td><strong>BFCL v3 <code>54.82</code></strong>, IFEval <strong><code>77.38%</code></strong></td>
+<td>Official IBM eval</td>
+</tr>
+<tr>
+<td><strong><code>ibm-granite/granite-4.0-h-1b</code></strong></td>
+<td><strong>1.5B</strong></td>
+<td>Hybrid (36 Mamba-2 + 4 attn)</td>
+<td>128K</td>
+<td>Apache 2.0 (<strong>Yes</strong>)</td>
+<td><strong>HumanEval <code>73%</code></strong>, HE+ <strong><code>68%</code></strong>, <strong>MBPP <code>69%</code></strong>, MBPP+ <strong><code>60%</code></strong>, FIM</td>
+<td><strong>BFCL v3 <code>50.21</code></strong>, IFEval <strong><code>78.53%</code></strong></td>
+<td>Official IBM eval</td>
+</tr>
+<tr>
+<td><strong><code>Qwen/Qwen3-1.7B</code></strong></td>
+<td><strong>1.7B</strong> (1.4B non-emb)</td>
+<td>Dense Transformer (Think / No-Think)</td>
+<td>32K</td>
+<td>Apache 2.0 (<strong>Yes</strong>)</td>
+<td>HumanEval <strong><code>67.68%</code></strong>, HE+ <strong><code>60.96%</code></strong>, LCB <strong><code>14.87%</code></strong> (up to ~31% thinking)</td>
+<td>BFCL v3 <strong><code>46.30</code></strong> (Liquid eval) / <strong><code>28.41%</code></strong> (FC)</td>
+<td>Official + cross-vendor evals</td>
+</tr>
+<tr>
+<td><strong><code>tiiuae/Falcon-H1-1.5B-Deep-Instruct</code></strong></td>
+<td><strong>~1.55B</strong></td>
+<td>Hybrid (Parallel Attention + Mamba-2)</td>
+<td>256K</td>
+<td>Falcon-LLM License (<strong>No</strong>: custom terms)</td>
+<td><strong>HumanEval <code>73.78%</code></strong>, HE+ <strong><code>68.9%</code></strong>, <strong>LCB <code>23.87%</code></strong>, CRUXEval <strong><code>52.32%</code></strong></td>
+<td>IFEval <strong><code>83.5%</code></strong>, MT-Bench <strong><code>8.53</code></strong> (no BFCL score published)</td>
+<td>Official TII eval</td>
+</tr>
+<tr>
+<td><strong><code>Qwen/Qwen2.5-Coder-1.5B-Instruct</code></strong></td>
+<td><strong>1.54B</strong> (1.31B non-emb)</td>
+<td>Dense Transformer (Code-specialized)</td>
+<td>32K</td>
+<td>Apache 2.0 (<strong>Yes</strong>)</td>
+<td><strong>HumanEval <code>70.7%</code></strong>, HE+ <strong><code>66.5%</code></strong>, <strong>MBPP <code>69.2%</code></strong>, LCB <strong><code>~6.1%–6.8%</code></strong></td>
+<td>General coding / FIM focus; minimal native agentic RL</td>
+<td>Official Qwen2.5-Coder paper</td>
+</tr>
+<tr>
+<td><strong><code>infly/OpenCoder-1.5B-Instruct</code></strong></td>
+<td><strong>1.5B</strong></td>
+<td>Dense Transformer (Code-specialized)</td>
+<td>4K</td>
+<td><code>inf</code> License (<strong>No</strong>: permissive custom)</td>
+<td><strong>HumanEval <code>72.5%</code></strong>, HE+ <strong><code>67.7%</code></strong>, <strong>BigCodeBench <code>33.3%</code></strong>, LCB <strong><code>12.8%</code></strong></td>
+<td>Code generation only; 4K context limits agent loops</td>
+<td>Official OpenCoder paper</td>
+</tr>
+<tr>
+<td><strong><code>katanemo/Arch-Function-1.5B</code></strong></td>
+<td><strong>1.5B</strong></td>
+<td>Fine-tuned from Qwen2.5-Coder-1.5B</td>
+<td>32K</td>
+<td>Katanemo Research (<strong>No</strong>: non-commercial)</td>
+<td>Inherits Qwen2.5-Coder-1.5B base</td>
+<td><strong>BFCL <code>56.20%</code></strong> (Oct 2024 board; Multi-turn <code>15.88%</code>)</td>
+<td>Official Katanemo eval</td>
+</tr>
+<tr>
+<td><strong><code>prism-ml/Bonsai-1.7B</code></strong></td>
+<td><strong>1.7B</strong> (0.25 GB Q1_0)</td>
+<td>1-bit / 1.58-bit Qwen3-1.7B arch</td>
+<td>32K–64K</td>
+<td>Apache 2.0 (<strong>Yes</strong>)</td>
+<td>Lightweight local coding / reasoning</td>
+<td><strong>BFCL <code>55.3%</code></strong>, <strong>NexusRaven <code>54.2%</code></strong> (0.4s/query on M4)</td>
+<td>Independent Mac Mini M4 bench (<code>Manojb</code>)</td>
+</tr>
+<tr>
+<td><strong><code>openbmb/MiniCPM5-1B</code></strong></td>
+<td><strong>1.08B</strong> (680M non-emb)</td>
+<td>Dense <code>LlamaForCausalLM</code> (Think/No-Think)</td>
+<td>131K</td>
+<td>Apache 2.0 (<strong>Yes</strong>)</td>
+<td><strong>LCB v6 <code>33.5%</code></strong>, HumanEval+ <strong><code>78.7%</code></strong> (variant/reported)</td>
+<td><strong>BFCL <code>25.1%</code></strong>, SGLang <code>minicpm5</code> XML parser</td>
+<td>Official + <code>eval.cards</code></td>
+</tr>
+<tr>
+<td><strong><code>LiquidAI/LFM2.5-1.2B-Instruct</code></strong></td>
+<td><strong>1.17B</strong></td>
+<td>Hybrid (10 conv + 6 GQA)</td>
+<td>32K</td>
+<td>LFM Open v1.0 (<strong>No</strong>: &lt;$10M rev free)</td>
+<td>Explicitly <strong>not recommended for programming</strong></td>
+<td><strong>BFCL v3 <code>49.12</code></strong>, IFEval <strong><code>86.23%</code></strong>, IFBench <strong><code>47.33%</code></strong></td>
+<td>Official Liquid card</td>
+</tr>
+<tr>
+<td><strong><code>HuggingFaceTB/SmolLM2-1.7B-Instruct</code></strong></td>
+<td><strong>1.7B</strong></td>
+<td>Dense Transformer</td>
+<td>8K</td>
+<td>Apache 2.0 (<strong>Yes</strong>)</td>
+<td>Older baseline (trails Qwen2.5-Coder &amp; Granite 4.0)</td>
+<td><strong>BFCL <code>27%</code></strong>, IFEval <strong><code>56.7%</code></strong></td>
+<td>Official HF card</td>
+</tr>
+<tr>
+<td><strong><code>facebook/MobileLLM-R1-950M</code></strong></td>
+<td><strong>0.95B</strong></td>
+<td>Compact CoT Reasoning Decoder</td>
+<td>—</td>
+<td>FAIR Noncommercial (<strong>No</strong>: research-only)</td>
+<td><strong>LCB v6 <code>19.9%</code></strong></td>
+<td>Reasoning-focused; not an agentic tool-caller</td>
+<td>Official Meta / community eval</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Deep Dive: Architectures, Benchmarks &amp; Agentic Trade-Offs</h2>
+<h3>1. LiquidAI <code>LFM3-1.7B</code> — The Tri-Hybrid Agentic Breakthrough (With Verification Caveats)</h3>
+<p>Released on <strong>October 27, 2026</strong>, <a href="https://huggingface.co/LiquidAI/LFM3-1.7B"><code>LiquidAI/LFM3-1.7B</code></a> is the only strictly sub-2B model post-trained end-to-end inside modern agentic harnesses (<strong>Hermes Agent</strong>, <strong>Pi</strong>, <strong>OpenClaw</strong>).</p>
+<ul>
+<li><strong>Architecture (<code>config.json</code>-verified):</strong> 24 layers alternating <strong>13 gated short convolutions</strong> (kernel size 7), <strong>5 sliding-window attention</strong> layers (256-token window), and <strong>6 global attention</strong> layers (262,144-token context), using head-wise gated attention, partial RoPE, and sandwich normalization. Because convolutions dominate decode and keep rolling state tiny (~24 KB/layer in BF16), a full <strong>128K context requires only 1.6 GB of KV cache</strong> (vs. 4.3 GB for <code>Qwen3.5-4B</code> and 5.6 GB for <code>MiniCPM5-2B</code>).</li>
+<li><strong>Training &amp; Agentic Tooling:</strong> Pre-trained on 22T tokens (3.5T agentic/tool-call mid-training) followed by 1.75T SFT, mixed RL with length penalties, <strong>Multi-domain On-Policy Distillation (MOPD)</strong> from six specialist RL teachers (code, math, tool use, long context, agentic, enterprise), and <strong>Agentic RL</strong>. It uses XML-style tool calls and supports <strong>deferred tool loading (<code>defer_loading=True</code> + <code>search_tools</code>)</strong>, enabling a 1.7B model to navigate thousands of tool schemas without blowing its prompt budget.</li>
+<li><strong>What to trust vs. verify:</strong> Liquid AI's model card reports <code>71.39</code> on BFCL v4, <code>80.36</code> on ToolSandbox, <code>43.40%</code> on SWE-bench Verified (OpenCode, 250 turns), and <code>73.46%</code> on LiveCodeBench v6. While MacPaw's external 65-task macOS evaluation (<code>64%</code> vs. <code>Qwen3.5-2B</code>'s <code>48%</code>, 58% fewer tokens) corroborates strong practical tool execution, <strong>BenchLM (Dec 13, 2026) and LLMBenchmark confirm zero independent third-party BFCL or SWE-bench runs yet</strong>, and Artificial Analysis recorded <code>0.0%</code> on harder zero-scaffold coding suites (<code>FrontierCode 2.0</code>, <code>Terminal-Bench 4.0</code>). Furthermore, Liquid's own README cautions: <em>"It is not recommended for agentic coding or complex multi-step reasoning due to its small size"</em>—meaning it excels at bounded harness tasks and tool routing, not open-ended multi-file architecture work.</li>
+</ul>
+<h3>2. Strictly OSI-Open-Source Leaders (Apache 2.0)</h3>
+<p>If your organization requires <strong>OSI-compliant Apache 2.0</strong> weights without Liquid AI's $10M revenue cap:</p>
+<ul>
+<li><strong>IBM <code>Granite 4.0 Nano</code> (<code>granite-4.0-1b</code> at 1.6B &amp; <code>granite-4.0-h-1b</code> at 1.5B):</strong> Released Oct 28, 2025 under <strong>Apache 2.0</strong>, both support <strong>128K context</strong>, <strong>Fill-in-the-Middle (FIM)</strong> code completion, and OpenAI-schema tool calling. In IBM's evaluation suite, <code>granite-4.0-1b</code> leads Apache-2.0 sub-2B peers on <strong>HumanEval (<code>74%</code>)</strong>, <strong>HumanEval+ (<code>69%</code>)</strong>, and <strong>BFCL v3 (<code>54.82%</code>)</strong>, while the Mamba-2 hybrid <code>granite-4.0-h-1b</code> leads on <strong>MBPP (<code>69%</code>)</strong> and <strong>MBPP+ (<code>60%</code>)</strong> with lower long-context memory overhead.</li>
+<li><strong>Alibaba <code>Qwen3-1.7B</code> (1.7B total / 1.4B non-emb, Apache 2.0):</strong> Offers seamless <code>enable_thinking</code> switching, 32K context, and unmatched inference ecosystem maturity (<code>Qwen-Agent</code>, <code>vLLM</code>, <code>SGLang</code>, <code>Ollama</code>, <code>llama.cpp</code>). Baseline BFCL v3 sits at <code>46.30</code> (Liquid eval) / <code>28.41%</code> (official FC), while community RL/SFT fine-tunes push function-calling accuracy substantially higher.</li>
+<li><strong>Alibaba <code>Qwen2.5-Coder-1.5B-Instruct</code> (1.54B total, Apache 2.0):</strong> Still the cleanest Apache-2.0 choice for <strong>pure single-function code generation, FIM IDE autocomplete, and multilingual syntax</strong> (<code>70.7%</code> HumanEval, <code>66.5%</code> HumanEval+, <code>56.7%</code> across 8 languages), though weak at competitive algorithmic reasoning (<code>~6.1%–6.8%</code> LiveCodeBench) and multi-turn agent loops.</li>
+<li><strong>OpenBMB <code>MiniCPM5-1B</code> (1.08B total / 680M non-emb, Apache 2.0):</strong> Uses standard <code>LlamaForCausalLM</code> (zero custom kernels), supports <strong>131K context</strong> and hybrid Think/No-Think mode, and natively integrates with SGLang's <code>minicpm5</code> XML tool parser. Its <code>33.5%</code> LiveCodeBench v6 score is strong for a true ~1B model, though its <code>25.1%</code> BFCL score trails <code>LFM3-1.7B</code> and <code>Granite 4.0-1B</code>.</li>
+<li><strong>PrismML <code>Bonsai-1.7B</code> (1.7B, Q1_0 1-bit GGUF, Apache 2.0):</strong> Built on the Qwen3-1.7B architecture with 1-bit quantization-aware training. In <code>Manojb/small-llm-tool-use-bench</code> on an Apple M4 Mac Mini, it achieved <strong><code>55.3%</code> on BFCL</strong> and <strong><code>54.2%</code> on NexusRaven</strong> in <strong>0.25 GB RAM</strong> at <strong>0.4s/query</strong>—demonstrating that format-compliant tool calling survives extreme 1-bit compression, provided you use PrismML's <code>llama.cpp</code> fork or MLX.</li>
+</ul>
+<h3>3. Borderline "&gt; 2B Total" Models Frequently Confused as Sub-2B</h3>
+<p>When strict parameter limits matter (hardware RAM, licensing/competition rules, or edge memory budgets), watch out for three models marketed in the "2B" tier that actually exceed <strong>2.0B total parameters</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Marketed As</th>
+<th>Actual Total Params</th>
+<th>Non-Emb / Active Params</th>
+<th>License</th>
+<th>Key Coding &amp; Agentic Scores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>openbmb/MiniCPM5-2B</code></strong></td>
+<td>"2B"</td>
+<td><strong>2,516,756,480 (2.52B)</strong></td>
+<td>1.98B non-embedding</td>
+<td>Apache 2.0</td>
+<td><strong>BFCL v4 <code>66.6%</code></strong>, <strong>LiveCodeBench v6 <code>69.1%</code></strong>, <strong>SWE-bench Verified <code>46.4%</code></strong>, Terminal-Bench v2.1 <code>8.6%</code>, &tau;&sup2;-Telecom <code>97.1%</code></td>
+</tr>
+<tr>
+<td><strong><code>Qwen/Qwen3.5-2B</code></strong></td>
+<td>"2B"</td>
+<td><strong>~2.27B</strong> (incl. vision encoder)</td>
+<td>~2B class</td>
+<td>Apache 2.0</td>
+<td><strong>BFCL v4 <code>43.6%</code></strong>, TAU2-Bench <code>48.8%</code>, LiveCodeBench v6 <code>20.2%</code>, SWE-bench Verified <code>5.0%</code> (OpenBMB eval); thinking-loop caveat</td>
+</tr>
+<tr>
+<td><strong><code>google/gemma-4-E2B-it</code></strong></td>
+<td>"E2B"</td>
+<td><strong>5.1B</strong> (with PLE embeddings)</td>
+<td><strong>2.3B effective</strong></td>
+<td>Apache 2.0</td>
+<td><strong>LiveCodeBench v6 <code>44.0%</code></strong>, Tau2 <code>24.5%</code>, Codeforces ELO <code>633</code>; BFCL <code>62.0%</code> / NexusRaven <code>47.9%</code> (M4 Q4_K_M eval)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Practical takeaway:</strong> If your threshold is <strong>1.98B non-embedding</strong> (or ~1.5 GB Q4_K_M memory) rather than 2.0B total weights, <strong><code>openbmb/MiniCPM5-2B</code></strong> (Apache 2.0, standard <code>LlamaForCausalLM</code>, 131K context) dramatically outperforms <code>Qwen3.5-2B</code> and <code>Gemma-4-E2B-it</code> on coding and agentic benchmarks.</p>
+</blockquote>
+<hr />
+<h2>Practical Deployment Recommendations</h2>
+<ol>
+<li><strong>Local Mac / Mobile / Startup (&lt; $10M revenue) Agent &amp; Coding Harness:</strong> Choose <strong><code>LiquidAI/LFM3-1.7B</code></strong> (GGUF <code>Q4_0</code>/<code>Q4_K_M</code> or MLX 4-bit, ~1 GB RAM). Use <code>temperature=0.1, top_k=50, repetition_penalty=1.1</code>, enable XML tool parsing (<code>vLLM</code>/<code>SGLang</code>/<code>llama.cpp</code> with its chat template), and use deferred <code>search_tools</code> when exposing large MCP/API catalogs.</li>
+<li><strong>Enterprise / Uncapped Commercial / Strict Apache-2.0 Agent + Code:</strong> Choose <strong><code>ibm-granite/granite-4.0-1b</code></strong> (1.6B, best Apache-2.0 BFCL v3 + HumanEval) or <strong><code>ibm-granite/granite-4.0-h-1b</code></strong> (1.5B, if you need Mamba-2 speed at 128K context), or <strong><code>Qwen/Qwen3-1.7B</code></strong> if you rely heavily on <code>Qwen-Agent</code> / MLX / Ollama ecosystems and plan task-specific SFT/LoRA.</li>
+<li><strong>Pure Local IDE Autocomplete / FIM (&lt; 2B, Apache 2.0):</strong> Choose <strong><code>Qwen/Qwen2.5-Coder-1.5B-Instruct</code></strong> (or <code>granite-4.0-h-1b</code> for 128K repo-level FIM).</li>
+<li><strong>Hard Reality Check for Sub-2B Coding Agents:</strong> Independent evaluations (<code>Manojb</code>, Artificial Analysis, Liquid AI's own card) confirm that while sub-2B models now handle <strong>structured function calling, CLI routing, and single-function code generation</strong> reliably when paired with strict schemas and tool parsers, they still hit sharp ceilings on complex API semantics (NexusRaven) and unassisted repository-scale software engineering compared with 4B–32B models.</li>
+</ol>
+<hr />
+<h2>References (Primary Sources)</h2>
+<ol>
+<li><a href="https://huggingface.co/LiquidAI/LFM3-1.7B">LiquidAI/LFM3-1.7B Model Card (Hugging Face)</a></li>
+<li><a href="https://www.liquid.ai/blog/lfm3">Introducing LFM3: Every Modality for Specialized Intelligence (Liquid AI Blog, Oct 27, 2026)</a></li>
+<li><a href="https://local-ai-zone.github.io/blog/lfm3-deep-dive.html">LFM3: Technical Deep Dive into Liquid AI's Tri-Hybrid Multimodal Family (Local AI Zone)</a></li>
+<li><a href="https://benchlm.ai/models/lfm3-1-7b">LFM3-1.7B Benchmarks &amp; Speed (BenchLM, Dec 13, 2026)</a></li>
+<li><a href="https://llmbenchmark.ai/models/liquid-lfm-3-1-7b">LFM3-1.7B Benchmarks, Pricing &amp; Specs (LLMBenchmark, Dec 2026)</a></li>
+<li><a href="https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct">LiquidAI/LFM2.5-1.2B-Instruct Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/LiquidAI/LFM2-1.2B-Tool">LiquidAI/LFM2-1.2B-Tool Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/ibm-granite/granite-4.0-1b">ibm-granite/granite-4.0-1b Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/ibm-granite/granite-4.0-h-1b">ibm-granite/granite-4.0-h-1b Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3-1.7B">Qwen/Qwen3-1.7B Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct">Qwen/Qwen2.5-Coder-1.5B-Instruct Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3.5-2B">Qwen/Qwen3.5-2B Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3.5-0.8B">Qwen/Qwen3.5-0.8B Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/openbmb/MiniCPM5-1B">openbmb/MiniCPM5-1B Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/openbmb/MiniCPM5-2B">openbmb/MiniCPM5-2B Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/tiiuae/Falcon-H1-1.5B-Deep-Instruct">tiiuae/Falcon-H1-1.5B-Deep-Instruct Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/infly/OpenCoder-1.5B-Instruct">infly/OpenCoder-1.5B-Instruct Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/katanemo/Arch-Function-1.5B">katanemo/Arch-Function-1.5B Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/google/gemma-4-E2B-it">google/gemma-4-E2B-it Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct">HuggingFaceTB/SmolLM2-1.7B-Instruct Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/Manojb/small-llm-tool-use-bench">Manojb/small-llm-tool-use-bench (Apple Silicon M4 Benchmark)</a></li>
+<li><a href="https://huggingface.co/prism-ml/Bonsai-1.7B-gguf">prism-ml/Bonsai-1.7B-gguf Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/facebook/MobileLLM-R1-950M">facebook/MobileLLM-R1-950M Model Card (Hugging Face)</a></li>
+<li><a href="https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026">State of Open Source on Hugging Face: Fall 2026 (Nov 30, 2026)</a></li>
+<li><a href="https://huggingface.co/LiquidAI/LFM3-1.7B/discussions/6">LiquidAI/LFM3-1.7B Evaluation Results PR (Hugging Face Discussions #6)</a></li>
+</ol>
+</main>
+</body>
+</html>
