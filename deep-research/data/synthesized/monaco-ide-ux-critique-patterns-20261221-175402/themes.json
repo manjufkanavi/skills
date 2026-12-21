@@ -1,0 +1,25 @@
+{
+ "themes": {
+  "cognitive_load": [
+   "working memory <=4 items",
+   "progressive disclosure",
+   "extraneous load elimination"
+  ],
+  "cloud_ide_patterns": [
+   "standardized entrypoint",
+   "fast first run",
+   "single visible progress",
+   "keyboard-first"
+  ],
+  "pipeline_review": [
+   "HCP Terraform Confirm&Apply at plan bottom",
+   "stage vocabulary queued/spinner/check/x",
+   "run timeline with actor badging"
+  ],
+  "destructive_actions": [
+   "friction scales with blast radius",
+   "type-to-confirm only catastrophic",
+   "verb-labelled buttons"
+  ]
+ }
+}

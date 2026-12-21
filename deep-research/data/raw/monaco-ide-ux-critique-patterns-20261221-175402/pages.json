@@ -1,0 +1,50 @@
+{
+ "title": "Modern cloud-IDE + deployment-pipeline UX patterns (feeds IaCGenie Monaco page critique)",
+ "timestamp": "20261221-175402",
+ "pages": [
+  {
+   "title": "developer-first-ide-platform",
+   "url": "https://beefed.ai/en/developer-first-ide-platform"
+  },
+  {
+   "title": "2602.22020v1",
+   "url": "https://arxiv.org/pdf/2602.22020v1"
+  },
+  {
+   "title": "cognitive-load-in-ux-design",
+   "url": "https://think.design/blog/cognitive-load-in-ux-design"
+  },
+  {
+   "title": "critique-rubric.md",
+   "url": "https://github.com/pbakaus/impeccable/blob/main/.claude/skills/impeccable/reference/critique-rubric.md"
+  },
+  {
+   "title": "ui",
+   "url": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/run/ui"
+  },
+  {
+   "title": "a-terraform-cloud-ux-journey-building-workflows",
+   "url": "https://www.hashicorp.com/en/resources/a-terraform-cloud-ux-journey-building-workflows"
+  },
+  {
+   "title": "states",
+   "url": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/run/states"
+  },
+  {
+   "title": "destructive-action-modal",
+   "url": "https://vercel.com/geist/destructive-action-modal"
+  },
+  {
+   "title": "destructive-actions",
+   "url": "https://design.gitlab.com/patterns/destructive-actions"
+  },
+  {
+   "title": "web-interface-guidelines",
+   "url": "https://github.com/vercel-labs/web-interface-guidelines"
+  },
+  {
+   "title": "",
+   "url": "https://www.netlify.com/changelog/2026-04-06-deploy-logs-streaming-is-now-faster/"
+  }
+ ]
+}
