@@ -1,0 +1,18 @@
+{
+  "topic": "benchmark-leading-sub5b-domain-models",
+  "collected_at": "2026-12-22T11:05:00+05:30",
+  "method": "Benchmark-evidence pass: 12 targeted searches verifying head-to-head numbers per domain (VLoc Bench, BFCL v3, MATH/GSM8K tech reports, Spider FLEX re-eval, CVPR Florence-2 tables, OmniDocBench, Open ASR Leaderboard, MedGemma model card + independent audit); adoption figures from prior HF API scan (2026-12-22)",
+  "pages": [
+    {"title": "Antares technical report (VLoc Bench table)", "url": "https://cisco-foundation-ai.github.io/antares/technical-report.pdf"},
+    {"title": "Antares-1B model card", "url": "https://huggingface.co/fdtn-ai/antares-1b"},
+    {"title": "APIGen-MT / xLAM paper (BFCL v3 + tau-bench tables)", "url": "https://arxiv.org/html/2504.03601"},
+    {"title": "Qwen2.5-Math technical report", "url": "https://arxiv.org/html/2409.12122"},
+    {"title": "CodeS SIGMOD paper + FLEX re-evaluation (NAACL 2025)", "url": "https://aclanthology.org/2025.naacl-long.228.pdf"},
+    {"title": "Florence-2 CVPR 2024 paper (zero-shot tables)", "url": "https://openaccess.thecvf.com/content/CVPR2024/papers/Xiao_Florence-2_Advancing_a_Unified_Representation_for_a_Variety_of_Vision_CVPR_2024_paper.pdf"},
+    {"title": "Unlimited-OCR technical report (OmniDocBench)", "url": "https://arxiv.org/html/2606.23050"},
+    {"title": "Canary-1B-v2 & Parakeet-TDT-0.6B-v3 report", "url": "https://arxiv.org/html/2509.14128v2"},
+    {"title": "Open ASR Leaderboard comparison (Nov 2026)", "url": "https://inferencetribune.com/story/self-hosted-speech-to-text-on-prem-in-2026-parakeet-qwen3-asr-or-whisper-and-how"},
+    {"title": "MedGemma model card + independent audit", "url": "https://arxiv.org/abs/2612.12130"},
+    {"title": "Prismor prompt-guard eval (ProtectAI comparison)", "url": "https://huggingface.co/prismor/prompt-guard-1.5b"}
+  ]
+}
