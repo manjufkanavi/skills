@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20 Open-Weight LLMs (&lt;5B) Fine-Tuned for Specific Tasks &amp; Domains</title>
+<style>
+  :root { color-scheme: dark; }
+  body { background:#0d1117; color:#e6edf3; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+         line-height:1.6; margin:0; padding:2.5rem 1.25rem; }
+  main { max-width:960px; margin:0 auto; }
+  h1,h2,h3 { color:#f0f6fc; line-height:1.25; }
+  h1 { border-bottom:2px solid #58a6ff; padding-bottom:.4rem; font-size:1.7rem; }
+  h2 { color:#58a6ff; margin-top:2.2rem; border-bottom:1px solid #21262d; padding-bottom:.3rem; }
+  a { color:#58a6ff; text-decoration:none; word-break:break-all; }
+  a:hover { text-decoration:underline; }
+  table { border-collapse:collapse; width:100%; margin:1.2rem 0; font-size:.86rem; display:block; overflow-x:auto; }
+  th,td { border:1px solid #30363d; padding:.45rem .6rem; text-align:left; vertical-align:top; }
+  th { background:#161b22; color:#79c0ff; white-space:nowrap; }
+  tr:nth-child(even) td { background:#0d1117; }
+  tr:nth-child(odd) td { background:#11161d; }
+  code { background:#161b22; color:#3fb950; padding:.1rem .35rem; border-radius:4px; font-size:.85em; }
+  pre { background:#161b22; border:1px solid #30363d; border-radius:6px; padding:.8rem; overflow-x:auto; }
+  strong { color:#f0f6fc; }
+  hr { border:none; border-top:1px solid #21262d; margin:2rem 0; }
+  footer { margin-top:3rem; color:#8b949e; font-size:.8rem; border-top:1px solid #21262d; padding-top:1rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>20 Open-Weight LLMs (&lt;5B Params) Fine-Tuned for Specific Tasks &amp; Domains</h1>
+<p><strong>Research date:</strong> 2026-12-22 · <strong>Method:</strong> 13 discovery searches across domains; every parameter count and license verified against the Hugging Face Hub API (safetensors metadata) unless noted. All 20 models are below 5B parameters, open-weight (downloadable), and adapted — via SFT, QLoRA, RL, or domain-adaptive training — to one specific task or domain.</p>
+<h2>The List</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Model (HF repo)</th>
+<th>Builder</th>
+<th>Task / domain</th>
+<th>Params</th>
+<th>License</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Qwen2.5-Coder-1.5B-Instruct</td>
+<td>Alibaba (Qwen)</td>
+<td>Code generation &amp; completion</td>
+<td>1.54B</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>DeepSeek-Coder-1.3B-Instruct</td>
+<td>DeepSeek</td>
+<td>Code instruction-following / FIM</td>
+<td>1.35B</td>
+<td>DeepSeek License (permissive)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>StarCoder2-3B</td>
+<td>BigCode</td>
+<td>Code, 40+ languages (The Stack v2)</td>
+<td>3.03B</td>
+<td>BigCode OpenRAIL-M</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Qwen2.5-Math-1.5B-Instruct</td>
+<td>Alibaba (Qwen)</td>
+<td>Math word problems (CoT + tool-integrated reasoning)</td>
+<td>1.54B</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>DeepSeek-R1-Distill-Qwen-1.5B</td>
+<td>DeepSeek</td>
+<td>Long chain-of-thought reasoning (R1 distillation)</td>
+<td>1.78B</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>6</td>
+<td>CodeS-3B (<code>seeklhy/codes-3b</code>)</td>
+<td>Renmin University (SIGMOD 2024)</td>
+<td>Text-to-SQL (Spider / BIRD)</td>
+<td>~3.5B</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>7</td>
+<td>xLAM-2-1b-fc-r</td>
+<td>Salesforce</td>
+<td>Multi-turn function calling / agentic tool use</td>
+<td>1.54B</td>
+<td>CC-BY-NC-4.0 (research)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>NLLB-200-distilled-1.3B</td>
+<td>Meta</td>
+<td>Machine translation, 200 languages</td>
+<td>1.3B</td>
+<td>CC-BY-NC-4.0</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Sarvam-1</td>
+<td>Sarvam AI</td>
+<td>10 Indian languages + English</td>
+<td>2.53B</td>
+<td>Sarvam AI Research License (non-commercial)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>MedGemma-4B-it</td>
+<td>Google</td>
+<td>Clinical text QA/summarization + medical imaging</td>
+<td>4.30B</td>
+<td>Gemma terms (gated on HF)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Antares-1B (<code>fdtn-ai/antares-1b</code>)</td>
+<td>Cisco Foundation AI</td>
+<td>Cybersecurity: agentic vulnerability localization in repos</td>
+<td>1.84B</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Llama-Guard-3-1B</td>
+<td>Meta</td>
+<td>Content safety moderation (prompt/response classification)</td>
+<td>1.50B</td>
+<td>Llama 3.2 Community License</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Qwen2.5-3B-Instruct-SLDS (<code>ipst/…</code>)</td>
+<td>ipst (Swiss Federal Supreme Court data)</td>
+<td>Legal: court-decision headnote summarization (DE/FR/IT)</td>
+<td>3.09B</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>14</td>
+<td>AbleCredit-R0-Qwen-2.5-3B-Instruct</td>
+<td>AbleCredit / LightBees</td>
+<td>Finance: credit underwriting &amp; financial reasoning (GRPO RL)</td>
+<td>3.09B</td>
+<td>Qwen Research License (non-commercial)</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Florence-2-large</td>
+<td>Microsoft</td>
+<td>Document AI: OCR, object detection, grounding, captioning</td>
+<td>0.78B</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Moondream2 (<code>vikhyatk/moondream2</code>)</td>
+<td>Vikhyatk</td>
+<td>Edge visual QA + image captioning</td>
+<td>1.93B</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Qwen2-VL-2B-Instruct</td>
+<td>Alibaba (Qwen)</td>
+<td>Multimodal: documents, charts, video understanding</td>
+<td>2.21B</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>18</td>
+<td>SmolVLM2-2.2B-Instruct</td>
+<td>Hugging Face</td>
+<td>Lightweight image + video chat</td>
+<td>2.25B</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>19</td>
+<td>TARA-English-Tutor-3B (<code>sraivante/…</code>)</td>
+<td>sraivante</td>
+<td>Education: grade-conditioned K-5 English tutoring, structured JSON</td>
+<td>3.08B</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>20</td>
+<td>PaliGemma-3B-mix-224</td>
+<td>Google</td>
+<td>Vision multitask (caption/VQA/OCR, prompt-switched)</td>
+<td>2.92B</td>
+<td>Gemma terms</td>
+</tr>
+</tbody>
+</table>
+<h2>Theme Notes</h2>
+<p><strong>Code (1–3).</strong> Qwen2.5-Coder-1.5B and DeepSeek-Coder-1.3B are the two strongest permissively-licensed tiny code instruct models; StarCoder2-3B is BigCode's open-science code model (base/pretrained on The Stack v2 — domain-specific by construction; community instruct derivatives exist).</p>
+<p><strong>Math &amp; reasoning (4–5).</strong> Qwen2.5-Math-1.5B does CoT <em>and</em> tool-integrated reasoning (writes/executes Python); R1-Distill-Qwen-1.5B carries DeepSeek-R1's long-reasoning behavior into a 1.78B MIT-licensed checkpoint (524K monthly downloads).</p>
+<p><strong>Structured query (6).</strong> CodeS (SIGMOD 2024) is incrementally pre-trained from StarCoderBase on a SQL corpus — it held Spider/BIRD SOTA at release among open models; Apache-2.0 weights + training code.</p>
+<p><strong>Agents &amp; tools (7).</strong> xLAM-2-1b-fc-r (Salesforce, APIGen-MT paper) is fine-tuned purely for multi-turn function calling; in their eval it beat o1 and GPT-4o in function-calling mode on multi-turn accuracy. Note: <code>-r</code> = research release, CC-BY-NC.</p>
+<p><strong>Translation &amp; multilingual (8–9).</strong> NLLB-distilled-1.3B covers 200 languages (CC-BY-NC); Sarvam-1 is purpose-built for 10 Indic languages with a custom Indic tokenizer (~4x more efficient than generic tokenizers).</p>
+<p><strong>Healthcare (10).</strong> MedGemma-4B-it is Google's official medical Gemma — clinical dialogue, summarization, and chest-imaging VQA. Gated (accept terms). Permissive community alternative: Medicanite (Granite-3.3-2B base, 2.53B, Apache-2.0).</p>
+<p><strong>Security &amp; safety (11–12).</strong> Antares-1B (Cisco) is an agentic model that navigates repos via terminal commands to localize vulnerable files (beats several much larger models on VLoc Bench). Llama-Guard-3-1B is the standard tiny safety-classifier for content moderation.</p>
+<p><strong>Legal (13).</strong> SLDS fine-tune summarizes Swiss Federal Supreme Court decisions into headnotes in DE/FR/IT — cross-lingual legal summarization. Other jurisdiction-specific alts found: LexHelix-Llama-3.2-1B (Indian law), a Bangladesh-law Gemma-2-2B distillation.</p>
+<p><strong>Finance (14).</strong> AbleCredit-R0 applies R1-style GRPO RL to credit-underwriting reasoning. Alts: ZenFinance-3B (personal-finance agent), FinCode-Reasoning-3B (quant code-gen).</p>
+<p><strong>Education (19).</strong> TARA is a QLoRA merge of SmolLM3-3B tuned for grade-conditioned English tutoring with a fixed 5-field JSON output (answer, practice question, new words, encouragement). Alts: Al-Khwarizmi-3B (GSM8K math tutor, 9 languages), Canis.teach Ministral-3B subject tutors.</p>
+<p><strong>Vision &amp; multimodal (15–18, 20).</strong> Five distinct niches: document AI/OCR at 0.78B (Florence-2, MIT), edge VQA (Moondream2), general document/chart/video VLM (Qwen2-VL-2B), lightweight image+video chat (SmolVLM2), and prompt-switched vision multitask (PaliGemma).</p>
+<h2>Licensing Cheat Sheet</h2>
+<ul>
+<li><strong>Commercial-friendly (Apache/MIT/permissive):</strong> #1, 2, 4, 5, 6, 11, 13, 15, 16, 17, 18, 19 — 12 of 20.</li>
+<li><strong>Permissive with use restrictions:</strong> #3 (OpenRAIL-M use-based restrictions), #12 (Llama 3.2 Community + AUP).</li>
+<li><strong>Non-commercial / research only:</strong> #7, #8 (CC-BY-NC-4.0), #9 (Sarvam Research License), #14 (Qwen Research License).</li>
+<li><strong>Gated / custom terms:</strong> #10, #20 (Gemma terms; MedGemma additionally requires accepting Google's terms on HF).</li>
+</ul>
+<h2>Considered but Excluded</h2>
+<ul>
+<li><strong>ChemDFM</strong> (chemistry) — smallest released size is 8B; over the limit.</li>
+<li><strong>ShieldGemma-2B</strong>, <strong>StableCode-3B</strong> — gated repos (HTTP 401 without agreement); still open-weight if you accept terms.</li>
+<li><strong>OpenCoder-1.5B-Instruct</strong> (infly) — fully-open code model, but ships a custom "inf" license agreement.</li>
+<li><strong>Medicanite, ZenFinance-3B, Al-Khwarizmi-3B, Canis.teach, LFM3-1.7B-Cyber, Antares-3B</strong> — kept as alternates; excluded to preserve one-entry-per-domain diversity.</li>
+<li>Mental-health therapy fine-tunes (e.g., ACT/CBT models from arXiv 2509.09712) — research artifacts on Hugging Face without stable, verifiable repos.</li>
+</ul>
+<h2>References (top sources)</h2>
+<ol>
+<li>https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct</li>
+<li>https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-instruct</li>
+<li>https://huggingface.co/bigcode/starcoder2-3b</li>
+<li>https://huggingface.co/Qwen/Qwen2.5-Math-1.5B-Instruct</li>
+<li>https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B</li>
+<li>https://github.com/RUCKBReasoning/codes · https://huggingface.co/seeklhy/codes-3b</li>
+<li>https://huggingface.co/Salesforce/xLAM-2-1b-fc-r · https://arxiv.org/abs/2504.03601</li>
+<li>https://huggingface.co/facebook/nllb-200-distilled-1.3b</li>
+<li>https://huggingface.co/sarvamai/sarvam-1 · https://www.sarvam.ai/blogs/sarvam-1</li>
+<li>https://huggingface.co/google/medgemma-4b-it</li>
+<li>https://huggingface.co/fdtn-ai/antares-1b</li>
+<li>https://huggingface.co/meta-llama/Llama-Guard-3-1B</li>
+<li>https://huggingface.co/ipst/Qwen2.5-3B-Instruct-SLDS</li>
+<li>https://huggingface.co/AbleCredit/AbleCredit-R0-Qwen-2.5-3B-Instruct</li>
+<li>https://huggingface.co/microsoft/Florence-2-large</li>
+<li>https://huggingface.co/vikhyatk/moondream2</li>
+<li>https://huggingface.co/Qwen/Qwen2-VL-2B-Instruct</li>
+<li>https://huggingface.co/HuggingFaceTB/SmolVLM2-2.2B-Instruct</li>
+<li>https://huggingface.co/sraivante/TARA-English-Tutor-3B</li>
+<li>https://huggingface.co/google/paligemma-3b-mix-224</li>
+</ol>
+<footer>Generated 2026-12-22 · deep-research lean run · params &amp; licenses verified via Hugging Face Hub API</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "topic": "small-domain-finetuned-llms-under-5b",
+  "themes": [
+    {"theme": "code", "models": ["Qwen2.5-Coder-1.5B-Instruct", "DeepSeek-Coder-1.3B-Instruct", "StarCoder2-3B"], "evidence": "HF API param counts 1.54B/1.35B/3.03B; licenses apache-2.0 / DeepSeek License / bigcode-openrail-m"},
+    {"theme": "math-and-reasoning", "models": ["Qwen2.5-Math-1.5B-Instruct", "DeepSeek-R1-Distill-Qwen-1.5B"], "evidence": "Apache-2.0 (Math, CoT+TIR); MIT (R1 distill, 1.78B)"},
+    {"theme": "structured-query-generation", "models": ["CodeS-3B"], "evidence": "SIGMOD 2024 paper; Spider/BIRD SOTA at release; Apache-2.0; ~3.5B from config (n_embd 2816 x 36 layers)"},
+    {"theme": "agents-and-tool-use", "models": ["xLAM-2-1b-fc-r"], "evidence": "Salesforce APIGen-MT paper; beats o1/gpt-4o FC mode on multi-turn; CC-BY-NC-4.0 research release"},
+    {"theme": "translation-and-multilingual", "models": ["NLLB-200-distilled-1.3B", "Sarvam-1"], "evidence": "Meta 200-lang distilled (CC-BY-NC-4.0); Sarvam 10 Indic langs + EN, custom research license"},
+    {"theme": "healthcare", "models": ["MedGemma-4B-it"], "evidence": "Google official medical Gemma (4.30B, clinical text + imaging); community alt: Medicanite 2.53B Apache-2.0"},
+    {"theme": "security-and-safety", "models": ["Antares-1B", "Llama-Guard-3-1B"], "evidence": "Cisco agentic vuln localization (Apache-2.0, 1.84B, VLoc Bench); Meta safety classifier (Llama 3.2 community, 1.50B)"},
+    {"theme": "legal", "models": ["Qwen2.5-3B-Instruct-SLDS"], "evidence": "Swiss Federal Supreme Court decisions headnote summarization DE/FR/IT; Apache-2.0; alts: LexHelix-1B (India), Bangladesh Gemma-2-2B"},
+    {"theme": "finance", "models": ["AbleCredit-R0-Qwen-2.5-3B-Instruct"], "evidence": "GRPO R1-style RL on credit underwriting; Qwen research license (non-commercial); alts: ZenFinance-3B, FinCode-Reasoning-3B"},
+    {"theme": "education", "models": ["TARA-English-Tutor-3B"], "evidence": "SmolLM3-3B QLoRA merge, grade-conditioned K-5 English tutor, structured JSON output, Apache-2.0; alts: Al-Khwarizmi-3B, Canis.teach"},
+    {"theme": "vision-and-multimodal", "models": ["Florence-2-large", "Moondream2", "Qwen2-VL-2B-Instruct", "SmolVLM2-2.2B-Instruct", "PaliGemma-3B-mix-224"], "evidence": "Doc-AI/OCR (MIT 0.78B), edge VQA (Apache 1.93B), general VLM docs/video (Apache 2.21B), lightweight VLM (Apache 2.25B), prompt-switch multitask (Gemma terms 2.92B)"},
+    {"theme": "licensing-landscape", "models": [], "evidence": "Permissive: 12/20 (Apache/MIT/DeepSeek). Use-restricted: OpenRAIL-M, Llama community, Gemma terms. Non-commercial: CC-BY-NC x2, Sarvam, Qwen research. Gated: MedGemma."}
+  ]
+}
