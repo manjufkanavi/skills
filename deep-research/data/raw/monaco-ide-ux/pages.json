@@ -1,0 +1,59 @@
+{
+  "topic": "monaco-ide-ux",
+  "run_type": "lean-manual (feeds design deliverable)",
+  "timestamp": "2026-12-22T12:52:43+05:30",
+  "queries": [
+    "Monaco editor web IDE UX design best practices code editor interface",
+    "VS Code UI too cluttered cognitive load chrome density criticism minimal IDE design",
+    "minimal code editor interface design examples code first whitespace developer tool",
+    "Terraform Cloud Pulumi UI plan review approve workflow UX design infrastructure as code console",
+    "GitHub Copilot Workspace Cursor v0 AI coding assistant panel UX design patterns side panel inline",
+    "checkov CKV_AWS_18 CKV_AWS_19 S3 bucket access logging encryption check id"
+  ],
+  "pages": [
+    {"title": "PatternFly Code editor design guidelines", "url": "https://patternfly.org/components/code-editor/design-guidelines"},
+    {"title": "A3S UI Code Editor", "url": "https://a3s-lab.github.io/UI/en/components/code-editor.html"},
+    {"title": "UI Design Library - code editor", "url": "https://ui.zhanmingchen.com/en/terms/code-editor"},
+    {"title": "Building a browser IDE with Monaco", "url": "https://laxmi.solutions/blog/building-a-browser-ide-with-monaco"},
+    {"title": "Design a Browser Code Editor (worked scenario)", "url": "https://academy.aniui.dev/courses/system-design/design-a-browser-code-editor"},
+    {"title": "Monaco Editor Accessibility Guide for Integrators", "url": "https://github.com/microsoft/monaco-editor/wiki/Accessibility-Guide-for-Integrators"},
+    {"title": "Use the VS Code editor in your own projects (Monaco)", "url": "https://freedom251.com/use-the-visual-studio-code-editor-in-your-own-projects"},
+    {"title": "VS Code Code Editor Design Doc", "url": "https://github.com/microsoft/vscode/wiki/[WIP]%20Code%20Editor%20Design%20Doc"},
+    {"title": "VS Code for minimalists", "url": "https://thijskok.nl/visual-studio-code-for-minimalists"},
+    {"title": "Brainbox Code case study", "url": "https://www.brainboxagency.com/work/brainbox-code/"},
+    {"title": "Kombai web code editor gallery", "url": "http://kombai.com/gallery/web/code-editor"},
+    {"title": "Screenrove CodeSandbox UI guide", "url": "https://screenrove.com/codesandbox"},
+    {"title": "UIDiscovery minimalist developer tool websites", "url": "http://uidiscovery.com/websites/minimalist-developer-tool"},
+    {"title": "Locara CodeEditor component", "url": "https://locara.dev/components/code-editor"},
+    {"title": "How to write a minimal code editor", "url": "https://satya164.page/posts/how-to-write-a-minimal-code-editor"},
+    {"title": "SaaSUI developer tools editor examples", "url": "https://www.saasui.design/examples/developer-tools/editor"},
+    {"title": "A Terraform Cloud UX Journey", "url": "https://www.hashicorp.com/en/resources/a-terraform-cloud-ux-journey-building-workflows"},
+    {"title": "Pulumi remote execution approvals", "url": "https://www.pulumi.com/docs/integrations/terraform/remote-execution/"},
+    {"title": "Pulumi Cloud UI refreshes", "url": "https://www.beneficialmedia.com/work/pulumi-ui-refresh"},
+    {"title": "Terraform to Pulumi Cloud hands-on", "url": "http://www.pulumi.com/blog/terraform-to-pulumi-cloud-hands-on"},
+    {"title": "Core Terraform workflow", "url": "https://developer.hashicorp.com/terraform/intro/core-workflow"},
+    {"title": "Interactive approval of plans", "url": "https://developer.hashicorp.com/terraform/tutorials/automation/automate-terraform"},
+    {"title": "AI copilot placement guide", "url": "https://humbleteam.com/blog/ai-copilot-placement-chat-panel-inline"},
+    {"title": "How I would redesign Copilot Workspace", "url": "https://austinhenley.com/blog/copilotworkspace.html"},
+    {"title": "Agentic UX patterns", "url": "https://www.aidesign.guide/agentic-ux-patterns"},
+    {"title": "Cursor and Co-Pilot UX Patterns", "url": "https://os.platformstud.io/guild/articles/cursor-and-co-pilot-ux-patterns-by-jeremy-burton"},
+    {"title": "Beyond Chat examples gallery", "url": "https://www.beyondchat.design/examples/"},
+    {"title": "Chat panels and inline edit commands", "url": "https://buildwithaitoday.com/track/ai-coding/learn/chat-panels-inline-edit"},
+    {"title": "How Cursor shaped AI coding UX", "url": "https://aiuxplayground.com/guides/cursor-ai-coding"},
+    {"title": "Best AI coding agent UX examples 2026", "url": "https://www.aydesign.ai/blog/best-ai-coding-agent-ux-examples-2026"},
+    {"title": "Checkov policy index (CKV_AWS_18/19)", "url": "https://checkov.io/5.Policy%20Index/all.html"},
+    {"title": "compliance.tf brownfield S3 logging", "url": "https://compliance.tf/docs/demos/01-brownfield-swap"}
+  ],
+  "source_grounded": {
+    "repo": "iacgenie-platform @ bd3c4ec",
+    "files_read": [
+      "platform/frontend/ui/IdeWorkspaceShell.tsx",
+      "platform/frontend/ui/IdeTopBar.tsx",
+      "platform/frontend/ui/MonacoWorkspacePanel.tsx",
+      "platform/frontend/ui/ide/ActivityBar.tsx",
+      "platform/frontend/ui/ide/Runbar.tsx",
+      "platform/frontend/src/monaco-themes.ts",
+      "platform/frontend/GeneratorUI.tsx (shell wiring grep)"
+    ]
+  }
+}

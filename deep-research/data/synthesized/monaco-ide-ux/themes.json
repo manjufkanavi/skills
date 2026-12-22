@@ -1,0 +1,35 @@
+{
+  "topic": "monaco-ide-ux",
+  "themes": [
+    {
+      "id": "embedded-monaco-guidance",
+      "name": "Design-system guidance for embedded Monaco",
+      "sources": ["patternfly.org", "a3s-lab.github.io", "ui.zhanmingchen.com", "github.com/microsoft/monaco-editor"],
+      "claim": "Editor body is the component; minimap/language-indicator/line-numbers are optional; light theme default recommended; actions attach to the editor frame; icon controls need accessible names."
+    },
+    {
+      "id": "chrome-reduction",
+      "name": "Chrome reduction is proven practice",
+      "sources": ["thijskok.nl", "brainboxagency.com", "uidiscovery.com", "screenrove.com"],
+      "claim": "Minimalist VS Code setups disable exactly activity-bar/minimap/breadcrumbs/statusbar clutter; successful editors keep 'their voice down' with focus mode and one-role-per-color."
+    },
+    {
+      "id": "iac-run-centric-review",
+      "name": "IaC review is run-centric, not file-centric",
+      "sources": ["hashicorp.com", "developer.hashicorp.com", "pulumi.com", "beneficialmedia.com"],
+      "claim": "Terraform Cloud moved to structured run/apply UI; Pulumi pauses applies for explicit Confirm/Discard with saved plans; the approval gate is the hero moment and plan state must be glanceable."
+    },
+    {
+      "id": "copilot-placement",
+      "name": "AI copilot placement and review patterns",
+      "sources": ["humbleteam.com", "aidesign.guide", "austinhenley.com", "aiuxplayground.com", "aydesign.ai", "platformstud.io"],
+      "claim": "Inline for edits landing in the work surface, panel for judge-before-use, command bar for named actions; context chips build trust; AI changes must render as reviewable diffs (AI proposes, human disposes); iteration beats one-shot."
+    },
+    {
+      "id": "domain-accuracy",
+      "name": "Real tool identifiers in mocks",
+      "sources": ["checkov.io", "compliance.tf"],
+      "claim": "CKV_AWS_18 = S3 access logging, CKV_AWS_19 = encryption at rest; fabricated scanner IDs destroy credibility with security-engineer audiences."
+    }
+  ]
+}

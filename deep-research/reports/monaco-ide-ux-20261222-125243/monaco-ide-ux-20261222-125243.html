@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monaco Editor Screen UX — Research for IaCGenie Redesign</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #0d1117; color: #e6edf3;
+    font-family: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif;
+    line-height: 1.65; font-size: 15px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 48px 28px 96px; }
+  h1 { font-size: 30px; letter-spacing: -0.01em; border-bottom: 1px solid #21262d; padding-bottom: 14px; }
+  h2 { font-size: 21px; margin-top: 40px; color: #58a6ff; }
+  h3 { font-size: 16px; margin-top: 26px; }
+  p { margin: 12px 0; }
+  ul, ol { padding-left: 24px; }
+  li { margin: 5px 0; }
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  strong { color: #f0f6fc; }
+  em { color: #8b949e; }
+  code {
+    font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 13px;
+    background: #161b22; border: 1px solid #21262d; border-radius: 5px; padding: 1px 6px;
+  }
+  pre {
+    background: #161b22; border: 1px solid #21262d; border-radius: 8px;
+    padding: 14px 16px; overflow-x: auto;
+  }
+  pre code { background: none; border: none; padding: 0; }
+  blockquote { border-left: 3px solid #3fb950; margin: 14px 0; padding: 2px 16px; color: #8b949e; }
+  hr { border: none; border-top: 1px solid #21262d; margin: 32px 0; }
+  .meta { color: #8b949e; font-size: 13px; margin-bottom: 28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="meta">Lean manual research run · feeds the IaCGenie Monaco redesign deliverable · 2026-12-22</div>
+<h1>Monaco Editor Screen UX — Research for IaCGenie Redesign</h1>
+<p><em>Lean manual research run (feeds a design deliverable, not a standalone report artifact). 2026-12-22. 6 search queries, ~50 results reviewed, 30+ sources retained.</em></p>
+<h2>1. The screen under review</h2>
+<p>IaCGenie's Monaco editor screen ("AI Infra IDE") is the post-generation workspace:
+after the clarify → diagram → code pipeline completes, users review, edit, validate
+and deploy AI-generated OpenTofu/HCL (+ Ansible/Chef/Puppet) code. Source-grounded
+anatomy (repo <code>iacgenie-platform</code>, <code>platform/frontend/ui/</code>):</p>
+<ul>
+<li><code>IdeWorkspaceShell.tsx</code> — 5-region frame: Topbar (48px) · ActivityBar (48px) ·
+  Sidebar (220px) · center (Runbar + editor + BottomDock) · AiSidePanel rail (340px) · StatusBar (24px).</li>
+<li><code>IdeTopBar.tsx</code> — brand + session pill, CLOUD segment (AWS/GCP/Azure), CONFIG segment
+  (None/Ansible/Chef/Puppet), model chip, theme toggle.</li>
+<li><code>ui/ide/Runbar.tsx</code> — <code>▶ Run</code> menu + stage chips (fmt›init›validate›plan›apply) + scan pill + <code>⚡ Approve &amp; apply</code>.</li>
+<li><code>MonacoWorkspacePanel.tsx</code> (2,341 lines) — editor + diff mode, read-only chip during
+  runs, save-conflict modal, repair-diff modal, stage-fix proposals, security findings →
+  Fix-with-AI, floci simulated apply.</li>
+<li><code>monaco-themes.ts</code> — custom HCL Monarch tokenizer + dark/light themes (violet keywords,
+  green strings, amber references); editor options: 13px, wordWrap on, minimap on (0.75).</li>
+</ul>
+<p><strong>Purpose</strong>: the human-review + operations surface of an AI codegen product — the user's
+job here is <em>review → approve → deploy</em>, not general-purpose software development.</p>
+<h2>2. Diagnosis (why it reads as "crap")</h2>
+<ol>
+<li><strong>Chrome overload</strong> — 7 competing regions, each with its own borders/colors/labels.
+   A full VS Code clone aimed at a review-and-approve task.</li>
+<li><strong>State scattering</strong> — pipeline state lives in runbar chips, dock tabs, sidebar badges
+   AND the statusbar simultaneously; no single place answers "what's happening, what do
+   I do next?".</li>
+<li><strong>Type/color fragmentation</strong> — 9/10/11/13px sizes; orange brand + violet keywords +
+   emerald/amber/red semantics without a discipline separating brand from status.</li>
+<li><strong>Generic editor defaults</strong> — wordWrap on (harmful for code), always-on minimap,
+   13px — tuned for a generic IDE, not for reviewing generated IaC.</li>
+<li><strong>Capability-first framing</strong> — SCM/search/terminal dock serve capabilities barely used
+   in this flow; the shell pretends to be an editor when the product is a review gate.</li>
+</ol>
+<h2>3. Research themes</h2>
+<h3>T1 — Design-system guidance for embedded Monaco (PatternFly, Cloudscape, A3S)</h3>
+<ul>
+<li>The editor body IS the component; language indicator, minimap, line numbers are all
+  OPTIONAL decorations — enable only what earns its place (PatternFly design guidelines).</li>
+<li>PatternFly recommends LIGHT theme by default; Cloudscape warns against editors in
+  modals and &gt;20 editors per page.</li>
+<li>Actions attach to the editor itself (copy/download/actions row) rather than floating
+  chrome — supports collapsing chrome into the editor frame.</li>
+<li>Accessibility: icon-only controls need names + tooltips; provide a keyboard shortcut
+  list reachable by keyboard (Monaco integrator guide).</li>
+</ul>
+<h3>T2 — Chrome reduction is a proven practice (VS Code minimalists, Brainbox Code)</h3>
+<ul>
+<li>The most-upvoted VS Code cleanup disables exactly the regions IaCGenie cloned:
+  activity bar, minimap, breadcrumbs, tabs, statusbar items; raises line-height to ~30
+  and font to 14 (thijskok.nl "VS Code for minimalists").</li>
+<li>Brainbox Code case study: "a code editor that keeps its voice down" — Focus mode removes
+  tabs/sidebar/minimap leaving only code; color must have "a job to do" (each hue one role);
+  consistent roles across light/dark themes.</li>
+<li>Minimalist dev-tool sites measured (uidiscovery, 19 sites): generous whitespace,
+  restrained palette, strong typography, ONE action per screen.</li>
+</ul>
+<h3>T3 — IaC review workflows are run-centric, not file-centric (HashiCorp, Pulumi)</h3>
+<ul>
+<li>Terraform Cloud's UX journey moved from scrolling CLI text to a STRUCTURED run/apply UI
+  with per-resource insight; cost estimation + policy checks are first-class run phases.</li>
+<li>HashiCorp core workflow: Write → Plan → Apply with an interactive approval gate between
+  plan and apply; only one outstanding plan at a time.</li>
+<li>Pulumi: VCS-triggered applies pause for confirmation with explicit Confirm/Discard;
+  saved plans support review workflows where plan and apply happen in separate steps;
+  policy failures surface IN the plan logs.</li>
+<li>Implication: the approval gate deserves the visual hero treatment, and plan state should
+  be a single glanceable spine — not chips + dock + badges.</li>
+</ul>
+<h3>T4 — AI copilot placement: inline/command/panel/full-page (humbleteam, aidesign.guide, Cursor/Copilot patterns)</h3>
+<ul>
+<li>Four placements trade off: inline (fastest, for edits landing in the work surface),
+  command bar (named actions), side panel (read-and-judge work), full page (multi-source).</li>
+<li>Decision rules: output must land in the work surface → inline/command; user must judge
+  output before using → panel; multi-object/multi-step → panel/full page.</li>
+<li>Context chips ("main.tf · line 42") build trust — people stop asking "does it know this
+  file?" when the answer is written on the panel.</li>
+<li>Microsoft HAX guidelines: G3 context-timed services, G7 efficient invocation, G8 efficient
+  dismissal, G10 scope when unsure, G11 explain why the system did what it did.</li>
+<li>Cursor patterns worth stealing: chat ARTIFACTS (code in code-shaped surfaces, not chat
+  bubbles), smart code blocks with Apply → diff review, streaming with visible context.</li>
+<li>Copilot Workspace critique (Henley): iteration beats one-shot; don't overpromise; show
+  evidence; human-in-the-loop back-and-forth between code and conversation.</li>
+<li>IaCGenie's existing safety model already matches: "AI proposes, human disposes"
+  (bounded fix loops, reviewable diffs). The redesign keeps that and changes only WHERE
+  the AI lives: on-demand sheet / inline annotations instead of a permanent 340px rail.</li>
+</ul>
+<h3>T5 — Domain accuracy matters (Checkov identifiers)</h3>
+<ul>
+<li>Verified real check IDs before mocking: CKV_AWS_18 "Ensure the S3 bucket has access
+  logging enabled" (aws_s3_bucket), CKV_AWS_19 encryption at rest, CKV_AWS_70 any-principal.</li>
+<li>Fabricated scanner IDs destroy credibility with the actual audience (security engineers).</li>
+</ul>
+<h2>4. Principles derived → the two designs</h2>
+<ol>
+<li><strong>One nav model, one focal point</strong> — code first; chrome collapses to a single spine
+   (A) or a document frame (B).</li>
+<li><strong>State in one place</strong> — the pipeline spine/stepper owns fmt→apply status; everything
+   else echoes it once.</li>
+<li><strong>The approval gate is the hero</strong> — structured plan summary + one unambiguous primary
+   action (Terraform/Pulumi pattern).</li>
+<li><strong>AI is invoked, not present</strong> — on-demand sheet (A) or ⌘K + margin annotations (B);
+   every AI change renders as a reviewable diff before touching a file.</li>
+<li><strong>Color with a job</strong> — brand accent for actions only; semantic hues strictly status;
+   code tokens kept from the product's existing themes for continuity.</li>
+<li><strong>Editor tuned for review</strong> — 13.5–14px, line-height 1.7+, no word wrap, no minimap,
+   fold/gutter markers where they carry meaning.</li>
+</ol>
+<h2>5. Deliverables</h2>
+<ul>
+<li><code>~/iacgenie-ui-sketches/05-monaco-redesign/design-a-pipeline-spine.html</code> — dark operator
+  design (pipeline spine + on-demand AI sheet).</li>
+<li><code>~/iacgenie-ui-sketches/05-monaco-redesign/design-b-review-document.html</code> — light reviewer
+  design (review document + margin annotations + ⌘K copilot).</li>
+<li>Both verified headless (DOM assertions per flow, pixel-sampled themes, <code>node --check</code>).</li>
+</ul>
+<h2>6. References (top sources)</h2>
+<ol>
+<li>PatternFly — Code editor design guidelines: https://patternfly.org/components/code-editor/design-guidelines</li>
+<li>A3S UI — Code Editor (Monaco workbench reference): https://a3s-lab.github.io/UI/en/components/code-editor.html</li>
+<li>UI Design Library — code editor term: https://ui.zhanmingchen.com/en/terms/code-editor</li>
+<li>Monaco Editor — Accessibility Guide for Integrators: https://github.com/microsoft/monaco-editor/wiki/Accessibility-Guide-for-Integrators</li>
+<li>VS Code wiki — Code Editor Design Doc: https://github.com/microsoft/vscode/wiki/[WIP]%20Code%20Editor%20Design%20Doc</li>
+<li>Thijs Kok — VS Code for minimalists: https://thijskok.nl/visual-studio-code-for-minimalists</li>
+<li>Brainbox — Brainbox Code case study: https://www.brainboxagency.com/work/brainbox-code/</li>
+<li>UIDiscovery — Minimalist developer tool websites (measured): http://uidiscovery.com/websites/minimalist-developer-tool</li>
+<li>Screenrove — CodeSandbox UI design guide: https://screenrove.com/codesandbox</li>
+<li>HashiCorp — A Terraform Cloud UX Journey: https://www.hashicorp.com/en/resources/a-terraform-cloud-ux-journey-building-workflows</li>
+<li>HashiCorp — Core Terraform workflow: https://developer.hashicorp.com/terraform/intro/core-workflow</li>
+<li>HashiCorp — Interactive approval of plans: https://developer.hashicorp.com/terraform/tutorials/automation/automate-terraform</li>
+<li>Pulumi — Remote execution approvals: https://www.pulumi.com/docs/integrations/terraform/remote-execution/</li>
+<li>Beneficial Media — Pulumi Cloud UI refreshes: https://www.beneficialmedia.com/work/pulumi-ui-refresh</li>
+<li>Humbleteam — AI copilot placement (inline/panel/command/full-page): https://humbleteam.com/blog/ai-copilot-placement-chat-panel-inline</li>
+<li>The AI Design Guide — Agentic UX patterns: https://www.aidesign.guide/agentic-ux-patterns</li>
+<li>Austin Henley — How I would redesign Copilot Workspace: https://austinhenley.com/blog/copilotworkspace.html</li>
+<li>Platform — Cursor and Co-Pilot UX Patterns: https://os.platformstud.io/guild/articles/cursor-and-co-pilot-ux-patterns-by-jeremy-burton</li>
+<li>AI UX Playground — How Cursor shaped AI coding UX: https://aiuxplayground.com/guides/cursor-ai-coding</li>
+<li>AYDesign — Best AI coding agent UX examples 2026: https://www.aydesign.ai/blog/best-ai-coding-agent-ux-examples-2026</li>
+<li>Checkov — Policy index (CKV_AWS_18/19 verification): https://checkov.io/5.Policy%20Index/all.html</li>
+<li>compliance.tf — Brownfield S3 logging demo: https://compliance.tf/docs/demos/01-brownfield-swap</li>
+<li>Building a browser IDE with Monaco: https://laxmi.solutions/blog/building-a-browser-ide-with-monaco</li>
+<li>Locara — CodeEditor component: https://locara.dev/components/code-editor</li>
+<li>Beyond Chat — examples gallery: https://www.beyondchat.design/examples/</li>
+</ol>
+</div>
+</body>
+</html>
