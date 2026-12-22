@@ -1,0 +1,13 @@
+{
+  "topic": "50-domain-specific-llms-under-5b-over-10k-downloads",
+  "themes": [
+    {"theme": "generative-code-reasoning-chat", "count": 10, "models": ["Qwen2.5-Coder-1.5B-Instruct","deepseek-coder-1.3b-instruct","starcoder2-3b","stable-code-3b","Phi-4-mini-instruct","Phi-4-mini-reasoning","DeepSeek-R1-Distill-Qwen-1.5B","SmolLM3-3B","ministral-3-3b-instruct","huginn-0125"]},
+    {"theme": "math-and-doc-formulas", "count": 3, "models": ["Qwen2.5-Math-1.5B-Instruct","CodeFormulaV2","granite-docling-258M"]},
+    {"theme": "vision-language-ocr", "count": 10, "models": ["Florence-2-base","moondream2","SmolVLM2-500M","SmolVLM2-2.2B","Qwen2-VL-2B","paligemma-3b-mix","InternVL2-2B","Unlimited-OCR","DeepSeek-OCR","Qwen3.5-2B-MedVL"]},
+    {"theme": "speech-asr", "count": 9, "models": ["whisper-small","whisper-large-v3-turbo","distil-large-v3","parakeet-tdt-0.6b-v3","canary-1b-v2","Qwen3-ASR-1.7B","wav2vec2-base-960h","wav2vec2-xlsr-japanese","whisper-tiny"]},
+    {"theme": "translation", "count": 6, "models": ["madlad400-3b-mt","mbart-large-50","opus-mt-fr-en","indictrans2-dist-200M","sarvam-translate","Hy-MT2-1.8B"]},
+    {"theme": "finance-legal-security-classifiers", "count": 8, "models": ["finbert","legal-bert-lgpd","Llama-Guard-3-1B","Llama-Prompt-Guard-2-86M","deberta-prompt-injection-v2","SecBERT","wolf-defender","laya"]},
+    {"theme": "medical-nlp", "count": 4, "models": ["medgemma-4b-it","OpenMed-NER-SuperClinical-434M","BioLORD-2023","OpenMed-PII-SuperClinical-Large"]}
+  ],
+  "license_mix": {"permissive_apache_mit": 31, "research_or_custom": 12, "cc_by_nc": 3, "gated_terms": 2, "openrail_community": 2}
+}

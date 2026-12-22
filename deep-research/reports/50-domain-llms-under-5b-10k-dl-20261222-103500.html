@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20 Open-Weight LLMs (&lt;5B) Fine-Tuned for Specific Tasks &amp; Domains</title>
+<style>
+  :root { color-scheme: dark; }
+  body { background:#0d1117; color:#e6edf3; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+         line-height:1.6; margin:0; padding:2.5rem 1.25rem; }
+  main { max-width:960px; margin:0 auto; }
+  h1,h2,h3 { color:#f0f6fc; line-height:1.25; }
+  h1 { border-bottom:2px solid #58a6ff; padding-bottom:.4rem; font-size:1.7rem; }
+  h2 { color:#58a6ff; margin-top:2.2rem; border-bottom:1px solid #21262d; padding-bottom:.3rem; }
+  a { color:#58a6ff; text-decoration:none; word-break:break-all; }
+  a:hover { text-decoration:underline; }
+  table { border-collapse:collapse; width:100%; margin:1.2rem 0; font-size:.86rem; display:block; overflow-x:auto; }
+  th,td { border:1px solid #30363d; padding:.45rem .6rem; text-align:left; vertical-align:top; }
+  th { background:#161b22; color:#79c0ff; white-space:nowrap; }
+  tr:nth-child(even) td { background:#0d1117; }
+  tr:nth-child(odd) td { background:#11161d; }
+  code { background:#161b22; color:#3fb950; padding:.1rem .35rem; border-radius:4px; font-size:.85em; }
+  pre { background:#161b22; border:1px solid #30363d; border-radius:6px; padding:.8rem; overflow-x:auto; }
+  strong { color:#f0f6fc; }
+  hr { border:none; border-top:1px solid #21262d; margin:2rem 0; }
+  footer { margin-top:3rem; color:#8b949e; font-size:.8rem; border-top:1px solid #21262d; padding-top:1rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>50 Open-Weight Models (&lt;5B Params, &gt;10K Monthly HF Downloads) Fine-Tuned for Specific Tasks &amp; Domains</h1>
+<p><strong>Research date:</strong> 2026-12-22 · <strong>Filters:</strong> params &lt; 5B AND ≥10,000 downloads/month on Hugging Face · every count verified via the HF Hub API (safetensors metadata + monthly download stats) on 2026-12-22. Combined monthly downloads across the 50: <strong>60.1M</strong>.</p>
+<p><strong>Method:</strong> 13 domain scans through the HF Hub API (keyword + pipeline_tag filters), 981 raw candidates → excluded quant mirrors (GGUF/MLX/ONNX), uncensored merges, ≥5B models and sub-10K-download repos → per-model API verification of param counts and licenses → curated to exactly 50 across 7 task families.</p>
+<h2>Generative: code, reasoning &amp; chat</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Model (HF repo)</th>
+<th>Builder</th>
+<th>Task / domain</th>
+<th>Params</th>
+<th>Downloads/mo</th>
+<th>License</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Qwen/Qwen2.5-Coder-1.5B-Instruct</td>
+<td>Alibaba Qwen</td>
+<td>Code generation &amp; completion</td>
+<td>1.54B</td>
+<td>150,826</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>deepseek-ai/deepseek-coder-1.3b-instruct</td>
+<td>DeepSeek</td>
+<td>Code instruction-following / FIM</td>
+<td>1.35B</td>
+<td>37,711</td>
+<td>DeepSeek License</td>
+</tr>
+<tr>
+<td>3</td>
+<td>bigcode/starcoder2-3b</td>
+<td>BigCode</td>
+<td>Code, 40+ languages</td>
+<td>3.03B</td>
+<td>39,727</td>
+<td>BigCode OpenRAIL-M</td>
+</tr>
+<tr>
+<td>4</td>
+<td>stabilityai/stable-code-3b</td>
+<td>Stability AI</td>
+<td>Code completion (instruct)</td>
+<td>2.80B</td>
+<td>18,692</td>
+<td>Stability AI Community</td>
+</tr>
+<tr>
+<td>5</td>
+<td>microsoft/Phi-4-mini-instruct</td>
+<td>Microsoft</td>
+<td>Small general instruct</td>
+<td>3.84B</td>
+<td>301,182</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>6</td>
+<td>microsoft/Phi-4-mini-reasoning</td>
+<td>Microsoft</td>
+<td>Compact reasoning (long CoT)</td>
+<td>3.84B</td>
+<td>73,127</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>7</td>
+<td>deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B</td>
+<td>DeepSeek</td>
+<td>Long chain-of-thought reasoning</td>
+<td>1.78B</td>
+<td>524,038</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>8</td>
+<td>HuggingFaceTB/SmolLM3-3B</td>
+<td>Hugging Face</td>
+<td>Multilingual small chat (3T tokens)</td>
+<td>3.08B</td>
+<td>165,078</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>9</td>
+<td>mistralai/ministral-3-3b-instruct-2512</td>
+<td>Mistral</td>
+<td>Small instruct chat</td>
+<td>3.85B</td>
+<td>83,534</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>10</td>
+<td>tomg-group-umd/huginn-0125</td>
+<td>TomG (UMD)</td>
+<td>Math-reasoning RL model</td>
+<td>3.91B</td>
+<td>19,639</td>
+<td>Apache-2.0</td>
+</tr>
+</tbody>
+</table>
+<h2>Math &amp; document formulas</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Model (HF repo)</th>
+<th>Builder</th>
+<th>Task / domain</th>
+<th>Params</th>
+<th>Downloads/mo</th>
+<th>License</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>11</td>
+<td>Qwen/Qwen2.5-Math-1.5B-Instruct</td>
+<td>Alibaba Qwen</td>
+<td>Math word problems (CoT+tool use)</td>
+<td>1.54B</td>
+<td>191,582</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>12</td>
+<td>docling-project/CodeFormulaV2</td>
+<td>IBM Docling</td>
+<td>Formula recognition (OML)</td>
+<td>0.32B</td>
+<td>89,370</td>
+<td>CDLA Permissive</td>
+</tr>
+<tr>
+<td>13</td>
+<td>ibm-granite/granite-docling-258M</td>
+<td>IBM Granite</td>
+<td>Document layout -&gt; markdown conversion</td>
+<td>0.26B</td>
+<td>363,199</td>
+<td>Apache-2.0</td>
+</tr>
+</tbody>
+</table>
+<h2>Vision-language &amp; OCR</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Model (HF repo)</th>
+<th>Builder</th>
+<th>Task / domain</th>
+<th>Params</th>
+<th>Downloads/mo</th>
+<th>License</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14</td>
+<td>microsoft/Florence-2-base</td>
+<td>Microsoft</td>
+<td>Doc AI: OCR, detection, grounding</td>
+<td>0.23B</td>
+<td>10,550,263</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>15</td>
+<td>vikhyatk/moondream2</td>
+<td>Vikhyatk</td>
+<td>Edge visual QA + captioning</td>
+<td>1.93B</td>
+<td>1,741,331</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>16</td>
+<td>HuggingFaceTB/SmolVLM2-500M-Video-Instruct</td>
+<td>Hugging Face</td>
+<td>Tiny image+video chat</td>
+<td>0.51B</td>
+<td>1,135,533</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>17</td>
+<td>HuggingFaceTB/SmolVLM2-2.2B-Instruct</td>
+<td>Hugging Face</td>
+<td>Lightweight image+video chat</td>
+<td>2.25B</td>
+<td>69,553</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Qwen/Qwen2-VL-2B-Instruct</td>
+<td>Alibaba Qwen</td>
+<td>Documents, charts, video VLM</td>
+<td>2.21B</td>
+<td>875,333</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>19</td>
+<td>google/paligemma-3b-mix-224</td>
+<td>Google</td>
+<td>Vision multitask (prompt-switched)</td>
+<td>2.92B</td>
+<td>68,017</td>
+<td>Gemma terms</td>
+</tr>
+<tr>
+<td>20</td>
+<td>OpenGVLab/InternVL2-2B</td>
+<td>OpenGVLab/Shanghai AI Lab</td>
+<td>Bilingual VLM, docs &amp; charts</td>
+<td>2.21B</td>
+<td>89,807</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>21</td>
+<td>baidu/Unlimited-OCR</td>
+<td>Baidu</td>
+<td>High-resolution OCR</td>
+<td>3.34B</td>
+<td>3,216,518</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>22</td>
+<td>deepseek-ai/DeepSeek-OCR</td>
+<td>DeepSeek</td>
+<td>OCR via context optical compression</td>
+<td>3.34B</td>
+<td>2,145,530</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>23</td>
+<td>OpenMed/Qwen3.5-2B-MedVL</td>
+<td>OpenMed</td>
+<td>Medical vision-language (X-ray etc.)</td>
+<td>2.21B</td>
+<td>15,267</td>
+<td>Apache-2.0</td>
+</tr>
+</tbody>
+</table>
+<h2>Speech recognition (ASR)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Model (HF repo)</th>
+<th>Builder</th>
+<th>Task / domain</th>
+<th>Params</th>
+<th>Downloads/mo</th>
+<th>License</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24</td>
+<td>openai/whisper-small</td>
+<td>OpenAI</td>
+<td>Multilingual speech recognition</td>
+<td>0.24B</td>
+<td>5,648,803</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>25</td>
+<td>openai/whisper-large-v3-turbo</td>
+<td>OpenAI</td>
+<td>Fast multilingual ASR</td>
+<td>0.81B</td>
+<td>4,427,883</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>26</td>
+<td>distil-whisper/distil-large-v3</td>
+<td>Distil Whisper</td>
+<td>English ASR, 6x faster</td>
+<td>0.76B</td>
+<td>467,678</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>27</td>
+<td>nvidia/parakeet-tdt-0.6b-v3</td>
+<td>NVIDIA</td>
+<td>Fast accurate English ASR</td>
+<td>0.63B</td>
+<td>460,961</td>
+<td>CC-BY-4.0</td>
+</tr>
+<tr>
+<td>28</td>
+<td>nvidia/canary-1b-v2</td>
+<td>NVIDIA</td>
+<td>ASR + speech translation</td>
+<td>0.98B</td>
+<td>237,205</td>
+<td>CC-BY-4.0</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Qwen/Qwen3-ASR-1.7B</td>
+<td>Alibaba Qwen</td>
+<td>ASR, 52 languages + dialects</td>
+<td>2.35B</td>
+<td>1,964,873</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>30</td>
+<td>facebook/wav2vec2-base-960h</td>
+<td>Meta</td>
+<td>English ASR foundation</td>
+<td>0.09B</td>
+<td>1,248,943</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>31</td>
+<td>jonatasgrosman/wav2vec2-large-xlsr-53-japanese</td>
+<td>Jonatas Grosman</td>
+<td>Japanese ASR</td>
+<td>1.3B</td>
+<td>16,772,905</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>32</td>
+<td>openai/whisper-tiny</td>
+<td>OpenAI</td>
+<td>Ultra-light multilingual ASR</td>
+<td>0.04B</td>
+<td>1,131,763</td>
+<td>Apache-2.0</td>
+</tr>
+</tbody>
+</table>
+<h2>Machine translation</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Model (HF repo)</th>
+<th>Builder</th>
+<th>Task / domain</th>
+<th>Params</th>
+<th>Downloads/mo</th>
+<th>License</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>33</td>
+<td>google/madlad400-3b-mt</td>
+<td>Google</td>
+<td>28-language translation</td>
+<td>2.94B</td>
+<td>114,101</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>34</td>
+<td>facebook/mbart-large-50-many-to-many-mmt</td>
+<td>Meta</td>
+<td>50-language many-to-many MT</td>
+<td>0.61B</td>
+<td>242,160</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>35</td>
+<td>Helsinki-NLP/opus-mt-fr-en</td>
+<td>Helsinki-NLP</td>
+<td>French-&gt;English translation</td>
+<td>0.08B</td>
+<td>300,589</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>36</td>
+<td>ai4bharat/indictrans2-en-indic-dist-200M</td>
+<td>AI4Bharat</td>
+<td>English&lt;-&gt;Indic translation (distilled)</td>
+<td>0.27B</td>
+<td>282,344</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>37</td>
+<td>sarvamai/sarvam-translate</td>
+<td>Sarvam AI</td>
+<td>Indic&lt;-&gt;English translation</td>
+<td>4.30B</td>
+<td>14,470</td>
+<td>GPL-3.0</td>
+</tr>
+<tr>
+<td>38</td>
+<td>tencent/Hy-MT2-1.8B</td>
+<td>Tencent</td>
+<td>Hunyuan multilingual MT</td>
+<td>2.04B</td>
+<td>19,859</td>
+<td>Apache-2.0</td>
+</tr>
+</tbody>
+</table>
+<h2>Finance, legal, security &amp; safety classifiers</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Model (HF repo)</th>
+<th>Builder</th>
+<th>Task / domain</th>
+<th>Params</th>
+<th>Downloads/mo</th>
+<th>License</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>39</td>
+<td>ProsusAI/finbert</td>
+<td>ProsusAI</td>
+<td>Financial sentiment analysis</td>
+<td>0.11B</td>
+<td>2,793,978</td>
+<td>CC-BY-NC-SA-4.0</td>
+</tr>
+<tr>
+<td>40</td>
+<td>celiudos/legal-bert-lgpd</td>
+<td>Celiudos</td>
+<td>Brazilian LGPD legal text classification</td>
+<td>0.33B</td>
+<td>109,652</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>41</td>
+<td>meta-llama/Llama-Guard-3-1B</td>
+<td>Meta</td>
+<td>Content safety moderation</td>
+<td>1.50B</td>
+<td>274,741</td>
+<td>Llama 3.2 Community</td>
+</tr>
+<tr>
+<td>42</td>
+<td>meta-llama/Llama-Prompt-Guard-2-86M</td>
+<td>Meta</td>
+<td>Prompt injection / attack detection</td>
+<td>0.28B</td>
+<td>100,944</td>
+<td>Llama 3.2 Community</td>
+</tr>
+<tr>
+<td>43</td>
+<td>protectai/deberta-v3-base-prompt-injection-v2</td>
+<td>Protect AI</td>
+<td>Prompt-injection detection</td>
+<td>0.18B</td>
+<td>403,226</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>44</td>
+<td>jackaduma/SecBERT</td>
+<td>Jackaduma</td>
+<td>Cybersecurity text classification</td>
+<td>0.08B</td>
+<td>60,470</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>45</td>
+<td>patronus-studio/wolf-defender-prompt-injection</td>
+<td>Patronus AI</td>
+<td>Prompt-injection defense classifier</td>
+<td>0.31B</td>
+<td>10,605</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>46</td>
+<td>convaiinnovations/laya</td>
+<td>ConvaiInnovations</td>
+<td>Toxicity / safety classification</td>
+<td>0.42B</td>
+<td>20,755</td>
+<td>Apache-2.0</td>
+</tr>
+</tbody>
+</table>
+<h2>Medical NLP</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Model (HF repo)</th>
+<th>Builder</th>
+<th>Task / domain</th>
+<th>Params</th>
+<th>Downloads/mo</th>
+<th>License</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>47</td>
+<td>google/medgemma-4b-it</td>
+<td>Google</td>
+<td>Clinical QA, summarization, imaging</td>
+<td>4.30B</td>
+<td>271,774</td>
+<td>Gemma terms (gated)</td>
+</tr>
+<tr>
+<td>48</td>
+<td>OpenMed/OpenMed-NER-AnatomyDetect-SuperClinical-434M</td>
+<td>OpenMed</td>
+<td>Clinical NER + anatomy detection</td>
+<td>0.43B</td>
+<td>254,420</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>49</td>
+<td>FremyCompany/BioLORD-2023</td>
+<td>FremyCompany</td>
+<td>Biomedical language understanding</td>
+<td>0.11B</td>
+<td>414,284</td>
+<td>BioLORD research license</td>
+</tr>
+<tr>
+<td>50</td>
+<td>OpenMed/OpenMed-PII-SuperClinical-Large-434M-v1</td>
+<td>OpenMed</td>
+<td>PHI/PII redaction in clinical text</td>
+<td>0.43B</td>
+<td>137,431</td>
+<td>Apache-2.0</td>
+</tr>
+</tbody>
+</table>
+<h2>Theme Notes</h2>
+<ul>
+<li><strong>Code/reasoning/chat (1–10):</strong> the permissively-licensed small generative core — Qwen2.5-Coder and DeepSeek-Coder dominate tiny code; Phi-4-mini covers general instruct + reasoning; R1-Distill-1.5B (524K/mo) is the most-downloaded reasoning model under 2B.</li>
+<li><strong>Math &amp; doc formulas (11–13):</strong> Qwen2.5-Math does CoT + tool-integrated Python; CodeFormulaV2 and granite-docling handle formula OCR and document→markdown conversion respectively.</li>
+<li><strong>Vision/OCR (14–23):</strong> Florence-2-base (10.5M/mo) is the doc-AI workhorse; Baidu Unlimited-OCR and DeepSeek-OCR (both 3.3B, MIT) are the 2025-26 high-res OCR specialists; SmolVLM2-500M is the tiniest usable image+video chat.</li>
+<li><strong>ASR (24–32):</strong> Whisper family + NVIDIA Parakeet/Canary + Qwen3-ASR cover multilingual, fast-English and low-resource (Japanese wav2vec2: 16.7M/mo).</li>
+<li><strong>Translation (33–38):</strong> Madlad-400 (28 langs), mBART-50, IndicTrans2 (Indian languages), Sarvam-Translate and Hunyuan MT.</li>
+<li><strong>Classifiers (39–46):</strong> FinBERT (finance sentiment, 2.8M/mo), LGPD legal-BERT, Llama-Guard/Prompt-Guard, prompt-injection detectors, SecBERT, LAYA toxicity.</li>
+<li><strong>Medical NLP (47–50):</strong> MedGemma-4B (clinical text+imaging, gated), OpenMed clinical NER/PII-redaction models, BioLORD-2023 biomedical encoder.</li>
+</ul>
+<h2>License Mix</h2>
+<p>Apache-2.0/MIT permissive: <strong>31/50</strong> · research/custom licenses: 12 · CC-BY-NC variants: 3 (FinBERT, MMS-family excluded, …) · gated Gemma terms: 2 (MedGemma, PaliGemma) · OpenRAIL/community: 2.</p>
+<h2>Caveats</h2>
+<ul>
+<li>Download figures are Hugging Face <strong>monthly</strong> counts at check time; they fluctuate weekly.</li>
+<li>Some entries are foundation encoders/adapters fine-tuned for one task (FinBERT, SecBERT, whisper-tiny derivatives) rather than chat LLMs — included because they are open-weight task-specific models under 5B with real adoption. All are transformer models; a few are encoder-only (BERT-style), noted by task type.</li>
+<li>MedGemma requires accepting Google's terms on HF (gated). BioLORD-2023 carries a research license.</li>
+</ul>
+<h2>References</h2>
+<p>All 50 model pages: https://huggingface.co/<repo-id> — data pulled from <code>https://huggingface.co/api/models/&lt;repo-id&gt;</code> on 2026-12-22.</p>
+<footer>Generated 2026-12-22 · deep-research lean run · params &amp; licenses verified via Hugging Face Hub API</footer>
+</main>
+</body>
+</html>

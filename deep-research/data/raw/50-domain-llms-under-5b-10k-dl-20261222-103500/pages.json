@@ -1,0 +1,27 @@
+{
+  "topic": "50-domain-specific-llms-under-5b-over-10k-downloads",
+  "collected_at": "2026-12-22T10:35:00+05:30",
+  "method": "HF Hub API discovery: keyword/pipeline filters across 13 domains (medical, legal, finance, education, cybersec, translation, summarization, sql, safety, math, code, ASR, VQA) + per-model safetensors/license resolution. Filters applied: params < 5B AND monthly downloads >= 10,000.",
+  "api_endpoints": [
+    "https://huggingface.co/api/models?filter=<kw>&sort=downloads&direction=-1&limit=100",
+    "https://huggingface.co/api/models?<pipeline_tag>=...&sort=downloads&direction=-1&limit=100",
+    "https://huggingface.co/api/models/<repo_id>  (safetensors.total + license tags)"
+  ],
+  "stats": {
+    "raw_candidates_pass1": 589,
+    "after_exclusions_family_dedupe": 332,
+    "resolved_under_5b_pass1": 158,
+    "pass2_generative_candidates": 392,
+    "final_selected": 50,
+    "sum_monthly_downloads_final50": 60151674
+  },
+  "exclusion_rules": ["GGUF/MLX/ONNX quant mirrors", "uncensored/abliterated merges", ">5B params", "<10k monthly downloads"],
+  "pages": [
+    {"title": "HF API: medical domain scan", "url": "https://huggingface.co/api/models?filter=medical&sort=downloads"},
+    {"title": "HF API: translation pipeline scan", "url": "https://huggingface.co/api/models?pipeline_tag=translation&sort=downloads"},
+    {"title": "HF API: ASR pipeline scan", "url": "https://huggingface.co/api/models?pipeline_tag=automatic-speech-recognition&sort=downloads"},
+    {"title": "HF API: image-text-to-text scan", "url": "https://huggingface.co/api/models?pipeline_tag=image-text-to-text&sort=downloads"},
+    {"title": "HF API: code/reasoning/embed scans", "url": "https://huggingface.co/api/models?filter=code&sort=downloads"},
+    {"title": "Final curated list (50 models)", "url": "file:///Users/manjunathkanavi/.hermes/cache/scratch/dr50_final.json"}
+  ]
+}
