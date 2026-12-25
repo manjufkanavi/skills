@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qwen4-35B-A3B Provider Prompt Cache Hit Rate Analysis</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --amber: #d29922;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1.25rem 4rem;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+  }
+  main {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  h1, h2, h3 {
+    color: #f0f6fc;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.35rem;
+    margin-top: 2rem;
+  }
+  h1 {
+    font-size: 1.9rem;
+    border-bottom: 2px solid var(--accent);
+    margin-top: 0;
+  }
+  h2 { font-size: 1.35rem; color: var(--accent); }
+  h3 { font-size: 1.1rem; border-bottom: none; color: var(--green); }
+  p, li { color: var(--text); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  strong { color: #ffffff; }
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0.12rem 0.38rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88em;
+    color: #79c0ff;
+  }
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+  }
+  pre code { border: none; padding: 0; }
+  blockquote {
+    margin: 1.2rem 0;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--amber);
+    background: rgba(210, 153, 34, 0.08);
+    border-radius: 0 6px 6px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 0.9rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    display: block;
+    overflow-x: auto;
+  }
+  th, td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+  td:nth-child(2), th:nth-child(2) { white-space: normal; min-width: 160px; }
+  th {
+    background: #1f242c;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  tr:hover td { background: rgba(88, 166, 255, 0.06); }
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+</style>
+</head>
+<body>
+<main>
+<h1>Qwen4-35B-A3B Provider Prompt Cache Hit Rate Analysis</h1>
+<p><strong>Checked:</strong> December 26, 2026 (<code>2026-12-26</code>) | <strong>Model:</strong> <code>Qwen/Qwen4-35B-A3B</code> (<code>qwen/qwen4-35b-a3b</code>) | <strong>Primary Telemetry Window:</strong> December 18–25, 2026 (OpenRouter), November–December 2026 (Artificial Analysis, Requesty, PathGuided)</p>
+<h2>Executive Summary</h2>
+<p>Across live multi-provider telemetry and controlled multi-turn benchmarks, <strong>there is no single universal "winner" without separating OpenRouter production telemetry from controlled apples-to-apples benchmarks and native explicit-cache APIs</strong>:</p>
+<ol>
+<li><strong>Highest Measured Cache Hit Rate on OpenRouter (Production Traffic):</strong> <strong>Pearl Research (<code>pearl-research/fp8</code>)</strong> ranks <strong>#1</strong> among all 19 standard OpenRouter endpoints at <strong>96.04%</strong> across <strong>18.142B tokens</strong>, achieving the lowest effective input price on the market at <strong>$0.00446/M tokens</strong> (<code>$0.04/M</code> list input, <code>$0.003/M</code> cache read). <strong>Nextbit (<code>nextbit/fp4</code>)</strong> is #2 at <strong>92.48%</strong> (<strong>15.879B tokens</strong>, <code>$0.00728/M</code> effective input, 330 ms p50 latency), and <strong>Modal (<code>modal/fp8</code>)</strong> is #3 at <strong>90.58%</strong> (<strong>13.023B tokens</strong>, <code>$0.00836/M</code> effective input).</li>
+<li><strong>Highest Measured Cache Hit Rate in Controlled Multi-Turn Benchmarks (Artificial Analysis):</strong> Among the 4 direct/major providers evaluated on identical multi-turn agentic workloads, <strong>CoreWeave (BF16)</strong> ranks <strong>#1</strong> at <strong>81.46%</strong> (<code>$0.5676</code>–<code>$0.58</code> cost per Intelligence Index task), ahead of <strong>Alibaba Cloud (75.00%)</strong>, <strong>Bitdeer AI (72.49%)</strong>, and <strong>DeepInfra (61.28%)</strong>. Notably, CoreWeave's OpenRouter production cache hit rate (<strong>82.56%</strong> across 40.158B tokens) closely matches its controlled benchmark (<strong>81.46%</strong>).</li>
+<li><strong>Highest Measured Cache Hit Rate on Direct/Pinned Single-Provider Setups:</strong> <strong>Requesty Gateway</strong> measures <strong>TensorX (EU, BF16)</strong> at <strong>86%</strong> over 7-day production traffic (<code>$0.0136/M</code> effective rate), while <strong>Alibaba Cloud Model Studio</strong> natively supports <strong>deterministic Explicit Cache</strong> (<code>prompt_cache_breakpoint</code> / automatic caching with 5-minute or 1-hour TTL, ≥1,024 tokens) — and workload-pinned runs on OpenRouter's Alibaba endpoint achieved <strong>95.91%</strong> Build cache hit rate across 302.77M tokens in PathGuided's 102-run Spec Gym study.</li>
+<li><strong>Biggest Cost Trap to Avoid:</strong> <strong>Venice (<code>venice/fp8</code>)</strong> advertises the lowest list input price (<code>$0.020/M</code>) on OpenRouter, but <code>supports_implicit_caching</code> is <code>false</code> and its observed cache hit rate is <strong>0.00%</strong>, making its effective input price (<strong>$0.01993/M</strong>) <strong>4.47× higher</strong> than Pearl Research (<strong>$0.00446/M</strong>) and <strong>2.83× higher</strong> than Prime Intellect Flex (<strong>$0.00705/M</strong>) for cache-heavy agentic loops.</li>
+</ol>
+<hr />
+<h2>1. Model Architecture &amp; Why Prompt Caching Is Critical for Qwen4-35B-A3B</h2>
+<p>Alibaba released <code>Qwen/Qwen4-35B-A3B</code> on <strong>December 4, 2026</strong> under the <strong>Apache 2.0</strong> license (<code>1,048,576</code>-token native context window, multimodal text + image + video input, reasoning efforts <code>none</code>/<code>low</code>/<code>high</code>/<code>xhigh</code>). Its internal architecture creates unusual serving and caching requirements:</p>
+<ul>
+<li><strong>Sparse MoE + Large Embedding Footprint:</strong> 35B total routed/shared parameters with ~3B active per token (256 experts: 8 routed + 1 shared), plus ~20.5B per-layer n-gram embedding (PLE) parameters and 2B MTP parameters.</li>
+<li><strong>Hybrid Attention (Gated DeltaNet + Qwen Sparse Attention):</strong> Rather than uniform causal attention across all layers, Qwen4-35B-A3B interleaves linear/recurrent state layers (<strong>Gated DeltaNet / GDN</strong>) with sparse full-attention layers (<strong>Qwen Sparse Attention / QSA</strong>).</li>
+<li><strong>Serving Consequence:</strong> Standard prefix-caching implementations that only snapshot uniform transformer KV blocks cannot safely slice or reuse prefix state across Qwen4 layers. Providers must run hybrid-aware KV/state managers (such as vLLM's Hybrid KV Cache Manager or LMCache's <code>LMCacheMPConnector</code> with <code>--separate-object-groups</code>) and maintain <strong>prefix-aware sticky routing</strong> so consecutive agent turns hit the same GPU worker or shared L2/L3 KV tier.</li>
+</ul>
+<p>Because Qwen4-35B-A3B defaults to <code>reasoning_effort="high"</code> and supports 1M context, agentic coding loops routinely send 40K–100K+ repeated prefix tokens per turn. Standard cache-read pricing (<code>$0.003/M</code> vs <code>$0.06/M</code> base input) represents a <strong>95% discount</strong>, meaning <strong>cache hit rate + cache read price dominate total bill</strong> far more than base input price.</p>
+<hr />
+<h2>2. OpenRouter Production Telemetry (19 Standard + 2 TEE Endpoints)</h2>
+<p>Live telemetry extracted from <code>https://openrouter.ai/qwen/qwen4-35b-a3b</code> and <code>https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints</code> (checked December 26, 2026; chart window December 18–25, 2026). OpenRouter's volume-weighted average across all standard endpoints is <strong>80.82% cache hit rate</strong>, <strong>$0.009739/M</strong> effective input, and <strong>$0.250619/M</strong> effective output.</p>
+<blockquote>
+<p><strong>Methodology caveat:</strong> OpenRouter's <code>cacheHitRate</code> measures actual production traffic served by each endpoint. High hit rates reflect <strong>both</strong> provider KV-cache retention/sticky routing <strong>and</strong> the workload mix hitting that endpoint (e.g., coding agents vs. one-shot prompts).</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Rank</th>
+<th>Provider (OpenRouter Tag)</th>
+<th>Quant</th>
+<th style="text-align: right;">Cache Hit Rate</th>
+<th style="text-align: right;">Volume (Tokens)</th>
+<th style="text-align: right;">List Input /M</th>
+<th style="text-align: right;">Cache Read /M</th>
+<th style="text-align: right;">Effective Input /M</th>
+<th style="text-align: right;">List Output /M</th>
+<th style="text-align: right;">p50 Latency</th>
+<th style="text-align: right;">p50 Speed (t/s)</th>
+<th style="text-align: center;">ZDR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><strong>Pearl Research</strong> (<code>pearl-research/fp8</code>)</td>
+<td>FP8</td>
+<td style="text-align: right;"><strong>96.04%</strong></td>
+<td style="text-align: right;">18.142B</td>
+<td style="text-align: right;">$0.0400</td>
+<td style="text-align: right;">$0.0030</td>
+<td style="text-align: right;"><strong>$0.00446</strong></td>
+<td style="text-align: right;">$0.3000</td>
+<td style="text-align: right;">787 ms</td>
+<td style="text-align: right;">163</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><strong>Nextbit</strong> (<code>nextbit/fp4</code>)</td>
+<td>FP4</td>
+<td style="text-align: right;"><strong>92.48%</strong></td>
+<td style="text-align: right;">15.879B</td>
+<td style="text-align: right;">$0.0600</td>
+<td style="text-align: right;">$0.0030</td>
+<td style="text-align: right;"><strong>$0.00728</strong></td>
+<td style="text-align: right;">$0.3500</td>
+<td style="text-align: right;">330 ms</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><strong>Modal</strong> (<code>modal/fp8</code>)</td>
+<td>FP8</td>
+<td style="text-align: right;"><strong>90.58%</strong></td>
+<td style="text-align: right;">13.023B</td>
+<td style="text-align: right;">$0.0600</td>
+<td style="text-align: right;">$0.0030</td>
+<td style="text-align: right;"><strong>$0.00836</strong></td>
+<td style="text-align: right;">$0.3600</td>
+<td style="text-align: right;">386 ms</td>
+<td style="text-align: right;">175</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td><strong>Inworld</strong> (<code>inworld/us</code>)</td>
+<td>Unstated</td>
+<td style="text-align: right;"><strong>89.11%</strong></td>
+<td style="text-align: right;">14.469B</td>
+<td style="text-align: right;">$0.0600</td>
+<td style="text-align: right;">$0.0030</td>
+<td style="text-align: right;"><strong>$0.00919</strong></td>
+<td style="text-align: right;">$0.3600</td>
+<td style="text-align: right;">366 ms</td>
+<td style="text-align: right;">227</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td><strong>Chutes</strong> (<code>chutes/fp4</code>)</td>
+<td>FP4</td>
+<td style="text-align: right;"><strong>84.25%</strong></td>
+<td style="text-align: right;">1.189B</td>
+<td style="text-align: right;">$0.0360</td>
+<td style="text-align: right;">$0.0018</td>
+<td style="text-align: right;"><strong>$0.00718</strong></td>
+<td style="text-align: right;">$0.2200</td>
+<td style="text-align: right;">2,353 ms</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td><strong>Morph</strong> (<code>morph/fp8</code>)</td>
+<td>FP8</td>
+<td style="text-align: right;"><strong>83.82%</strong></td>
+<td style="text-align: right;">2.200B</td>
+<td style="text-align: right;">$0.0600</td>
+<td style="text-align: right;">$0.0030</td>
+<td style="text-align: right;">$0.01219</td>
+<td style="text-align: right;">$0.3600</td>
+<td style="text-align: right;">235.5 ms</td>
+<td style="text-align: right;">164</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td><strong>CoreWeave</strong> (<code>coreweave/bf16</code>)</td>
+<td>BF16</td>
+<td style="text-align: right;"><strong>82.56%</strong></td>
+<td style="text-align: right;">40.158B</td>
+<td style="text-align: right;">$0.0600</td>
+<td style="text-align: right;">$0.0030</td>
+<td style="text-align: right;">$0.01293</td>
+<td style="text-align: right;">$0.3600</td>
+<td style="text-align: right;">314 ms</td>
+<td style="text-align: right;">183</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td><strong>Prime Intellect</strong> (<code>primeintellect/fp8</code>)</td>
+<td>FP8</td>
+<td style="text-align: right;"><strong>82.25%</strong></td>
+<td style="text-align: right;">16.542B</td>
+<td style="text-align: right;">$0.0600</td>
+<td style="text-align: right;">$0.0030</td>
+<td style="text-align: right;">$0.01310</td>
+<td style="text-align: right;">$0.3600</td>
+<td style="text-align: right;">339 ms</td>
+<td style="text-align: right;">289</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td><strong>DeepInfra</strong> (<code>deepinfra/fp4</code>)</td>
+<td>FP4</td>
+<td style="text-align: right;"><strong>81.82%</strong></td>
+<td style="text-align: right;">13.150B</td>
+<td style="text-align: right;">$0.0600</td>
+<td style="text-align: right;">$0.0030</td>
+<td style="text-align: right;">$0.01335</td>
+<td style="text-align: right;">$0.3600</td>
+<td style="text-align: right;">380 ms</td>
+<td style="text-align: right;">198</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td><strong>Prime Intellect</strong> (<code>primeintellect/flex</code>)</td>
+<td>FP8</td>
+<td style="text-align: right;"><strong>80.50%</strong></td>
+<td style="text-align: right;">119.825B</td>
+<td style="text-align: right;">$0.0300</td>
+<td style="text-align: right;">$0.0015</td>
+<td style="text-align: right;"><strong>$0.00705</strong></td>
+<td style="text-align: right;">$0.1800</td>
+<td style="text-align: right;">368.5 ms</td>
+<td style="text-align: right;">261.5</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: right;">11</td>
+<td><strong>DekaLLM</strong> (<code>dekallm</code>)</td>
+<td>Unstated</td>
+<td style="text-align: right;"><strong>73.06%</strong></td>
+<td style="text-align: right;">0.031B</td>
+<td style="text-align: right;">$0.0600</td>
+<td style="text-align: right;">$0.0030</td>
+<td style="text-align: right;">$0.01827</td>
+<td style="text-align: right;">$0.3600</td>
+<td style="text-align: right;">863 ms</td>
+<td style="text-align: right;">127.5</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td><strong>Prime Intellect</strong> (<code>primeintellect/fast</code>)</td>
+<td>FP8</td>
+<td style="text-align: right;"><strong>71.81%</strong></td>
+<td style="text-align: right;">0.675B</td>
+<td style="text-align: right;">$0.1200</td>
+<td style="text-align: right;">$0.0060</td>
+<td style="text-align: right;">$0.03810</td>
+<td style="text-align: right;">$0.7200</td>
+<td style="text-align: right;">459.5 ms</td>
+<td style="text-align: right;">361</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: right;">13</td>
+<td><strong>Featherless</strong> (<code>featherless/bf16</code>)</td>
+<td>BF16</td>
+<td style="text-align: right;"><strong>71.32%</strong></td>
+<td style="text-align: right;">3.314B</td>
+<td style="text-align: right;">$0.0450</td>
+<td style="text-align: right;">$0.0022</td>
+<td style="text-align: right;">$0.01448</td>
+<td style="text-align: right;">$0.2700</td>
+<td style="text-align: right;">899 ms</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: right;">14</td>
+<td><strong>Alibaba Cloud Int.</strong> (<code>alibaba</code>)</td>
+<td>Unstated</td>
+<td style="text-align: right;"><strong>69.49%</strong></td>
+<td style="text-align: right;">5.186B</td>
+<td style="text-align: right;">$0.0600</td>
+<td style="text-align: right;">$0.0030</td>
+<td style="text-align: right;">$0.02040</td>
+<td style="text-align: right;">$0.3600</td>
+<td style="text-align: right;">944 ms</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td style="text-align: right;">15</td>
+<td><strong>Wafer</strong> (<code>wafer/fp8</code>)</td>
+<td>FP8</td>
+<td style="text-align: right;"><strong>66.45%</strong></td>
+<td style="text-align: right;">3.819B</td>
+<td style="text-align: right;">$0.0300</td>
+<td style="text-align: right;">$0.0030</td>
+<td style="text-align: right;">$0.01200</td>
+<td style="text-align: right;">$0.1800</td>
+<td style="text-align: right;">256 ms</td>
+<td style="text-align: right;">146</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td><strong>io.net</strong> (<code>io-net/fp8</code>)</td>
+<td>FP8</td>
+<td style="text-align: right;"><strong>58.21%</strong></td>
+<td style="text-align: right;">0.634B</td>
+<td style="text-align: right;">$0.0450</td>
+<td style="text-align: right;">$0.0023</td>
+<td style="text-align: right;">$0.02004</td>
+<td style="text-align: right;">$0.2680</td>
+<td style="text-align: right;">537 ms</td>
+<td style="text-align: right;">135</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: right;">17</td>
+<td><strong>AkashML</strong> (<code>akashml/fp8</code>)</td>
+<td>FP8</td>
+<td style="text-align: right;"><strong>57.49%</strong></td>
+<td style="text-align: right;">4.827B</td>
+<td style="text-align: right;">$0.0600</td>
+<td style="text-align: right;">$0.0030</td>
+<td style="text-align: right;">$0.02720</td>
+<td style="text-align: right;">$0.3600</td>
+<td style="text-align: right;">573 ms</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td style="text-align: right;">18</td>
+<td><strong>Darkbloom</strong> (<code>darkbloom/int4</code>)</td>
+<td>INT4</td>
+<td style="text-align: right;"><strong>42.59%</strong></td>
+<td style="text-align: right;">6.232B</td>
+<td style="text-align: right;">$0.0240</td>
+<td style="text-align: right;">$0.0012</td>
+<td style="text-align: right;">$0.01423</td>
+<td style="text-align: right;">$0.1440</td>
+<td style="text-align: right;">471 ms</td>
+<td style="text-align: right;">123</td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td style="text-align: right;">19</td>
+<td><strong>Venice</strong> (<code>venice/fp8</code>)</td>
+<td>FP8</td>
+<td style="text-align: right;"><strong>0.00%</strong></td>
+<td style="text-align: right;">4.297B</td>
+<td style="text-align: right;">$0.0200</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">$0.01993</td>
+<td style="text-align: right;">$0.1500</td>
+<td style="text-align: right;">793 ms</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: center;">Yes</td>
+</tr>
+</tbody>
+</table>
+<h3>Variant Endpoints (<code>:tee</code> and <code>:batch</code>)</h3>
+<ul>
+<li><strong><code>qwen/qwen4-35b-a3b:tee</code>:</strong> <strong>Chutes</strong> posts <strong>72.09%</strong> cache hit rate (227.8M tokens, <code>$0.01134/M</code> effective input), outperforming <strong>Cohere</strong> at <strong>50.36%</strong> (1.648B tokens, <code>$0.01506/M</code> effective input).</li>
+<li><strong><code>qwen/qwen4-35b-a3b:batch</code>:</strong> No prompt-cache telemetry published in OpenRouter's <code>providerSummaries</code>.</li>
+</ul>
+<hr />
+<h2>3. Controlled Multi-Turn Benchmarks (Artificial Analysis, Requesty, PathGuided)</h2>
+<p>To separate provider caching efficiency from OpenRouter traffic-mix bias, independent harnesses evaluate identical multi-turn agentic workloads:</p>
+<h3>A. Artificial Analysis (<code>Qwen4 35B A3B (Xhigh)</code>, Controlled Multi-Turn Agentic Sessions)</h3>
+<p>Source: <code>https://artificialanalysis.ai/models/qwen4-35b-a3b/providers</code> (4 direct API providers benchmarked on identical workloads; median cache hit rate over 4-week window):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Rank</th>
+<th>Provider</th>
+<th style="text-align: right;">Controlled Cache Hit Rate</th>
+<th style="text-align: right;">List Input /M</th>
+<th style="text-align: right;">Cache Hit Price /M</th>
+<th style="text-align: right;">Cache Discount</th>
+<th style="text-align: right;">Cost / Intelligence Index Task</th>
+<th style="text-align: right;">Time / Task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><strong>CoreWeave</strong></td>
+<td style="text-align: right;"><strong>81.46%</strong></td>
+<td style="text-align: right;">$0.06</td>
+<td style="text-align: right;">$0.003</td>
+<td style="text-align: right;">95%</td>
+<td style="text-align: right;"><strong>$0.5676</strong> (~$0.58)</td>
+<td style="text-align: right;">18.2 min</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><strong>Alibaba Cloud</strong></td>
+<td style="text-align: right;"><strong>75.00%</strong></td>
+<td style="text-align: right;">$0.06</td>
+<td style="text-align: right;">$0.003</td>
+<td style="text-align: right;">95%</td>
+<td style="text-align: right;"><strong>$0.6882</strong> (~$0.71)</td>
+<td style="text-align: right;">46.0 min</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><strong>Bitdeer AI</strong></td>
+<td style="text-align: right;"><strong>72.49%</strong></td>
+<td style="text-align: right;">$0.06</td>
+<td style="text-align: right;"><strong>$0.030</strong></td>
+<td style="text-align: right;"><strong>50%</strong></td>
+<td style="text-align: right;"><strong>$1.3759</strong> (~$1.42)</td>
+<td style="text-align: right;"><strong>12.8 min</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td><strong>DeepInfra</strong></td>
+<td style="text-align: right;"><strong>61.28%</strong></td>
+<td style="text-align: right;">$0.06</td>
+<td style="text-align: right;">$0.003</td>
+<td style="text-align: right;">95%</td>
+<td style="text-align: right;"><strong>$0.9442</strong> (~$0.97)</td>
+<td style="text-align: right;">19.0 min</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key takeaway from Artificial Analysis:</strong> <strong>CoreWeave</strong> achieves both the highest controlled cache hit rate (<strong>81.46%</strong>) and the lowest cost per task (<strong>$0.5676</strong>), while serving full <strong>BF16</strong> weights. <strong>Bitdeer AI</strong> is the fastest (<strong>12.8 min/task</strong>), but its weak 50% cache discount (<code>$0.03/M</code> cache hit vs <code>$0.003/M</code> everywhere else) makes it <strong>2.4× more expensive per task</strong> than CoreWeave.</p>
+<h3>B. Requesty Gateway &amp; PathGuided Spec Gym</h3>
+<ul>
+<li><strong>Requesty Gateway (<code>tensorx/qwen4-35b-a3b</code>):</strong> Across 7-day production traffic (average 80,776 tokens/request), <strong>TensorX (EU, BF16, ZDR)</strong> achieved an <strong>86% cache hit rate</strong>, cutting effective blended token cost by 78% (from <code>$0.0623/M</code> uncached to <code>$0.0136/M</code>), with 703 ms TTFT, 276 tok/s, and 99.7% success rate.</li>
+<li><strong>PathGuided Spec Gym (102-run isolated coding harness, Dec 6–11, 2026):</strong> Pinned to OpenRouter's Alibaba endpoint (<code>openrouter-alibaba/qwen/qwen4-35b-a3b:xhigh</code>), sequential multi-turn coding sessions (<code>1,333</code> turns, <code>302.77M</code> Build tokens, <code>80.1%</code> &gt;100K context) sustained <strong>95.91%</strong> Build cache hit rate and <strong>88.83%</strong> Review cache hit rate.</li>
+</ul>
+<hr />
+<h2>4. Why Hit Rates Diverge: Explicit vs. Implicit Caching &amp; Sticky Routing</h2>
+<ol>
+<li><strong>Alibaba Native Explicit Cache vs. Implicit Cache (<code>69.49%</code> vs. <code>95.91%</code>):</strong></li>
+<li>On Alibaba Cloud Model Studio directly (<code>qwen4-35b-a3b</code>), <strong>Explicit Cache</strong> (<code>prompt_cache_breakpoint</code> / <code>cache_control</code> or automatic caching with <code>5m</code> or <code>1h</code> TTL, minimum <strong>1,024 tokens</strong>, up to 20 content blocks) provides <strong>deterministic cache hits</strong> as long as the prefix matches and TTL has not expired (<code>$0.075/M</code> 5m write, <code>$0.12/M</code> 1h write, <code>$0.003/M</code> read).</li>
+<li><strong>Implicit Cache</strong> (used when no explicit cache parameters are passed, including via OpenRouter's <code>alibaba</code> adapter) is best-effort and non-deterministic across load-balanced nodes, explaining why OpenRouter's <code>alibaba</code> endpoint averages <strong>69.49%</strong> while sticky single-session builds hit <strong>95.91%</strong>.</li>
+<li><strong>OpenRouter Sticky Routing &amp; <code>session_id</code>:</strong></li>
+<li>By default, OpenRouter hashes the first system/developer message and first non-system message to pin subsequent turns to the same endpoint for up to <strong>60 minutes</strong> of inactivity.</li>
+<li><strong>Trap for agents:</strong> If an agent mutates timestamps, dynamic repo state, or tool lists at the top of the prompt, automatic hashing breaks and OpenRouter may re-route or miss the provider's KV cache. Passing an explicit <code>session_id</code> (body) or <code>x-session-id</code> (header) preserves endpoint stickiness from turn 1.</li>
+<li>Setting <code>provider.order</code> disables OpenRouter's automatic sticky fallback behavior if misconfigured; pin a single high-cache provider slug deliberately rather than rotating across multiple providers.</li>
+<li><strong>Provider-Side Pricing &amp; Quantization Trade-offs:</strong></li>
+<li><strong>Pearl Research (<code>fp8</code>)</strong> combines the highest hit rate (<strong>96.04%</strong>) with <code>$0.04/M</code> base input and <code>$0.003/M</code> cache read, giving the lowest effective input cost (<strong>$0.00446/M</strong>), though output is <code>$0.30/M</code> and p50 latency is higher (<code>787 ms</code>).</li>
+<li><strong>Prime Intellect Flex (<code>primeintellect/flex</code>, FP8)</strong> has a lower hit rate (<strong>80.50%</strong>) on 119.8B tokens—the highest volume on OpenRouter—yet its <code>$0.03/M</code> input, <code>$0.0015/M</code> cache read, and <code>$0.18/M</code> output yield <strong>$0.00705/M</strong> effective input and <strong>$0.18/M</strong> output (<code>261.5 t/s</code>), often beating higher-hit-rate <code>$0.36/M</code>-output hosts on total request cost when output tokens exceed ~10% of input.</li>
+<li><strong>CoreWeave (<code>coreweave/bf16</code>)</strong> is the top choice when <strong>full BF16 precision</strong> (no FP8/FP4 quantization loss) and <strong>controlled-benchmark #1 caching (81.46% AA / 82.56% OR)</strong> are both required.</li>
+</ol>
+<hr />
+<h2>5. Practical Recommendation Matrix</h2>
+<table>
+<thead>
+<tr>
+<th>Priority / Use Case</th>
+<th>Best Provider / Route</th>
+<th>Cache Hit Rate</th>
+<th>Why It Wins</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Highest OpenRouter Hit Rate &amp; Lowest Effective Input Cost</strong></td>
+<td><strong>Pearl Research</strong> (<code>pearl-research/fp8</code>)</td>
+<td><strong>96.04%</strong> (OpenRouter)</td>
+<td>#1 hit rate across 18.14B tokens; <code>$0.00446/M</code> effective input, ZDR enabled.</td>
+</tr>
+<tr>
+<td><strong>Best Overall Agentic Cost (Input + Output Combined) on OpenRouter</strong></td>
+<td><strong>Prime Intellect Flex</strong> (<code>primeintellect/flex</code>, FP8)</td>
+<td><strong>80.50%</strong> (OpenRouter, 119.8B toks)</td>
+<td>Half-price cache read (<code>$0.0015/M</code>) + <code>$0.18/M</code> output + <code>261.5 t/s</code> speed.</td>
+</tr>
+<tr>
+<td><strong>Best Controlled-Benchmark Hit Rate &amp; Full BF16 Precision</strong></td>
+<td><strong>CoreWeave</strong> (<code>coreweave/bf16</code> or direct Forge)</td>
+<td><strong>81.46%</strong> (AA) / <strong>82.56%</strong> (OR)</td>
+<td>#1 on Artificial Analysis multi-turn benchmark (<code>$0.5676/task</code>), unquantized BF16, 40.16B OR volume.</td>
+</tr>
+<tr>
+<td><strong>Fastest High-Cache Low-Latency FP8/FP4 Endpoints</strong></td>
+<td><strong>Nextbit</strong> (<code>fp4</code>, 330 ms) / <strong>Modal</strong> (<code>fp8</code>, 386 ms) / <strong>Inworld</strong> (366 ms, 227 t/s)</td>
+<td><strong>92.48%</strong> / <strong>90.58%</strong> / <strong>89.11%</strong></td>
+<td>Top-4 OpenRouter cache hit rates with &lt;400 ms p50 TTFT and ZDR.</td>
+</tr>
+<tr>
+<td><strong>Deterministic SLA Caching (Explicit TTL Breakpoints)</strong></td>
+<td><strong>Alibaba Cloud Model Studio (Direct)</strong></td>
+<td><strong>75.00%</strong> (AA) to <strong>95.91%</strong> (pinned)</td>
+<td>Native <code>prompt_cache_breakpoint</code> / 5m &amp; 1h TTL guarantees deterministic prefix reuse.</td>
+</tr>
+<tr>
+<td><strong>EU ZDR Gateway Alternative</strong></td>
+<td><strong>TensorX via Requesty</strong> (<code>tensorx/qwen4-35b-a3b</code>, BF16)</td>
+<td><strong>86%</strong> (Requesty 7d)</td>
+<td>Strong BF16 caching (<code>$0.003/M</code> read, <code>$0.0136/M</code> effective) with EU ZDR.</td>
+</tr>
+<tr>
+<td><strong>Avoid for Multi-Turn / Agentic Loops</strong></td>
+<td><strong>Venice</strong> (<code>venice/fp8</code>) &amp; <strong>Darkbloom</strong> (<code>darkbloom/int4</code>)</td>
+<td><strong>0.00%</strong> / <strong>42.59%</strong></td>
+<td>Venice disables caching entirely (<code>$0.01993/M</code> eff input = 4.47× Pearl Research).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>References</h2>
+<ol>
+<li>OpenRouter — Qwen4 35B A3B Model Page &amp; Live Provider Telemetry: https://openrouter.ai/qwen/qwen4-35b-a3b</li>
+<li>OpenRouter — Qwen4 35B A3B Endpoints API: https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints</li>
+<li>OpenRouter — Qwen4 35B A3B (TEE) Variant Telemetry: https://openrouter.ai/qwen/qwen4-35b-a3b:tee</li>
+<li>OpenRouter — Qwen4 35B A3B (Batch) Variant: https://openrouter.ai/qwen/qwen4-35b-a3b:batch</li>
+<li>OpenRouter Docs — Prompt Caching &amp; Provider Sticky Routing (<code>session_id</code>): https://openrouter.ai/docs</li>
+<li>Artificial Analysis — Qwen4 35B A3B API Provider Benchmarking &amp; Cache Hit Rate: https://artificialanalysis.ai/models/qwen4-35b-a3b/providers</li>
+<li>Artificial Analysis — Prompt Caching Cost &amp; Performance Analysis Across Providers: https://artificialanalysis.ai/models/caching</li>
+<li>Artificial Analysis — Qwen4 35B A3B Model Overview: https://artificialanalysis.ai/models/qwen4-35b-a3b</li>
+<li>Requesty — Qwen4 35B A3B (TensorX EU BF16 7-Day Telemetry): https://www.requesty.ai/model/alibaba/qwen4-35b-a3b</li>
+<li>Alibaba Cloud Model Studio — Explicit Cache (Qwen4 Series): https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4.md</li>
+<li>Alibaba Cloud Model Studio — <code>qwen4-35b-a3b</code> Pricing, Context Limits &amp; Capabilities: https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b</li>
+<li>PathGuided — Qwen4 35B-A3B 102-Run Spec Gym Evaluation &amp; OpenRouter Cache Trap: https://pathguided.com/models/updates/2026-12-06-qwen4-35b-a3b-era2</li>
+<li>Routed — Qwen4 35B A3B, Where the Cache Price Matters More Than the Rate: https://routed.sh/models/qwen4-35b-a3b.md</li>
+<li>Routed — Prompt Caching Discount Comparison (23 Models): https://routed.sh/data/cache-discounts</li>
+<li>BroadRouter — Qwen4 35B A3B API Pricing Across Providers (Novita, Alibaba, CoreWeave, DeepInfra): https://broadrouter.com/llm-api-pricing/qwen4-35b-a3b/</li>
+<li>InferenceIndex — Qwen4 35B A3B API Pricing (17 Providers &amp; Self-Hosting Cost): https://inferenceindex.dev/models/qwen-qwen4-35b-a3b/</li>
+<li>ModelFlare — Qwen4-35B-A3B API Pricing, vLLM &amp; llama.cpp Setup: https://modelflare.dev/articles/qwen4-35b-a3b-api</li>
+<li>Velobase — Qwen4 35B A3B Provider Catalog: https://velobase.io/models/qwen/qwen4-35b-a3b</li>
+<li>ProviderBench — Fastest Qwen4 35B A3B Inference Providers: https://providerbench.ai/models/qwen/qwen4-35b-a3b/fastest</li>
+<li>LMCache — Hybrid Attention &amp; Prefix Caching with <code>LMCacheMPConnector</code> (<code>--separate-object-groups</code>): https://lmcache.ai</li>
+<li>PathGuided — Qwen4 35B A3B Benchmarks: https://pathguided.com/models/qwen4-35b-a3b</li>
+<li>LLM Pricing — Qwen4 35B-A3B Pricing: https://llmpricing.dev/m/alibaba/qwen4-35b-a3b/</li>
+<li>Artificial Analysis — Alibaba Cloud Provider Profile: https://artificialanalysis.ai/providers/alibaba_cloud</li>
+<li>GitHub (<code>anomalyco/models.dev</code>) — <code>qwen4-35b-a3b.toml</code>: https://github.com/anomalyco/models.dev/blob/dev/providers/alibaba/models/qwen4-35b-a3b.toml</li>
+<li>OptimToken — Qwen4 35B A3B (TEE) API Pricing: https://optimtoken.optimnow.io/models/alibaba/qwen4-35b-a3b-tee</li>
+</ol>
+</main>
+</body>
+</html>
