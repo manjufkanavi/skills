@@ -1,0 +1,97 @@
+{
+  "topic": "openrouter-provider-cache-hit-rate-ranking",
+  "run_type": "live-telemetry + web-search + endpoint-audit (deep-research)",
+  "timestamp": "2026-12-26T01:55:00+05:30",
+  "queries": [
+    "\"openrouter\" \"cache hit\" OR \"prompt caching\" site:reddit.com/r/openrouter OR site:github.com OR \"parasail.io\" OR \"atakangul.com\" OR \"keln.ai\"",
+    "\"openrouter\" prompt caching provider \"Alibaba\" OR \"Parasail\" OR \"DeepInfra\" OR \"Fireworks\" OR \"Chutes\" \"cache_control\" OR \"sticky\"",
+    "\"parasail.io\" OR \"keln.ai\" openrouter cache hit rate",
+    "Live OpenRouter providerSummaries telemetry audit across 8 open-weight models (qwen/qwen4-35b-a3b, qwen/qwen3.6-35b-a3b, qwen/qwen4-max, qwen/qwen3.8-27b, z-ai/glm-5.4, moonshotai/kimi-k3.1-pro, deepseek/deepseek-v4.1-flash, deepseek/deepseek-v3.2)",
+    "Live OpenRouter /api/v1/models/qwen/qwen4-35b-a3b/endpoints pricing and supports_implicit_caching audit"
+  ],
+  "local_sources": [
+    "/Users/manjunathkanavi/.hermes/state.db"
+  ],
+  "pages": [
+    {
+      "title": "OpenRouter Qwen4-35B-A3B Providers & Live Cache Hit Rate Telemetry",
+      "url": "https://openrouter.ai/qwen/qwen4-35b-a3b"
+    },
+    {
+      "title": "OpenRouter Qwen4-35B-A3B Endpoints Pricing API",
+      "url": "https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints"
+    },
+    {
+      "title": "OpenRouter Prompt Caching Best Practices & Sticky Routing",
+      "url": "https://openrouter.ai/docs/guides/best-practices/prompt-caching"
+    },
+    {
+      "title": "OpenRouter State of AI 2026 Report",
+      "url": "https://openrouter.ai/state-of-ai"
+    },
+    {
+      "title": "OpenRouter Provider Selection & Routing Docs",
+      "url": "https://openrouter.ai/docs/guides/routing/provider-selection"
+    },
+    {
+      "title": "OpenRouter Qwen3.6-35B-A3B Live Provider Telemetry",
+      "url": "https://openrouter.ai/qwen/qwen3.6-35b-a3b"
+    },
+    {
+      "title": "OpenRouter Qwen4-Max Live Provider Telemetry",
+      "url": "https://openrouter.ai/qwen/qwen4-max"
+    },
+    {
+      "title": "OpenRouter Qwen3.8-27B Live Provider Telemetry",
+      "url": "https://openrouter.ai/qwen/qwen3.8-27b"
+    },
+    {
+      "title": "OpenRouter GLM-5.4 Live Provider Telemetry",
+      "url": "https://openrouter.ai/z-ai/glm-5.4"
+    },
+    {
+      "title": "OpenRouter Kimi-K3.1-Pro Live Provider Telemetry",
+      "url": "https://openrouter.ai/moonshotai/kimi-k3.1-pro"
+    },
+    {
+      "title": "OpenRouter DeepSeek-V4.1-Flash Live Provider Telemetry",
+      "url": "https://openrouter.ai/deepseek/deepseek-v4.1-flash"
+    },
+    {
+      "title": "OpenRouter DeepSeek-V3.2 Live Provider Telemetry",
+      "url": "https://openrouter.ai/deepseek/deepseek-v3.2"
+    },
+    {
+      "title": "Parasail Blog: OpenRouter 2026 Report & ~90% Cache Hit Rate on Mixed GPUs",
+      "url": "https://www.parasail.io/blog/openrouter-2026-report-parasail-cache-rate-mixed-gpus"
+    },
+    {
+      "title": "Atakan Gul: Same Cache Hits, 1.7x the Price (OpenRouter Provider Pinning)",
+      "url": "https://atakangul.com/blogs/prompt-caching-openrouter-routing/"
+    },
+    {
+      "title": "Keln AI Gateway Benchmark: DeepSeek V4.1 Flash",
+      "url": "https://keln.ai/blog/ai-gateway-benchmark-deepseek-v4-1-flash"
+    },
+    {
+      "title": "GitHub OpenClaw Issue #9600: OpenRouter Prompt Caching & cache_control",
+      "url": "https://github.com/openclaw/openclaw/issues/9600"
+    },
+    {
+      "title": "Reddit r/openrouter: Is anyone else paying 10-32x more on OpenRouter",
+      "url": "https://www.reddit.com/r/openrouter/comments/1uf3ij4/is_anyone_else_paying_1032x_more_on_openrouter/"
+    },
+    {
+      "title": "Reddit r/openrouter: Low cache hit rate when using OpenRouter",
+      "url": "https://www.reddit.com/r/openrouter/comments/1vj36de/low_cache_hit_rate_when_using_openrouter/"
+    },
+    {
+      "title": "Reddit r/openrouter: Struggling with cache rehits due to provider switching",
+      "url": "https://www.reddit.com/r/openrouter/comments/1vm07qs/struggling_with_cache_rehits_due_to_provider/"
+    },
+    {
+      "title": "Reddit r/SillyTavernAI: PSA some OpenRouter providers are pocketing your cache savings",
+      "url": "https://www.reddit.com/r/SillyTavernAI/comments/1te5kj4/psa_some_openrouter_providers_are_pocketing_your/"
+    }
+  ]
+}

@@ -1129,5 +1129,17 @@
     "rounds": 3,
     "timestamp": "2026-12-26T01:20:00+05:30",
     "note": "MLX-only Splash Qwen4-35B-A3B quant analysis for 64GB M4 Max Mac Studio: imprintlabs/Swift-Qwen4-35B-A3B-MLX-Imprint (#1 stock Splash pick, 15.94 GiB resident, -5.00 GiB RAM, +7pp TB2.1/LCB, 0/8 55K loops, 23.9% fewer prefill weight bytes), Imprint-4bit (#2 all-4bit), CreeJee Swift oQ4e/oQ3e (requires tokenizer-compat copy for Splash)."
+  },
+  "openrouter-provider-cache-hit-rate-ranking-20261226-015500": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/openrouter-provider-cache-hit-rate-ranking",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/openrouter-provider-cache-hit-rate-ranking",
+    "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/openrouter-provider-cache-hit-rate-ranking-20261226-015500",
+    "pages_count": 20,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 5,
+    "rounds": 2,
+    "timestamp": "2026-12-26T01:55:00+05:30",
+    "note": "OpenRouter inference provider prompt cache hit rate Top 5 ranking (high to low) on qwen/qwen4-35b-a3b (Pearl Research 96.04%, Nextbit 92.48%, Modal 90.58%, Inworld 89.11%, Chutes 84.25% vs Venice 0.00%) and cross-model telemetry across 8 open-weight models (Parasail #1 at 93.44%, Morph 93.15%, inference.net 93.04%, Modal 92.27%, River 91.37%), plus forum findings, sticky-routing mechanics, and USD/INR cost impact on 5.8794B/0.0253B Splash workload."
   }
 }

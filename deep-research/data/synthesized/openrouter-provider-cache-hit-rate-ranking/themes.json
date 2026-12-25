@@ -1,0 +1,39 @@
+{
+  "topic": "openrouter-provider-cache-hit-rate-ranking",
+  "workload_baseline": "5.8794B gross input + 0.0253B output tokens from ~/.hermes/state.db (2026-10-20 to 2026-12-26), INR FX 92.8311/USD (FBIL/RBI Dec 24, 2026)",
+  "themes": [
+    {
+      "id": "qwen4-35b-a3b-top5-cache-providers",
+      "name": "Top 5 Inference Providers for qwen/qwen4-35b-a3b Prompt Cache Hit Rate",
+      "sources": [
+        "https://openrouter.ai/qwen/qwen4-35b-a3b",
+        "https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints"
+      ],
+      "claim": "Across 19 live OpenRouter endpoints for qwen/qwen4-35b-a3b (weighted average 80.82%), the top 5 high-to-low cache hit rates are Pearl Research (96.04%, 18.14B tokens), Nextbit (92.48%, 15.88B tokens), Modal (90.58%, 13.02B tokens), Inworld (89.11%, 14.47B tokens), and Chutes (84.25%, 1.19B tokens). Pinning Pearl Research reduces the 5.8794B/0.0253B workload cost to $33.80 (Rs 3,137.54) versus $63.60 (Rs 5,903.73) at OpenRouter's weighted average and $120.96 (Rs 11,228.90) on Venice (0.00% cache hit)."
+    },
+    {
+      "id": "cross-model-open-weight-top5",
+      "name": "Platform-Wide Top 5 OpenRouter Providers Across Multi-Model Open-Weight Telemetry",
+      "sources": [
+        "https://openrouter.ai/state-of-ai",
+        "https://www.parasail.io/blog/openrouter-2026-report-parasail-cache-rate-mixed-gpus",
+        "https://openrouter.ai/qwen/qwen3.6-35b-a3b",
+        "https://openrouter.ai/z-ai/glm-5.4",
+        "https://openrouter.ai/moonshotai/kimi-k3.1-pro",
+        "https://openrouter.ai/deepseek/deepseek-v4.1-flash"
+      ],
+      "claim": "Aggregating live telemetry across 8 major open-weight models for multi-model providers (>=3 models and >=5B tokens), Parasail ranks #1 at 93.44% token-weighted hit rate (33.55B tokens across 5 models), followed by Morph (93.15%), inference.net (93.04%), Modal (92.27%), and River (91.37%), consistent with OpenRouter's State of AI report showing a 91% median agentic cache hit rate across 75 qualifying open-weight providers."
+    },
+    {
+      "id": "routing-pitfalls-and-pinning-fixes",
+      "name": "Load-Balancing Pitfalls, Explicit cache_control Traps, and Provider Pinning",
+      "sources": [
+        "https://openrouter.ai/docs/guides/best-practices/prompt-caching",
+        "https://atakangul.com/blogs/prompt-caching-openrouter-routing/",
+        "https://www.reddit.com/r/SillyTavernAI/comments/1te5kj4/psa_some_openrouter_providers_are_pocketing_your/",
+        "https://github.com/openclaw/openclaw/issues/9600"
+      ],
+      "claim": "Price-based default routing frequently lands on Venice ($0.02/M list, 0% cache discount) or Darkbloom (42.59% hit rate), inflating effective costs by 2.6x-3.6x. Alibaba Cloud Int. requires explicit cache_control breakpoints (supports_implicit_caching=false) and charges a 1.25x write fee ($0.075/M), explaining its 69.49% hit rate on qwen4-35b-a3b vs 91.08% on qwen4-max. Setting provider.order disables automatic sticky routing unless allow_fallbacks is set to false on a high-cache provider."
+    }
+  ]
+}
