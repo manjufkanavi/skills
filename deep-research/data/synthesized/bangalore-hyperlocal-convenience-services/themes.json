@@ -1,0 +1,197 @@
+{
+  "topic": "Bangalore Hyperlocal & Fingertip Convenience Services (2026)",
+  "checked_at": "2026-12-26T02:50:00+05:30",
+  "total_pages": 55,
+  "total_queries": 15,
+  "themes": [
+    {
+      "name": "Quick Commerce (10-20 Min Essentials, Electronics, Gold, Printouts)",
+      "summary": "Bengaluru holds India's largest quick-commerce dark-store density (806 stores across top 5 apps as of Oct 2026), led by Blinkit, Zepto, Swiggy Instamart, Flipkart Minutes, BigBasket BB Now, and Amazon Now.",
+      "services": [
+        "Blinkit",
+        "Zepto",
+        "Swiggy Instamart",
+        "Flipkart Minutes",
+        "BigBasket BB Now",
+        "Amazon Now"
+      ]
+    },
+    {
+      "name": "10-15 Min Food, Coffee, Tiffin & Farm-Fresh Morning Dairy",
+      "summary": "Bengaluru has the highest density of 10-minute food outlets (~105 across Zepto Cafe, Bistro by Blinkit, and Bengaluru-born Swish), alongside Swiggy Bolt, Licious, Cookr/Homefoodi, and 7 AM milk drops (Akshayakalpa, Country Delight, Sid's Farm).",
+      "services": [
+        "Zepto Cafe",
+        "Bistro by Blinkit",
+        "Swish",
+        "Swiggy Bolt",
+        "BigBasket Food Pilot",
+        "Licious",
+        "Cookr",
+        "Homefoodi",
+        "Akshayakalpa Organic",
+        "Country Delight",
+        "Sid's Farm",
+        "bbdaily"
+      ]
+    },
+    {
+      "name": "10-30 Min Instant House Help & Full-Stack Home Services",
+      "summary": "Instant 10-15 minute maid/chore dispatch pioneered in Bengaluru by Snabbit (1M orders/mo Mar 2026), Pronto, and Urban Company InstaHelp (1M+ orders/mo Mar 2026), plus full-stack UC, Native smart locks/RO, ChefKart, Broomees, and BookMyBai.",
+      "services": [
+        "Urban Company InstaHelp",
+        "Snabbit",
+        "Pronto",
+        "Urban Company",
+        "Urban Company Native",
+        "ChefKart",
+        "Broomees",
+        "BookMyBai"
+      ]
+    },
+    {
+      "name": "30-60 Min Fashion, Try & Buy Apparel, Jewellery & Tailoring",
+      "summary": "Bengaluru-born Slikk (60-min Try & Buy), Myntra M-Now (piloted in Bengaluru), NEWME Zip (60-min from own stores), AJIO Rush, CaratLane/BlueStone Try at Home, GIVA on quick commerce, and doorstep tailoring (Binks, GoStitch).",
+      "services": [
+        "Slikk",
+        "Myntra M-Now",
+        "NEWME Zip",
+        "AJIO Rush",
+        "CaratLane Try at Home",
+        "BlueStone Try at Home",
+        "GIVA Quick",
+        "Binks",
+        "GoStitch",
+        "RunTailor"
+      ]
+    },
+    {
+      "name": "10-60 Min Healthcare, Diagnostics, Ambulance & Home Nursing",
+      "summary": "Blinkit 10-min BLS Ambulance (launched in Bengaluru Nov 2026), Orange Health 60-min blood collection, Zepto Pharmacy / Apollo 24|7 / 1mg, Red.Health & Medulance, and home nursing/rehab (Portea, Sukino, KITES Senior Care, Even Healthcare).",
+      "services": [
+        "Blinkit Ambulance",
+        "Orange Health Labs",
+        "Zepto Pharmacy",
+        "Apollo 24|7",
+        "Tata 1mg",
+        "PharmEasy",
+        "Red.Health",
+        "Medulance",
+        "Portea Medical",
+        "Sukino",
+        "KITES Senior Care",
+        "Even Healthcare"
+      ]
+    },
+    {
+      "name": "Hyperlocal Mobility, On-Demand Drivers, EVs & Transit Tech",
+      "summary": "Bengaluru's traffic spawned Namma Yatri (ONDC zero-commission), DriveU (on-demand personal car drivers), Rapido bike taxis, Quick Ride carpooling, Yulu EVs, Royal Brothers, Ather Grid, Namma Metro WhatsApp QR ticketing, Tummoc, and BLR Pulse.",
+      "services": [
+        "Namma Yatri",
+        "DriveU",
+        "Rapido",
+        "Quick Ride",
+        "Yulu",
+        "Royal Brothers",
+        "Zoomcar",
+        "Ather Grid",
+        "Namma Metro WhatsApp QR",
+        "Tummoc",
+        "Namma BMTC",
+        "BLR Pulse"
+      ]
+    },
+    {
+      "name": "Hyperlocal Courier, Moving, Printouts & On-Demand Storage",
+      "summary": "Point-to-point intra-city courier and cargo via Porter, Borzo, Rapido Parcel, Uber Package, 10-min document printing via Blinkit Printouts, and doorstep storage warehousing via SafeStorage.",
+      "services": [
+        "Porter",
+        "Borzo",
+        "Rapido Parcel",
+        "Uber Package",
+        "Blinkit Printouts",
+        "SafeStorage"
+      ]
+    },
+    {
+      "name": "Doorstep Pet Care (Mobile Vans, Groomers & Home Vets)",
+      "summary": "AC mobile grooming vans at apartment gates (Flying Fur, Petish), inside-apartment grooming (Sploot), Bengaluru-HQ Supertails+ Fear-Free vets/spas, Zigly, and doorstep vets (Vetic, Petovac, Dr. Doodley).",
+      "services": [
+        "Flying Fur",
+        "Sploot",
+        "Supertails",
+        "Zigly",
+        "Vetic",
+        "Petovac",
+        "Dr. Doodley",
+        "ThePetNest"
+      ]
+    },
+    {
+      "name": "Express Doorstep Laundry, Dry Cleaning & Wardrobe Care",
+      "summary": "24-hour centralized eco-friendly laundry (LaundryMate) and hyperlocal doorstep pickup/drop across 100+ neighbourhoods (Bengaluru-born LaundroKart, UClean, Tumbledry).",
+      "services": [
+        "LaundryMate",
+        "LaundroKart",
+        "UClean",
+        "Tumbledry"
+      ]
+    },
+    {
+      "name": "Doorstep Automotive Care, Battery Replacement & Fuel Delivery",
+      "summary": "Society-bay car washes (Park+), basement mechanic visits (GoMechanic, Wisedrive, Ride N Repair), instant battery jump-start/replacement (BatteryBoss), and PESO-compliant diesel delivery (FuelBuddy, Repos Energy).",
+      "services": [
+        "Park+",
+        "GoMechanic",
+        "Wisedrive",
+        "Ride N Repair",
+        "BatteryBoss",
+        "FuelBuddy",
+        "Repos Energy"
+      ]
+    },
+    {
+      "name": "Zero-Brokerage Living, Furniture/RO Subscriptions & Repair",
+      "summary": "Bengaluru-HQ furniture/appliance rentals (Furlenco, RentoMojo), locality-TDS-tuned smart RO subscriptions (DrinkPrime, Livpure Smart), 60-min doorstep phone repair (Cashify), and society OS (NoBroker, MyGate, NoBrokerHood).",
+      "services": [
+        "Furlenco",
+        "RentoMojo",
+        "DrinkPrime",
+        "Livpure Smart",
+        "Cashify",
+        "NoBroker",
+        "MyGate",
+        "NoBrokerHood"
+      ]
+    },
+    {
+      "name": "Sports, Community, Dining & Civic Utilities at Fingertips",
+      "summary": "Bengaluru-born Playo (instant court/turf + match-making), Cult.fit, District/BookMyShow, and Bengaluru civic apps: BWSSB Sanchari Cauvery water tankers, BESCOM Mithra, BTP ASTraM, BBMP Sahaaya 1533, and Bangalore One.",
+      "services": [
+        "Playo",
+        "Cult.fit",
+        "District by Zomato",
+        "BookMyShow",
+        "BWSSB Sanchari Cauvery",
+        "BESCOM Mithra",
+        "BTP ASTraM",
+        "BBMP Sahaaya",
+        "Bangalore One"
+      ]
+    },
+    {
+      "name": "2025-2026 Discontinued / Paused Services Watchlist",
+      "summary": "Services frequently cited online that shut down or paused in 2025-2026: Shoffr (Dec 2026), BluSmart (Apr 2025), Swiggy Snacc (Feb 2026), Swiggy Genie (paused), Dunzo (Jan 2025), Zomato Quick/Everyday (May 2025), Farmizen D2C (Dec 2025), Milkbasket paid plans.",
+      "services": [
+        "Shoffr",
+        "BluSmart",
+        "Swiggy Snacc",
+        "Swiggy Genie",
+        "Dunzo",
+        "Zomato Quick",
+        "Zomato Everyday",
+        "Farmizen",
+        "Milkbasket"
+      ]
+    }
+  ]
+}

@@ -1153,5 +1153,17 @@
     "rounds": 2,
     "timestamp": "2026-12-26T02:05:00+05:30",
     "note": "Qwen4-35B-A3B provider prompt cache hit rate comparison: OpenRouter 19 standard + 2 TEE live telemetry (Pearl Research #1 at 96.04%, Nextbit 92.48%, Modal 90.58%, Inworld 89.11%, Chutes 84.25%; Venice 0.00%), Artificial Analysis controlled multi-turn benchmark (CoreWeave #1 at 81.46%, Alibaba Cloud 75.00%, Bitdeer AI 72.49%, DeepInfra 61.28%), Requesty TensorX (86%), Alibaba explicit cache docs, and PathGuided Spec Gym (95.91% pinned)."
+  },
+  "bangalore-hyperlocal-convenience-services-20261226-025000": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/bangalore-hyperlocal-convenience-services",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/bangalore-hyperlocal-convenience-services",
+    "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/bangalore-hyperlocal-convenience-services-20261226-025000",
+    "pages_count": 55,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 15,
+    "rounds": 2,
+    "timestamp": "2026-12-26T02:50:00+05:30",
+    "note": "Comprehensive inventory of Bangalore's hyperlocal and on-demand fingertip conveniences across 12 categories (60+ active services + 9 discontinued/paused 2025-2026 alerts), grounded in 55 TinyFish-fetched pages and live Dec 2026 web verifications."
   }
 }
