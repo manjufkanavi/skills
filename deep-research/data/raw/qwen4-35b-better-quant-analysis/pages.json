@@ -1,0 +1,49 @@
+{
+  "topic": "qwen4-35b-better-quant-analysis",
+  "run_type": "source-grounded + hf-hub-api + web-search (deep-research)",
+  "timestamp": "2026-12-26T00:55:00+05:30",
+  "queries": [
+    "HF Hub API scan: Qwen4-35B-A3B (downloads, likes, lastModified, author sweeps)",
+    "\"Qwen4-35B-A3B\" quantization benchmark KLD perplexity GGUF MLX",
+    "\"Qwen4-35B-A3B\" \"GSQ-RCO\" OR \"QUASAR-QAT\" OR \"oQ4e\" OR \"LookAtMyQuant\" OR \"STQ\"",
+    "\"Qwen4-35B-A3B\" thinking loop OR repetition loop OR hermes",
+    "unsloth \"Qwen4-35B-A3B\" KLD benchmarks MLX-4bit UD-Q4_K_M UD-Q3_K_XL",
+    "\"Swift-Qwen4-35B-A3B\" OR \"ThinkingCap-Qwen4-35B-A3B\" OR \"hermes-adapted\" Qwen4"
+  ],
+  "local_sources": [
+    "/Users/manjunathkanavi/Library/LaunchAgents/ai.inco.splash.plist",
+    "/Users/manjunathkanavi/.hermes/config.yaml",
+    "/Users/manjunathkanavi/.lmstudio/models/Qwen4-35B-A3B-MLX-4bit/config.json",
+    "/Users/manjunathkanavi/.lmstudio/models/Qwen4-35B-A3B-MLX-4bit/README.md",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/splash/docs/models.md",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/splash/docs/performance.md",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/splash/docs/server.md",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/splash/docs/release-notes/1.7.6.md",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/splash/install/upstream.py",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/splash/runtime/model/GgufImage.cpp",
+    "http://127.0.0.1:8000/status"
+  ],
+  "pages": [
+    {"title": "Unsloth Qwen4-35B-A3B MLX 4-bit (current baseline)", "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-MLX-4bit"},
+    {"title": "Unsloth How to Run Qwen4-35B-A3B Guide & KLD Benchmarks", "url": "https://unsloth.ai/docs/models/qwen4"},
+    {"title": "Unsloth Qwen4-35B-A3B-GGUF", "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF"},
+    {"title": "QUASAR-QAT Swift-Qwen4-35B-A3B-GGUF", "url": "https://huggingface.co/QUASAR-QAT/Swift-Qwen4-35B-A3B-GGUF"},
+    {"title": "QUASAR-QAT Qwen4-35B-A3B-GGUF", "url": "https://huggingface.co/QUASAR-QAT/Qwen4-35B-A3B-GGUF"},
+    {"title": "UkisAI Swift-Qwen4-35B-A3B (base BF16)", "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B"},
+    {"title": "UkisAI Swift-Qwen4-35B-A3B-MLX-4bit", "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-MLX-4bit"},
+    {"title": "UkisAI Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF", "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF"},
+    {"title": "ISTA-DASLab Qwen4-35B-A3B-GSQ-RCO-GGUF", "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"},
+    {"title": "LookAtMyQuant Qwen4-35B-A3B 18.6GB", "url": "https://huggingface.co/shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-18.6GB"},
+    {"title": "LookAtMyQuant Qwen4-35B-A3B 14.0GB", "url": "https://huggingface.co/shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-14.0GB"},
+    {"title": "LookAtMyQuant Qwen4-35B-A3B 11.8GB", "url": "https://huggingface.co/shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-11.8GB"},
+    {"title": "LookAtMyQuant Qwen4 Hardware Comparison", "url": "https://lookatmyquant.com/qwen4/"},
+    {"title": "LookAtMyQuant GitHub Runtime (lamq serve)", "url": "https://github.com/ShinMegamiBoson/lookatmyquant"},
+    {"title": "Harness Hub Qwen4-35B-A3B-hermes-adapted", "url": "https://huggingface.co/harness-hub/Qwen4-35B-A3B-hermes-adapted"},
+    {"title": "NetProjects Qwen4-35B-A3B-hermes-adapted-GGUF", "url": "https://huggingface.co/netprojects/Qwen4-35B-A3B-hermes-adapted-GGUF"},
+    {"title": "BottleCapAI ThinkingCap-Qwen4-35B-A3B", "url": "https://huggingface.co/bottlecapai/ThinkingCap-Qwen4-35B-A3B"},
+    {"title": "MLX Community Qwen4-35B-A3B-oQ4e-mtp", "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp"},
+    {"title": "Numaro Qwen4-35B-A3B-NumaroQ-GGUF", "url": "https://huggingface.co/Numaro/Qwen4-35B-A3B-NumaroQ-GGUF"},
+    {"title": "BAA-AI Qwen4-35B-A3B-RAM-39GB-MLX", "url": "https://huggingface.co/baa-ai/Qwen4-35B-A3B-RAM-39GB-MLX"},
+    {"title": "Doomertapes Qwen4-35B-A3B-Disciplined", "url": "https://huggingface.co/Doomertapes/Qwen4-35B-A3B-Disciplined"}
+  ]
+}

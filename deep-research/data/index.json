@@ -1105,5 +1105,17 @@
     "rounds": 2,
     "timestamp": "2026-12-22T12:52:43+05:30",
     "note": "Lean manual run feeding IaCGenie Monaco editor redesign; source-grounded (repo bd3c4ec) + 32 web sources on embedded-Monaco guidance, chrome reduction, Terraform/Pulumi review UX, AI copilot placement; Checkov IDs verified"
+  },
+  "qwen4-35b-better-quant-analysis-20261226-005500": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/qwen4-35b-better-quant-analysis",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/qwen4-35b-better-quant-analysis",
+    "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/qwen4-35b-better-quant-analysis-20261226-005500",
+    "pages_count": 21,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 6,
+    "rounds": 3,
+    "timestamp": "2026-12-26T00:55:00+05:30",
+    "note": "Splash & Hermes Qwen4-35B-A3B quant upgrade analysis for 64GB M4 Max: QUASAR-QAT/Swift-Qwen4-35B-A3B-GGUF:Q4_K_M (#1 Splash pick), QUASAR-QAT/Qwen4-35B-A3B-GGUF:Q4_K_M (#1 base pick), LookAtMyQuant 14.0GB/18.6GB (non-Splash trellis alternatives); verified via HF Hub API, GGUF header inspection, Splash source, and live /status"
   }
 }

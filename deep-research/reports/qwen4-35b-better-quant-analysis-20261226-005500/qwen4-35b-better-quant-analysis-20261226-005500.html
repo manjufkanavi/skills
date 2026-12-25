@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen4-35B-A3B Quantization Upgrade Analysis (Splash & Hermes)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 20px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+  }
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+  h1, h2, h3 {
+    color: #f0f6fc;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.35em;
+    margin-top: 1.8em;
+  }
+  h1 { margin-top: 0; font-size: 1.9em; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  strong { color: #ffffff; }
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0.15em 0.4em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.9em;
+    color: #79c0ff;
+  }
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+  }
+  pre code { border: none; padding: 0; background: transparent; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 0.92em;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th, td {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #1c2128;
+    color: var(--green);
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #131820; }
+  hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 28px 0;
+  }
+  ol, ul { padding-left: 1.5em; }
+  li { margin: 0.4em 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Qwen4-35B-A3B Quantization Upgrade Analysis for Splash &amp; Hermes Agent</h1>
+<p><strong>Target Machine:</strong> Mac Studio (<code>Mac16,9</code>), Apple M4 Max (16 CPU / 40 GPU cores), <strong>64 GB Unified Memory</strong><br />
+<strong>Inference Engine:</strong> Splash <code>v1.8.0</code> (<code>ai.inco.splash</code> on <code>127.0.0.1:8000</code>) + Hermes Agent (<code>~/.hermes/config.yaml</code>)<br />
+<strong>Research Date:</strong> 2026-12-26 (verified against Hugging Face Hub API, GGUF headers, Splash source, and live <code>/status</code>)</p>
+<hr />
+<h2>Executive Verdict</h2>
+<p>Yes — better quants released after <code>unsloth/Qwen4-35B-A3B-MLX-4bit</code> (Dec 3, 2026) exist and satisfy all three of your criteria, depending on whether you stay on <strong>Splash</strong> (recommended for Hermes Agent) or switch inference engines:</p>
+<ol>
+<li><strong>Best Overall Splash Drop-In (Meets All 3 Requirements):</strong> <strong><code>QUASAR-QAT/Swift-Qwen4-35B-A3B-GGUF:Q4_K_M</code></strong> (released Dec 13, 2026)</li>
+<li><strong>Less RAM:</strong> Main shard is <strong>21.54 GB</strong> <em>including</em> its 0.49 GB MTP head (which Splash excludes because Splash uses DFlash2), yielding <strong>~21.05 GB</strong> target weights vs your current <strong>22.51 GB</strong> (<strong>~1.46 GB less resident RAM</strong>). Its 11.52 GB <code>IQ4_NL</code> PLE n-gram table streams from SSD just like your current model.</li>
+<li><strong>Better Benchmarks:</strong> Combines <strong><code>ukisai/Swift-Qwen4-35B-A3B</code></strong> (<strong>+7.0 pp</strong> Terminal-Bench 2.1, <strong>+7.1 pp</strong> LiveCodeBench, <strong>+1.3 pp</strong> AIME 2026, <strong>+1.2 pp</strong> DeepSWE v1.1 over base Qwen4) with <strong>QUASAR-QAT</strong> loss-aware QAT reconstruction (<strong>81.3%</strong> GPQA-Diamond, <strong>79.2%</strong> AIME 2025 avg@4, <strong>90.2%</strong> HumanEval+, <strong>0.0354</strong> Wiki-2048 KLD, <strong>0.0312</strong> Chat KLD, <strong>94.99%</strong> Chat top-1).</li>
+<li><strong>Fewer Thinking Loops (With &amp; Without Hermes):</strong> Swift-Qwen4 specifically penalizes high-entropy overthinking tokens, cutting thinking tokens by <strong>54.2% median (48.2% mean)</strong> across reasoning efforts, while QUASAR-QAT cuts worst-case <code>p99.9</code> tail logit error by <strong>11%–35%</strong> vs Unsloth PTQ.</li>
+<li><strong>Best Base-Model Splash Drop-In (No Fine-Tune Weight Changes):</strong> <strong><code>QUASAR-QAT/Qwen4-35B-A3B-GGUF:Q4_K_M</code></strong> (released Dec 11, 2026)</li>
+<li><strong>~21.05 GB</strong> target weights in Splash (<strong>~1.46 GB less RAM</strong>), ties 67.4 GB BF16 on GPQA-Diamond (<strong>81.8%</strong>), beats BF16 on AIME 2025 avg@4 (<strong>79.2%</strong> vs 75.0%), and beats same-size Unsloth <code>UD-IQ4_NL</code> by <strong>+5.8 pp</strong> AIME 2025, <strong>+5.6 pp</strong> GPQA-Diamond, <strong>-9.2%</strong> Wiki-2048 KLD, and <strong>-11.4%</strong> <code>p99.9</code> tail KLD. Preserves exact base-model distribution for <code>RadixArk/Qwen4-35B-A3B-Dflash2</code>.</li>
+<li><strong>Maximum RAM Reduction (Non-Splash Alternative):</strong> <strong><code>shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-14.0GB</code></strong> or <strong><code>18.6GB</code></strong> (released Dec 9, 2026)</li>
+<li><strong>8–11 GB less RAM</strong> (<code>14.53 GB</code> peak on Mac for <code>14.0GB</code>; <code>19.05 GB</code> peak for <code>18.6GB</code>) with <strong>85.07%</strong> 3-task average (<code>99.75%</code> of BF16) and <code>0.0315</code> KLD on <code>18.6GB</code> — <strong>but</strong> uses a custom trellis format incompatible with Splash, requiring <code>lamq serve</code> (which only exposes <code>/v1/chat/completions</code>, lacking Splash's <code>/v1/responses</code>, <code>/v1/messages</code>, 1M NVFP4 KV spill, and Swift's overthinking distillation).</li>
+</ol>
+<hr />
+<h2>1. Audit of Your Current Setup</h2>
+<h3>Splash LaunchAgent &amp; Model Inspection</h3>
+<p>From <code>/Users/manjunathkanavi/Library/LaunchAgents/ai.inco.splash.plist</code>, <code>/Users/manjunathkanavi/.lmstudio/models/Qwen4-35B-A3B-MLX-4bit/config.json</code>, and live <code>http://127.0.0.1:8000/status</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Setting / Metric</th>
+<th>Observed Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Model</strong></td>
+<td><code>unsloth/Qwen4-35B-A3B-MLX-4bit</code> (released 2026-12-03, <code>--language-only</code>)</td>
+</tr>
+<tr>
+<td><strong>Disk Size</strong></td>
+<td>33 GB directory (<code>34.0 GB</code> MLX shards + <code>893 MB</code> vision skipped; <code>754 MB</code> DFlash2)</td>
+</tr>
+<tr>
+<td><strong>Bit Allocation (<code>gs=64</code>, affine)</strong></td>
+<td>Routed <code>gate_proj</code>/<code>up_proj</code>: <strong>4-bit</strong>; routed <code>down_proj</code>: <strong>5-bit</strong>; 10M-row PLE n-gram table: <strong>4-bit</strong> (streamed from SSD); <code>shared_expert</code>, <code>linear_attn</code>, <code>self_attn</code>, <code>embed_tokens</code>, <code>lm_head</code>, <code>hyper_connection*</code>, <code>ple.key/value</code>: <strong>8-bit</strong></td>
+</tr>
+<tr>
+<td><strong>Splash <code>target_weights_bytes</code></strong></td>
+<td><strong>22.51 GB</strong> (<code>20.96 GiB</code>)</td>
+</tr>
+<tr>
+<td><strong>Splash <code>draft_weights_bytes</code></strong></td>
+<td><strong>406.2 MB</strong> (<code>387.4 MiB</code>, <code>Qwen4-35B-A3B-DFlash2</code>)</td>
+</tr>
+<tr>
+<td><strong>Splash <code>fixed_runtime_bytes</code></strong></td>
+<td><strong>25.53 GB</strong> (<code>23.77 GiB</code>)</td>
+</tr>
+<tr>
+<td><strong>Splash <code>memory_actual.current_bytes</code></strong></td>
+<td><strong>44.29 GB</strong> (peak <strong>46.24 GB</strong> under <code>--max-memory 44G</code>, <code>--kv-format nvfp4</code>, <code>--state-format bf16</code>)</td>
+</tr>
+<tr>
+<td><strong>Unsloth Published Quality</strong></td>
+<td>Mean KLD (11-set): <strong>0.0432</strong>, 99th-pct KLD: <strong>0.620</strong>, Top-1: <strong>92.80%</strong>, PPL vs BF16: <strong>+3.94%</strong></td>
+</tr>
+<tr>
+<td><strong>Thinking / Sampling Flags</strong></td>
+<td><code>--default-reasoning-effort high</code>, <code>--thinking-token-budget 16384</code>, <code>--strict-thinking</code>, <code>temperature=0.85</code>, <code>top_p=0.95</code>, <code>top_k=20</code>, <code>min_p=0.0</code>, <code>presence_penalty=1.0</code>, <code>repetition_penalty=1.0</code></td>
+</tr>
+<tr>
+<td><strong>Hermes (<code>config.yaml</code>)</strong></td>
+<td><code>agent.reasoning_effort: high</code>, <code>preserve_thinking: false</code>, <code>max_tokens: 16384</code>, <code>context_window: 600000</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Why Your Current Quant &amp; Config Still Hit Thinking Loops</h3>
+<ol>
+<li><strong>Unsloth <code>MLX-4bit</code> is base <code>Qwen4-35B-A3B</code> with PTQ rounding:</strong> Unsloth's 11-set Mean KLD (<code>0.0432</code>) sits essentially tied with <code>UD-Q4_K_S</code> (<code>0.0429</code>) and behind <code>UD-Q4_K_M</code> (<code>0.0387</code>). Base Qwen4 enters long <code>&lt;think&gt;</code> monologues and high-entropy verification treadmills—especially past 40K–200K tokens (your <code>splash.log</code> shows active Hermes prompts reaching <strong>194,730 tokens</strong>).</li>
+<li><strong><code>--thinking-token-budget 16384</code> mid-thought truncation:</strong> Splash <code>docs/server.md</code> explicitly warns: <em>"A model whose thinking is cut mid-thought may go on planning in its answer."</em> Simultaneously, Hermes sets <code>model.max_tokens: 16384</code>, which causes reasoning starvation (<code>finish_reason=length</code>, empty <code>content</code>) or post-<code>&lt;/think&gt;</code> planning loops when thinking hits the cap.</li>
+<li><strong>Suboptimal sampling temperature:</strong> Your plist uses <code>temperature=0.85</code>, whereas Qwen4's official Thinking Mode spec is <code>temperature=1.0, top_p=0.95, top_k=20, min_p=0.0</code> (with <code>presence_penalty</code> up to <code>1.5</code> or <code>min_p=0.01</code> only as a loop guard).</li>
+</ol>
+<hr />
+<h2>2. Candidate Landscape (Released Dec 4–22, 2026)</h2>
+<p>From Hugging Face Hub API sweeps (287 Qwen4-35B-A3B repositories discovered), primary model cards, and Splash v1.8.0 source verification (<code>install/upstream.py</code>, <code>runtime/model/GgufImage.cpp</code>, <code>docs/models.md</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Candidate Quant</th>
+<th>Release</th>
+<th>Format &amp; Engine</th>
+<th style="text-align: right;">Target Weights in RAM</th>
+<th>Benchmark vs Current (<code>MLX-4bit</code>)</th>
+<th>Loop Resistance</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>unsloth/Qwen4-35B-A3B-MLX-4bit</code></strong> <em>(Current)</em></td>
+<td>Dec 3</td>
+<td>MLX (Splash)</td>
+<td style="text-align: right;"><strong>22.51 GB</strong></td>
+<td>Baseline (0.0432 11-set KLD; 92.80% Top-1)</td>
+<td>Base Qwen4 (loops in long runs)</td>
+<td>Baseline</td>
+</tr>
+<tr>
+<td><strong><code>QUASAR-QAT/Swift-Qwen4-35B-A3B-GGUF:Q4_K_M</code></strong></td>
+<td>Dec 13</td>
+<td>GGUF (<strong>Splash</strong>)</td>
+<td style="text-align: right;"><strong>~21.05 GB</strong> <em>(21.54 GB w/ MTP)</em></td>
+<td><strong>Much Better:</strong> Swift (+7.0 pp TB2.1, +7.1 pp LCB) + QUASAR QAT (0.0354 WT2 KLD; 94.99% Top-1; 81.3% GPQA-D)</td>
+<td><strong>Best:</strong> -54.2% median thinking tokens + QAT tail-error suppression</td>
+<td><strong>#1 Pick (Splash)</strong></td>
+</tr>
+<tr>
+<td><strong><code>QUASAR-QAT/Qwen4-35B-A3B-GGUF:Q4_K_M</code></strong></td>
+<td>Dec 11</td>
+<td>GGUF (<strong>Splash</strong>)</td>
+<td style="text-align: right;"><strong>~21.05 GB</strong> <em>(21.54 GB w/ MTP)</em></td>
+<td><strong>Better:</strong> Ties BF16 GPQA-D (81.8%), 79.2% AIME25, 0.0367 WT2 KLD (-9.2% vs UD-IQ4_NL)</td>
+<td>Improved (-11.4% p99.9 tail KLD vs Unsloth), base weights</td>
+<td><strong>#1 Base-Model Pick</strong></td>
+</tr>
+<tr>
+<td><strong><code>QUASAR-QAT/Swift-Qwen4-35B-A3B-GGUF:Q3_K_XL</code></strong></td>
+<td>Dec 13</td>
+<td>GGUF (<strong>Splash</strong>)</td>
+<td style="text-align: right;"><strong>~18.86 GB</strong> <em>(19.35 GB w/ MTP)</em></td>
+<td>Swift task gains offset 3-bit KLD (0.0493 WT2 KLD; 93.92% Chat Top-1)</td>
+<td><strong>Strong:</strong> Swift entropy-sparing (-54% thinking)</td>
+<td><strong>Best &lt;20 GB Splash</strong></td>
+</tr>
+<tr>
+<td><strong><code>shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-18.6GB</code></strong></td>
+<td>Dec 9</td>
+<td>Trellis (<code>lamq</code>)</td>
+<td style="text-align: right;"><strong>18.57 GB</strong> <em>(19.05 GB peak)</em></td>
+<td><strong>Better:</strong> 0.0315 KLD, 72.95% LCB v6 (+1.14 pp vs BF16), 85.00% 3-task avg</td>
+<td>Low quant flip rate (7.27%), base weights</td>
+<td><strong>Best Non-Splash (Quality)</strong></td>
+</tr>
+<tr>
+<td><strong><code>shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-14.0GB</code></strong></td>
+<td>Dec 9</td>
+<td>Trellis (<code>lamq</code>)</td>
+<td style="text-align: right;"><strong>14.02 GB</strong> <em>(14.53 GB peak)</em></td>
+<td><strong>Better on tasks:</strong> 85.07% 3-task avg (99.75% of BF16), 0.0459 4K KLD</td>
+<td>Low quant drift, base weights</td>
+<td><strong>Best Non-Splash (RAM)</strong></td>
+</tr>
+<tr>
+<td><code>ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF:Q3_K</code> / <code>IQ3_XXS</code></td>
+<td>Dec 5</td>
+<td>GGUF (Splash w/ manual symlink)</td>
+<td style="text-align: right;">~16.1 / 15.0 GB</td>
+<td>99.8%–100.2% of BF16 5-task avg, but <strong>loses to QUASAR-QAT</strong> by 6.5%–27.6% KLD</td>
+<td>Base weights; requires manual PLE shard-2 link</td>
+<td>Superseded by QUASAR</td>
+</tr>
+<tr>
+<td><code>ukisai/Swift-Qwen4-35B-A3B-MLX-4bit</code></td>
+<td>Dec 10</td>
+<td>MLX (Splash)</td>
+<td style="text-align: right;">~20–21 GB</td>
+<td>Swift task gains, but standard MLX 4-bit PTQ (fewer 8-bit layers than Unsloth)</td>
+<td>Swift (-54% thinking), higher PTQ drift risk</td>
+<td>Use QUASAR Swift GGUF</td>
+</tr>
+<tr>
+<td><code>netprojects/Qwen4-35B-A3B-hermes-adapted-GGUF:Q3_K_XL</code></td>
+<td>Dec 22</td>
+<td>GGUF (Splash)</td>
+<td style="text-align: right;">~19.36 GB <em>(30.88 GB w/ PLE)</em></td>
+<td>Hermes-tuned (-24–29% tokens), <strong>-5.0 pp TB2.1 at high</strong>, unbenchmarked iMatrix PTQ</td>
+<td>Tuned for Hermes Agent</td>
+<td>Niche / unbenchmarked quant</td>
+</tr>
+<tr>
+<td><code>mlx-community/Qwen4-35B-A3B-oQ4e-mtp</code></td>
+<td>Dec 4</td>
+<td>MLX (oMLX/Splash)</td>
+<td style="text-align: right;"><strong>21.01 GB</strong> <em>(backbone)</em></td>
+<td><strong>Worse KLD:</strong> 0.0517 Mean KLD, 90.9% Top-1</td>
+<td>Base weights</td>
+<td>Fails Req 2</td>
+</tr>
+<tr>
+<td><code>Numaro/Qwen4-35B-A3B-NumaroQ-GGUF:IQ4_XS</code></td>
+<td>Dec 20</td>
+<td>GGUF (Splash)</td>
+<td style="text-align: right;">~19.95 GB</td>
+<td>WT2 KLD 0.06283 (worse than QUASAR Q4_K_M 0.0367)</td>
+<td>Base weights</td>
+<td>Fails Req 2 vs QUASAR</td>
+</tr>
+<tr>
+<td><code>baa-ai/Qwen4-35B-A3B-RAM-39GB-MLX</code></td>
+<td>Dec 5</td>
+<td>MLX</td>
+<td style="text-align: right;">39.02 GB</td>
+<td>0.038 KLD</td>
+<td>Base weights</td>
+<td>Fails Req 1 (too large)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3. Splash Compatibility Verification</h2>
+<p>Direct inspection of Splash v1.8.0 source (<code>/Users/manjunathkanavi/.hermes/git_clone_dir/splash/install/upstream.py</code> and <code>runtime/model/GgufImage.cpp</code>) plus HTTP Range header inspection of the published <code>QUASAR-QAT</code> GGUFs (<code>911</code> tensors, <code>arch=qwen4exp</code>) confirms:</p>
+<ol>
+<li><strong>All <code>QUASAR-QAT</code> tensor types are natively accepted by Splash:</strong> <code>Q4_K</code>, <code>Q5_K</code>, <code>Q6_K</code>, <code>Q8_0</code>, <code>IQ4_XS</code>, <code>IQ3_S</code>, <code>Q3_K</code>, <code>BF16</code>, <code>F16</code> (<code>ple_conv1d</code>), and <code>F32</code> are all in Splash's supported <code>GgufImage</code> types.</li>
+<li><strong>Automatic split-GGUF &amp; PLE resolution:</strong> Both <code>QUASAR-QAT/Swift-Qwen4-35B-A3B-GGUF</code> and <code>QUASAR-QAT/Qwen4-35B-A3B-GGUF</code> place both <code>-00001-of-00002.gguf</code> and <code>-00002-of-00002.gguf</code> (<code>11.52 GB</code> <code>IQ4_NL</code> PLE table) at the repository root, so <code>splash serve --model OWNER/REPO:VARIANT</code> resolves cleanly without manual file renaming (unlike <code>ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF</code>, which stores its PLE table in <code>ngram/</code>).</li>
+<li><strong>Draft model note (<code>DFlash2</code>):</strong> Splash automatically pairs <code>RadixArk/Qwen4-35B-A3B-Dflash2</code> with any <code>qwen4exp</code> target. For <code>QUASAR-QAT/Qwen4-35B-A3B-GGUF</code>, this matches Splash's tested 4.11 tokens/cycle acceptance. For <code>Swift-Qwen4-35B-A3B</code>, <code>RadixArk/Qwen4-35B-A3B-Dflash2</code> loads and runs normally (since Swift anchors attention with base KL while tuning MoE/MLP), though exact DFlash2 acceptance on Swift has not been separately published (QUASAR reports 83.1% acceptance with its built-in MTP head in llama.cpp).</li>
+<li><strong>Why <code>LookAtMyQuant</code> cannot drop into Splash:</strong> LookAtMyQuant uses custom trellis (<code>rtr1</code>–<code>rtr4</code>) and Lloyd-Max (<code>lm4</code>–<code>lm8</code>) packed weights (<code>runtime_mlx</code>). Its <code>lamq serve</code> server supports Qwen4 <code>POST /v1/chat/completions</code>, tool calls, <code>reasoning_effort</code>, and <code>PromptCache</code>, but lacks Splash's <code>/v1/responses</code>, <code>/v1/messages</code>, 3-lane concurrent scheduler, and 1M-token NVFP4 KV spill.</li>
+</ol>
+<hr />
+<h2>4. Recommended Configuration Changes (Splash + Hermes)</h2>
+<p>If switching to <strong><code>QUASAR-QAT/Swift-Qwen4-35B-A3B-GGUF:Q4_K_M</code></strong>:</p>
+<ol>
+<li><strong>Update <code>ai.inco.splash.plist</code>:</strong></li>
+<li>Replace <code>--model unsloth/Qwen4-35B-A3B-MLX-4bit</code> (and remove the local <code>--model-dir</code> pointing to the MLX folder once downloaded/cached via Splash) with <code>--model QUASAR-QAT/Swift-Qwen4-35B-A3B-GGUF:Q4_K_M</code>.</li>
+<li>Update <code>--sampling-default</code> to Qwen4's official Thinking Mode parameters: <code>temperature=1.0</code>, <code>top_p=0.95</code>, <code>top_k=20</code>, <code>min_p=0.0</code>, <code>presence_penalty=0.5</code> (raise to <code>1.0</code> only if loops persist; avoid forcing <code>0.85</code> temp), <code>repetition_penalty=1.0</code>.</li>
+<li>Remove or raise <code>--thinking-token-budget 16384</code> (e.g., to <code>32768</code> or unset, since Swift cuts median thinking by 54% naturally and hard-cutting at 16K causes mid-thought planning spillover into the final answer).</li>
+<li><strong>Update <code>~/.hermes/config.yaml</code>:</strong></li>
+<li>Raise <code>model.max_tokens</code> from <code>16384</code> to <code>32768</code> (or <code>65536</code>) so <code>reasoning_content</code> does not starve tool calls (<code>finish_reason=length</code> with empty <code>content</code>).</li>
+<li>Optionally set <code>agent.reasoning_effort: high</code> (already set) or test <code>xhigh</code> (the effort Swift was trained and benchmarked on, where it still uses ~30% fewer tokens than base at <code>high</code>/<code>xhigh</code>).</li>
+</ol>
+<hr />
+<h2>References</h2>
+<ol>
+<li><a href="https://huggingface.co/unsloth/Qwen4-35B-A3B-MLX-4bit">unsloth/Qwen4-35B-A3B-MLX-4bit</a></li>
+<li><a href="https://unsloth.ai/docs/models/qwen4">Unsloth Qwen4 Documentation &amp; KLD Benchmarks</a></li>
+<li><a href="https://huggingface.co/QUASAR-QAT/Swift-Qwen4-35B-A3B-GGUF">QUASAR-QAT/Swift-Qwen4-35B-A3B-GGUF</a></li>
+<li><a href="https://huggingface.co/QUASAR-QAT/Qwen4-35B-A3B-GGUF">QUASAR-QAT/Qwen4-35B-A3B-GGUF</a></li>
+<li><a href="https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B">ukisai/Swift-Qwen4-35B-A3B</a></li>
+<li><a href="https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-MLX-4bit">ukisai/Swift-Qwen4-35B-A3B-MLX-4bit</a></li>
+<li><a href="https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF">ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF</a></li>
+<li><a href="https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF">ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF</a></li>
+<li><a href="https://huggingface.co/shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-18.6GB">shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-18.6GB</a></li>
+<li><a href="https://huggingface.co/shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-14.0GB">shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-14.0GB</a></li>
+<li><a href="https://lookatmyquant.com/qwen4/">LookAtMyQuant Qwen4 Hardware Guide</a></li>
+<li><a href="https://github.com/ShinMegamiBoson/lookatmyquant">LookAtMyQuant GitHub Runtime</a></li>
+<li><a href="https://huggingface.co/harness-hub/Qwen4-35B-A3B-hermes-adapted">harness-hub/Qwen4-35B-A3B-hermes-adapted</a></li>
+<li><a href="https://huggingface.co/netprojects/Qwen4-35B-A3B-hermes-adapted-GGUF">netprojects/Qwen4-35B-A3B-hermes-adapted-GGUF</a></li>
+<li><a href="https://huggingface.co/bottlecapai/ThinkingCap-Qwen4-35B-A3B">bottlecapai/ThinkingCap-Qwen4-35B-A3B</a></li>
+<li><a href="https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp">mlx-community/Qwen4-35B-A3B-oQ4e-mtp</a></li>
+<li><a href="https://huggingface.co/Numaro/Qwen4-35B-A3B-NumaroQ-GGUF">Numaro/Qwen4-35B-A3B-NumaroQ-GGUF</a></li>
+<li><a href="https://huggingface.co/baa-ai/Qwen4-35B-A3B-RAM-39GB-MLX">baa-ai/Qwen4-35B-A3B-RAM-39GB-MLX</a></li>
+</ol>
+</main>
+</body>
+</html>

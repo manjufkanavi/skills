@@ -1,0 +1,30 @@
+{
+  "topic": "qwen4-35b-better-quant-analysis",
+  "host": "Mac Studio (Mac16,9), Apple M4 Max (16-core CPU / 40-core GPU), 64 GB Unified Memory",
+  "themes": [
+    {
+      "id": "current-baseline",
+      "name": "Current Splash & Hermes Configuration Baseline",
+      "sources": ["ai.inco.splash.plist", "config.yaml", "http://127.0.0.1:8000/status", "unsloth/Qwen4-35B-A3B-MLX-4bit"],
+      "claim": "Running unsloth/Qwen4-35B-A3B-MLX-4bit (mixed 4/5/8-bit MLX affine, gs=64) in Splash 1.8.0 with --language-only and RadixArk DFlash2: 22.51 GB target weights, 25.53 GB fixed runtime, 44.29 GB active RSS under 44G limit; Unsloth 11-set Mean KLD 0.0432."
+    },
+    {
+      "id": "splash-native-upgrade",
+      "name": "Best Splash-Native Upgrade Meeting All Three Requirements",
+      "sources": ["QUASAR-QAT/Swift-Qwen4-35B-A3B-GGUF", "ukisai/Swift-Qwen4-35B-A3B", "QUASAR-QAT/Qwen4-35B-A3B-GGUF", "splash/runtime/model/GgufImage.cpp"],
+      "claim": "QUASAR-QAT/Swift-Qwen4-35B-A3B-GGUF:Q4_K_M (Dec 13, 2026) has a 21.54 GB main shard (~21.05 GB without MTP in Splash, ~1.46 GB less RAM than 22.51 GB), 100% Splash-compatible GGML tensor types, QAT tail-error suppression + Swift-Qwen4's -54.2% median thinking tokens and +7.0 pp Terminal-Bench 2.1 / +7.1 pp LiveCodeBench gains, and 0.0354 Wiki-2048 KLD."
+    },
+    {
+      "id": "lamq-non-splash-alternative",
+      "name": "Non-Splash Trellis Alternative (Higher RAM Savings, Server Trade-offs)",
+      "sources": ["shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-18.6GB", "shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-14.0GB", "ShinMegamiBoson/lookatmyquant"],
+      "claim": "LookAtMyQuant v4 14.0GB (14.53 GB peak Mac RAM, 85.07% 3-task avg = 99.75% of BF16) and 18.6GB (19.05 GB peak, 0.0315 KLD) dramatically cut RAM while matching/beating BF16, but require lamq serve (Chat Completions only; no Splash Responses/Anthropic dialects, 1M NVFP4 KV spill, or Swift overthinking distillation)."
+    },
+    {
+      "id": "thinking-loop-mitigation",
+      "name": "Thinking Loop Root Causes With and Without Hermes Agent",
+      "sources": ["ukisai/Swift-Qwen4-35B-A3B", "harness-hub/Qwen4-35B-A3B-hermes-adapted", "splash/docs/server.md", "ai.inco.splash.plist"],
+      "claim": "Loops stem from (1) base Qwen4 high-entropy overthinking + long 40K-200K Hermes contexts, (2) PTQ tail logit drift, and (3) Splash's --thinking-token-budget 16384 mid-thought cuts + 0.85 temp / 16K Hermes max_tokens starvation. Switching to Swift QUASAR Q4_K_M and tuning Splash/Hermes sampling & budgets addresses all three layers."
+    }
+  ]
+}
