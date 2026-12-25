@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qwen4-35B-A3B MLX-Only Quant Upgrade Analysis (Mac Studio M4 Max)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1.25rem 4rem;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  main { max-width: 1120px; margin: 0 auto; }
+  h1, h2, h3 { color: #ffffff; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; margin-top: 2rem; }
+  h1 { font-size: 1.85rem; }
+  h2 { font-size: 1.35rem; color: var(--accent); }
+  h3 { font-size: 1.1rem; border-bottom: none; color: var(--green); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0.12rem 0.35rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88em;
+  }
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+  }
+  pre code { border: none; padding: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0 1.5rem;
+    font-size: 0.9rem;
+    display: block;
+    overflow-x: auto;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.55rem 0.7rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--surface); color: #ffffff; font-weight: 600; }
+  tr:nth-child(even) td { background: rgba(22, 27, 34, 0.55); }
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Qwen4-35B-A3B MLX-Only Quant Upgrade Analysis (Mac Studio M4 Max)</h1>
+<p><strong>Target Host:</strong> Apple Mac Studio (<code>Mac16,9</code> / <code>MHQH4HN/A</code>), Apple M4 Max (16 CPU cores: 12P + 4E, 40-core Apple9 GPU, 546 GB/s UMA), <strong>64 GB Unified Memory</strong>, macOS 27.0.0<br />
+<strong>Inference Engine:</strong> Splash <code>v1.8.0</code> (<code>ai.inco.splash</code> on <code>127.0.0.1:8000</code>) + Hermes Agent (<code>~/.hermes/config.yaml</code>)<br />
+<strong>Constraint:</strong> <strong>MLX quants only</strong>, backed by published benchmarks and verified against Splash <code>v1.8.0</code> source &amp; safetensors headers<br />
+<strong>Research Date:</strong> 2026-12-26</p>
+<hr />
+<h2>Executive Verdict</h2>
+<p>After sweeping <strong>250 MLX Qwen4 repositories</strong> on Hugging Face Hub (out of 379 total Qwen4 candidates), inspecting shard headers via HTTP Range requests, and verifying Splash <code>v1.8.0</code> loader/kernel source code:</p>
+<ol>
+<li><strong>#1 Overall Stock-Splash MLX Pick (Meets All 4 Criteria Out-of-the-Box): <a href="https://huggingface.co/imprintlabs/Swift-Qwen4-35B-A3B-MLX-Imprint"><code>imprintlabs/Swift-Qwen4-35B-A3B-MLX-Imprint</code></a></strong></li>
+<li><strong>Req 1 — Less RAM Footprint:</strong> <strong>15.94 GiB (17.12 GB)</strong> resident target weights (<code>14.38 GiB</code> routed experts + <code>1.57 GiB</code> trunk) vs your current <strong>20.94 GiB (22.48 GB)</strong> — <strong>5.00 GiB / 5.36 GB less RAM (-23.9%)</strong>, plus a smaller SSD-streamed PLE n-gram table (<strong>8.34 GiB</strong> vs <code>10.73 GiB</code>).</li>
+<li><strong>Req 2 — Better Benchmarks:</strong> Built on <code>ukisai/Swift-Qwen4-35B-A3B</code> (<strong>+7.01 pp</strong> Terminal-Bench 2.1 <code>77.12%</code> vs <code>70.11%</code>, <strong>+7.13 pp</strong> LiveCodeBench <code>72.16%</code> vs <code>65.03%</code>, <strong>+1.33 pp</strong> AIME 2026 <code>95.33%</code> vs <code>94.00%</code>, <strong>+1.18 pp</strong> DeepSWE v1.1 <code>53.39%</code> vs <code>52.21%</code>). On Splash <code>1.8.0</code>, hits <strong>11/12 (100% completed)</strong> on the executable coding/math suite vs <code>8/12</code> for Unsloth <code>UD-IQ4_XS</code>, and <strong><code>PPL 1.5414</code></strong> vs <code>1.5529</code>.</li>
+<li><strong>Req 3 — No Thinking Loops (With &amp; Without Hermes):</strong> <strong>0/8</strong> non-close loops and <strong>0/8</strong> cutoffs on a 55K-context unconstrained <code>xhigh</code> test (<code>-68.5%</code> median <code>&lt;think&gt;</code> chars), <strong>-54.2%</strong> median thinking tokens on Terminal-Bench 2.1, and <strong>-40.2%</strong> <code>&lt;think&gt;</code> length on real multi-turn coding-agent edits.</li>
+<li>
+<p><strong>Req 4 — Better Prefill &amp; Prompt Processing:</strong> Transfers <strong>23.9% fewer weight bytes</strong> (<code>15.94 GiB</code> vs <code>20.94 GiB</code>) per long prefill chunk on M4 Max's BF16 128-row prefill tiles (<code>Apple9</code> runs BF16, not int8 tiles), cuts cumulative multi-turn prompt bloat by 40–68.5%, decodes <strong>+18.2%–21.0% faster</strong> (<code>85.76</code> std / <code>77.41</code> thinking tok/s vs <code>72.55</code> / <code>63.97</code> for <code>UD-IQ4_XS</code>), and reaches <strong>19.5× faster repeated 20K coding-turn TTFT</strong> (<code>261 s → 13.4 s</code>) with <code>--persistent-cache --cached-states exact</code>.</p>
+</li>
+<li>
+<p><strong>#2 All-4-Bit Stock-Splash Pick (Maximum Open-Ended Planning Depth, Still Less RAM): <a href="https://huggingface.co/imprintlabs/Qwen4-35B-A3B-MLX-Imprint-4bit"><code>imprintlabs/Qwen4-35B-A3B-MLX-Imprint-4bit</code></a></strong></p>
+</li>
+<li>
+<p><strong>18.44 GiB (19.80 GB)</strong> resident (<strong>2.50 GiB / 11.9% less RAM</strong> than Unsloth), all routed experts &amp; attention in <code>af4g64</code> (zero 3-bit tensors), lowest <code>PPL</code> in the Imprint line (<strong><code>1.533</code></strong>, <code>KL 0.0210</code>), <code>17/24</code> strict (<code>18/18 = 100%</code> completed) on the coding/math suite. <em>Trade-off:</em> uses unmodified base Qwen4 weights, so it still exhibits <code>4/8</code> non-convergence at <code>55K xhigh</code> (best paired with Swift-Imprint as sub-agent or for open-ended planning where Swift is too concise).</p>
+</li>
+<li>
+<p><strong>#3 4-Bit Swift + 8-Bit Trunk + Multilingual-Fix Pick (Requires 1-Step Local Tokenizer Copy for Splash <code>--model-dir</code>): <a href="https://huggingface.co/CreeJee/Swift-Qwen4-35B-A3B-Multilingual-Fix-MLX-Splash-4bit"><code>CreeJee/Swift-Qwen4-35B-A3B-Multilingual-Fix-MLX-Splash-4bit</code></a></strong> <em>(or compact 3-bit <a href="https://huggingface.co/CreeJee/Swift-Qwen4-35B-A3B-Multilingual-Fix-MLX-Splash-oQ3e-mtp"><code>...oQ3e-mtp</code></a>)</em></p>
+</li>
+<li><strong>19.69 GiB (21.14 GB)</strong> resident for <code>4bit (oQ4e)</code> (<strong>1.25 GiB less RAM</strong>) or <strong>15.92 GiB (17.10 GB)</strong> for <code>oQ3e-mtp</code> (<strong>5.02 GiB less RAM</strong>). Keeps an <strong>8-bit trunk &amp; <code>lm_head</code></strong> (<code>Baguvics</code> + <code>LPFchan v3.2</code> single-pass BF16 merge -&gt; <code>0</code> stray Hanzi leaks, eliminating 4-bit GDN state drift and <code>lm_head</code> logit-mask deadlocks) alongside <code>Swift-Qwen4</code> weights. <em>Splash catch:</em> <code>tokenizer.json</code> lives under <code>tokenizer-compat/</code>, so stock <code>splash serve --model OWNER/REPO</code> refuses it (<code>splash/install/upstream.py:535</code>) unless downloaded locally and copied to root for <code>--model-dir</code>.</li>
+</ol>
+<hr />
+<h2>1. Audit of Your Current Splash &amp; Hermes Configuration</h2>
+<p>Inspected from <a href="file:///Users/manjunathkanavi/Library/LaunchAgents/ai.inco.splash.plist"><code>ai.inco.splash.plist</code></a>, <a href="file:///Users/manjunathkanavi/.hermes/config.yaml"><code>~/.hermes/config.yaml</code></a>, <a href="file:///Users/manjunathkanavi/.lmstudio/models/Qwen4-35B-A3B-MLX-4bit/config.json"><code>config.json</code></a>, and live <code>http://127.0.0.1:8000/status</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Current Value</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Model</strong></td>
+<td><code>unsloth/Qwen4-35B-A3B-MLX-4bit</code> (downloaded Dec 6, 2026)</td>
+<td>Unmodified <strong>base <code>Qwen/Qwen4-35B-A3B</code></strong> weights (prone to long-session thinking loops)</td>
+</tr>
+<tr>
+<td><strong>Draft Model</strong></td>
+<td><code>/Users/manjunathkanavi/.lmstudio/models/Qwen4-35B-A3B-DFlash2</code> (<code>754 MB</code>, <code>387.4 MiB</code> in RAM)</td>
+<td>Standard DFlash2 drafter (note: <code>incoai/Qwen4-35B-A3B-DFlash2</code> improves long-context acceptance)</td>
+</tr>
+<tr>
+<td><strong>Per-Layer Precision (<code>gs=64</code>, affine)</strong></td>
+<td>Routed <code>gate</code>/<code>up</code>: <strong>4-bit</strong> (<code>96</code> tensors); routed <code>down_proj</code>: <strong>5-bit</strong> (<code>40</code> tensors); Trunk (<code>self_attn</code>, <code>linear_attn</code>, <code>shared_expert</code>, <code>embed_tokens</code>, <code>lm_head</code>, <code>hyper_connection*</code>, <code>ple.key/value</code>, <code>indexer</code>): <strong>8-bit</strong> (<code>526</code> tensors); PLE n-gram table: <strong>4-bit</strong> (<code>10.73 GiB</code>, SSD-streamed)</td>
+<td>5-bit <code>down_proj</code> + 8-bit trunk push resident weights to <strong>20.94 GiB (22.48 GB)</strong></td>
+</tr>
+<tr>
+<td><strong>Live Splash Memory (<code>/status</code>)</strong></td>
+<td><code>target_weights_bytes</code>: <strong>20.96 GiB (22.51 GB)</strong> · <code>fixed_runtime_bytes</code>: <strong>23.77 GiB (25.53 GB)</strong> · <code>memory_actual.current_bytes</code>: <strong>41.44 GiB (44.49 GB)</strong> · <code>peak_bytes</code>: <strong>43.06 GiB (46.24 GB)</strong></td>
+<td>Leaves ~19.4 GB of 64 GB UMA free; <code>--max-memory 44G</code>, <code>--kv-format nvfp4</code>, <code>--state-format bf16</code>, <code>--cached-states int8</code>, <code>--max-concurrent-requests 3</code>, <code>--max-context 1024K</code></td>
+</tr>
+<tr>
+<td><strong>Unsloth Published Quality</strong></td>
+<td>11-set Mean KLD: <strong>0.0432</strong>, P99 KLD: <strong>0.620</strong>, Top-1: <strong>92.80%</strong>, PPL vs BF16: <strong>+3.94%</strong></td>
+<td>Solid base-model PTQ, but lacks Swift overthinking distillation</td>
+</tr>
+<tr>
+<td><strong>Loop-Mitigation Flags</strong></td>
+<td>Splash: <code>--thinking-token-budget 16384 --strict-thinking</code>, <code>temperature=0.85</code>, <code>presence_penalty=1.0</code> · Hermes: <code>max_tokens: 16384</code>, <code>preserve_thinking: false</code></td>
+<td>Splash <code>docs/server.md</code> warns mid-thought budget cuts cause post-budget planning loops; <code>16384</code> <code>max_tokens</code> also truncates tool calls</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>2. MLX-Only Candidate Comparison (Verified Sizes, Splash Support &amp; Benchmarks)</h2>
+<p>All resident sizes below were computed directly from each repo's <code>model.safetensors.index.json</code> and safetensors shard headers (<code>routed_experts + trunk_embed_head</code>, excluding SSD-streamed <code>ple_ngram</code>, <code>--language-only</code> <code>vision</code>, and unused <code>mtp</code> weights).</p>
+<table>
+<thead>
+<tr>
+<th>MLX Quant Repo</th>
+<th>Release</th>
+<th>Splash 1.8.0 Direct?</th>
+<th style="text-align: right;">Resident Weights (GiB / GB)</th>
+<th style="text-align: right;">vs Current RAM</th>
+<th style="text-align: right;">PLE Table (GiB)</th>
+<th>Precision Layout</th>
+<th>Quality / Benchmark Evidence</th>
+<th>Loop Resistance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>unsloth/Qwen4-35B-A3B-MLX-4bit</code></strong> <em>(Current)</em></td>
+<td>Dec 3</td>
+<td>Yes</td>
+<td style="text-align: right;"><strong>20.94 / 22.48</strong></td>
+<td style="text-align: right;">Baseline</td>
+<td style="text-align: right;">10.73</td>
+<td>4b gate/up, <strong>5b down</strong>, 8b trunk</td>
+<td>0.0432 11-set KLD; 92.80% Top-1</td>
+<td>Base Qwen4 (loops in long sessions)</td>
+</tr>
+<tr>
+<td><strong><code>imprintlabs/Swift-Qwen4-35B-A3B-MLX-Imprint</code></strong></td>
+<td>Dec 25</td>
+<td><strong>Yes</strong> (<code>root_tok</code>)</td>
+<td style="text-align: right;"><strong>15.94 / 17.12</strong></td>
+<td style="text-align: right;"><strong>-5.00 GiB (-23.9%)</strong></td>
+<td style="text-align: right;"><strong>8.34</strong></td>
+<td>3b exp gate/up, 4b exp down &amp; trunk, 4b g32 head, BF16 routers/gates</td>
+<td><strong>Swift base</strong> (+7.0pp TB2.1, +7.1pp LCB, +1.3pp AIME26); <strong>11/12 (100% done)</strong> stress suite; <strong>PPL 1.5414</strong>; <strong>85.76 / 77.41 tok/s</strong></td>
+<td><strong>Best:</strong> <code>0/8</code> 55K loops, <code>-68.5%</code> <code>&lt;think&gt;</code>, <code>-54.2%</code> TB2.1 tokens</td>
+</tr>
+<tr>
+<td><strong><code>imprintlabs/Qwen4-35B-A3B-MLX-Imprint-4bit</code></strong></td>
+<td>Dec 25</td>
+<td><strong>Yes</strong> (<code>root_tok</code>)</td>
+<td style="text-align: right;"><strong>18.44 / 19.80</strong></td>
+<td style="text-align: right;"><strong>-2.50 GiB (-11.9%)</strong></td>
+<td style="text-align: right;"><strong>8.34</strong></td>
+<td>All 4b (<code>af4g64</code>, head <code>af4g32</code>), BF16 routers/gates</td>
+<td><strong>Lowest Imprint PPL (<code>1.533</code>, KL <code>0.0210</code>)</strong>; <code>17/24</code> strict (<code>18/18</code> done) stress suite; <code>+11.1%</code> agent decode rate</td>
+<td>Base Qwen4 (<code>4/8</code> 55K <code>xhigh</code> non-convergence, fewer <code>high</code> cutoffs than 3b)</td>
+</tr>
+<tr>
+<td><strong><code>CreeJee/Swift-Qwen4-35B-A3B-Multilingual-Fix-MLX-Splash-4bit</code></strong></td>
+<td>Dec 19</td>
+<td>Needs <code>tokenizer-compat/</code> copy</td>
+<td style="text-align: right;"><strong>19.69 / 21.14</strong></td>
+<td style="text-align: right;"><strong>-1.25 GiB (-6.0%)</strong></td>
+<td style="text-align: right;">11.92</td>
+<td><strong>4b experts, 8b trunk &amp; <code>lm_head</code></strong>, <code>oQ4e</code> + BF16 Swift + Multilingual-Fix v3.2</td>
+<td><strong>Swift base</strong> + 0.99995 cos 8b trunk merge; <strong><code>0</code> Hanzi leaks</strong>; clean multi-tool calls (<code>106–149 tok/s</code> M5 Max)</td>
+<td><strong>Strong:</strong> Swift <code>-54%</code> + 8b GDN/<code>lm_head</code> stops mask deadlocks</td>
+</tr>
+<tr>
+<td><strong><code>CreeJee/Swift-Qwen4-35B-A3B-Multilingual-Fix-MLX-Splash-oQ3e-mtp</code></strong></td>
+<td>Dec 19</td>
+<td>Needs <code>tokenizer-compat/</code> copy</td>
+<td style="text-align: right;"><strong>15.92 / 17.10</strong></td>
+<td style="text-align: right;"><strong>-5.02 GiB (-24.0%)</strong></td>
+<td style="text-align: right;">11.92</td>
+<td><strong>3b experts, 8b trunk &amp; <code>lm_head</code></strong>, <code>oQ3e</code> + BF16 Swift + Multilingual-Fix v3.2</td>
+<td>Swift base + 0.99994 min cos 8b trunk merge (no standalone task table published)</td>
+<td><strong>Strong:</strong> Swift + 8b GDN/<code>lm_head</code></td>
+</tr>
+<tr>
+<td><strong><code>Duckets/Qwen4-35B-A3B-Splash-4bit</code></strong></td>
+<td>Dec 9</td>
+<td><strong>Yes</strong> (<code>root_tok</code>)</td>
+<td style="text-align: right;"><strong>17.35 / 18.63</strong></td>
+<td style="text-align: right;"><strong>-3.59 GiB (-17.1%)</strong></td>
+<td style="text-align: right;">10.13</td>
+<td><code>mxfp4</code> (g32) experts/trunk, 8b routers/gates</td>
+<td>Live Splash verified (<code>191–202 tok/s</code> M5 Max); no KLD improvement claimed (<code>mxfp4</code> 0.352 KLD in Omko eval)</td>
+<td><strong>Poor:</strong> Author card documents 55,874-tok Hermes <code>&lt;think&gt;</code> loops</td>
+</tr>
+<tr>
+<td><strong><code>mlx-community/Swift-Qwen4-35B-A3B-oQ4e-mtp</code></strong></td>
+<td>Dec 13</td>
+<td>Needs <code>tokenizer-compat/</code> copy</td>
+<td style="text-align: right;"><strong>19.57 / 21.01</strong></td>
+<td style="text-align: right;"><strong>-1.37 GiB (-6.5%)</strong></td>
+<td style="text-align: right;">11.92</td>
+<td><code>oQ4e</code> (4b experts, 8b trunk, 6b head)</td>
+<td>Swift base + oQe imatrix (no separate MLX eval table)</td>
+<td><strong>Strong:</strong> Swift weights + 8b trunk</td>
+</tr>
+<tr>
+<td><strong><code>ukisai/Swift-Qwen4-35B-A3B-MLX-4bit</code></strong></td>
+<td>Dec 18</td>
+<td>Gated + <code>tokenizer-compat/</code> copy</td>
+<td style="text-align: right;"><strong>19.97 / 21.44</strong></td>
+<td style="text-align: right;"><strong>-0.97 GiB (-4.6%)</strong></td>
+<td style="text-align: right;">10.73</td>
+<td>Uniform 4b (<code>af4g64</code>), 8b routers/gates</td>
+<td>Benchmarks reported on BF16, not MLX-4bit (4b GDN trunk risks state drift)</td>
+<td>Swift weights, but 4b trunk weaker than 8b/Imprint</td>
+</tr>
+<tr>
+<td><strong><code>omko-ai/Qwen4-35B-A3B-AppleSilicon-36GB-MLX</code></strong></td>
+<td>Dec 24</td>
+<td><strong>Yes</strong> (<code>root_tok</code>)</td>
+<td style="text-align: right;"><strong>19.70 / 21.16</strong></td>
+<td style="text-align: right;"><strong>-1.24 GiB (-5.9%)</strong></td>
+<td style="text-align: right;"><strong>7.75</strong></td>
+<td>Mixed 3–8b (<code>Omko Fit v1</code>)</td>
+<td><strong>0.080 Mean KLD</strong>, <strong>91.9% Top-1</strong> (vs <code>0.294</code> uniform <code>mlx-community 4bit</code>), <code>89 tok/s</code> oMLX M5 Pro</td>
+<td>Base Qwen4 (no Swift loop fix)</td>
+</tr>
+<tr>
+<td><strong><code>mlx-community/Qwen4-35B-A3B-OptiQ-4bit</code></strong></td>
+<td>Dec 23</td>
+<td>Partial (<code>optiq_vision</code> separate)</td>
+<td style="text-align: right;"><strong>18.39 / 19.74</strong></td>
+<td style="text-align: right;"><strong>-2.55 GiB (-12.2%)</strong></td>
+<td style="text-align: right;">11.92</td>
+<td>SegKGB/GPTQ 3–8b mixed</td>
+<td><strong>81.73</strong> Capability Score vs 64.50 uniform 4b (BFCL-V3 <code>72.5</code>, HashHop <code>77.0</code>)</td>
+<td>Base Qwen4 (no Swift loop fix)</td>
+</tr>
+<tr>
+<td><strong><code>precisit/Qwen4-35B-A3B-MLX-Mixed-4.60bpw</code></strong></td>
+<td>Dec 24</td>
+<td><strong>No</strong> (<code>shard_0</code> refused by Splash)</td>
+<td style="text-align: right;">~20.71 load</td>
+<td style="text-align: right;">~0 GiB</td>
+<td style="text-align: right;">~9.5</td>
+<td>SegKGB 3–8b mixed</td>
+<td><strong>0.07564</strong> true BF16 KLD, 89.69% Top-1, 73.2% GPQA-D, <strong>but slower decode (<code>51.8 tok/s</code>)</strong></td>
+<td>Base Qwen4 + Splash-incompatible</td>
+</tr>
+<tr>
+<td><strong><code>shinmegamiboson/LookAtMyQuant-18.6GB</code></strong></td>
+<td>Dec 9</td>
+<td><strong>No</strong> (<code>qwen4-packed-1</code> trellis)</td>
+<td style="text-align: right;"><strong>18.57 / 19.05 peak</strong></td>
+<td style="text-align: right;">-2.4 GiB</td>
+<td style="text-align: right;">6.88 GB</td>
+<td><code>rtr4</code> trellis + <code>lm8</code> (<code>lamq</code> runtime)</td>
+<td><strong>0.0315</strong> 4K KLD, <strong>85.00%</strong> 3-task avg (<code>+1.14 pp</code> LCB v6 vs BF16), <code>44.1 tok/s</code> M5 Max Metal</td>
+<td>Base Qwen4 + Splash-incompatible</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3. Why <code>Swift-Qwen4-35B-A3B-MLX-Imprint</code> Wins on All 4 Requirements</h2>
+<h3>3.1 Smaller RAM Footprint (<code>15.94 GiB</code> vs <code>20.94 GiB</code>)</h3>
+<p>Unsloth's <code>MLX-4bit</code> keeps all 40 layers of <code>switch_mlp.down_proj</code> in 5-bit (<code>af5g64</code>) and all dense attention/GDN/shared-expert/hyper-connection/PLE-projection tensors in 8-bit (<code>af8g64</code>), totaling <strong>20.94 GiB (22.48 GB)</strong> resident plus <strong>10.73 GiB</strong> PLE n-gram table. <code>Swift-Imprint</code> uses GPU weighted-MSE (<code>imatrix-OPT</code>) to place <code>gate_proj</code> and <code>up_proj</code> at <code>af3g64</code> (<code>14.38 GiB</code> total routed experts) while keeping <code>down_proj</code> and dense attention/GDN/shared-expert projections at <code>af4g64</code> (<code>1.57 GiB</code> trunk), <code>lm_head</code> at <code>af4g32</code>, and routers/gates/norms lossless <code>BF16</code>/<code>FP32</code>. Result: <strong>5.00 GiB (23.9%) less resident RAM</strong> and <strong>2.39 GiB smaller SSD PLE table</strong>.</p>
+<h3>3.2 Superior Benchmarks &amp; Accuracy</h3>
+<ul>
+<li><strong>Upstream <code>ukisai/Swift-Qwen4-35B-A3B</code> vs <code>Qwen/Qwen4-35B-A3B</code> (5-seed BF16, 262K ctx, <code>xhigh</code>):</strong></li>
+<li>Terminal-Bench 2.1: <strong>77.12%</strong> vs 70.11% (<strong>+7.01 pp</strong>, ↓54.2% median tokens)</li>
+<li>LiveCodeBench: <strong>72.16%</strong> vs 65.03% (<strong>+7.13 pp</strong>, ↓35.1% median tokens)</li>
+<li>AIME 2026: <strong>95.33%</strong> vs 94.00% (<strong>+1.33 pp</strong>, ↓21.5% median tokens)</li>
+<li>DeepSWE v1.1: <strong>53.39%</strong> vs 52.21% (<strong>+1.18 pp</strong>, ↓28.3% median tokens)</li>
+<li>GPQA-Diamond: <strong>87.17%</strong> vs 87.07% (<strong>+0.10 pp</strong>, ↓31.3% median tokens)</li>
+<li><strong>Quantized Splash <code>1.8.0</code> Suite (<code>N=5</code> cooled + 12-task executable coding/math):</strong></li>
+<li><code>Swift-Imprint</code>: <strong><code>PPL 1.5414</code></strong> (<code>KL 0.0292</code> vs <code>UD-IQ4_XS</code> <code>1.5529</code>), <strong><code>11/12</code></strong> passed (<code>11/11 = 100%</code> completed, only 1 truncation, <code>49.6 s</code>/solved) vs <strong><code>8/12</code></strong> (<code>8/9</code> completed, <code>71.2 s</code>/solved) for <code>UD-IQ4_XS</code> at <code>effort=high</code>.</li>
+</ul>
+<h3>3.3 Eliminating Thinking Loops (With &amp; Without Hermes Agent)</h3>
+<ol>
+<li><strong>Model-side root fix:</strong> Swift applies module-decoupled on-policy distillation + adaptive entropy-sparing to the <strong>130 dense attention matrices</strong>, penalizing high-entropy overthinking tokens while anchoring attention with base KL. On an unconstrained <strong>55K-context <code>xhigh</code> loop test (<code>n=8</code>, <code>max_tokens=5120</code>)</strong>, <code>Swift-Imprint</code> produced <strong><code>0/8</code> non-close loops</strong> and <strong><code>0/8</code> cutoffs</strong> (<code>-68.5%</code> median <code>&lt;think&gt;</code> length: <code>4,061</code> vs <code>12,904</code> chars on base Imprint).</li>
+<li><strong>Note on <code>Duckets/Splash-4bit</code> and base Qwen4 in Hermes:</strong> <code>Duckets</code>' own model card root-caused Hermes thinking loops to <strong>replayed reasoning in long histories + base Qwen4's distribution</strong> (a 15-turn echoed-reasoning battery looped <code>800/800</code> tokens with <code>0</code> answer content even across drafters and sampling tweaks). Because Hermes already sets <code>preserve_thinking: false</code> in your <code>config.yaml</code>, pairing that with <strong>Swift-Imprint</strong> removes both the trigger and the target-side loop attractor.</li>
+<li><strong>Config-side fix still needed:</strong> Raise <code>--thinking-token-budget 16384</code> (e.g., to <code>32768</code> or omit) and raise Hermes <code>model.max_tokens: 16384</code> → <code>32768</code> so valid reasoning never truncates mid-thought.</li>
+</ol>
+<h3>3.4 Better Prefill &amp; Prompt Processing on Apple M4 Max (<code>Apple9</code>)</h3>
+<ol>
+<li><strong>Apple9 (<code>M4 Max</code>) Kernel Architecture (<code>splash/docs/internals.md</code>):</strong> Unlike M5/M6 (<code>Apple10</code>/<code>Apple11</code>), Splash explicitly <strong>never runs int8-activation prefill tiles on <code>Apple9</code></strong> because M4 Max's int8 matmul runs at <code>0.9×</code> its BF16 rate. All MLX formats on M4 Max execute Splash's <strong>BF16 128-row prefill tile (<code>LinearTile::GgufPrefill</code>)</strong>.</li>
+<li><strong>23.9% Less Weight Bandwidth per Prefill Chunk:</strong> During multi-token prompt prefill (<code>chunk &gt;= 64</code>), MoE routing activates nearly all 256 experts per layer, turning prefill into a heavy read across the <strong>546 GB/s</strong> UMA bus. Reading <strong>15.94 GiB</strong> (<code>Swift-Imprint</code>) vs <strong>20.94 GiB</strong> (<code>Unsloth</code>) reduces resident weight traffic by <strong>23.9%</strong> per chunk (plus <strong>2.39 GiB</strong> smaller SSD PLE reads).</li>
+<li><strong>Measured End-to-End Prompt Processing &amp; Decode Gains:</strong></li>
+<li><strong>Splash <code>1.8.0</code> Decode:</strong> <strong>85.76 tok/s</strong> standard (<code>+18.21%</code>) and <strong>77.41 tok/s</strong> thinking (<code>+21.01%</code>) vs <code>72.55</code> / <code>63.97</code> for <code>UD-IQ4_XS</code> (and <strong>-20.81%</strong> total 12-turn coding-agent decode time vs base Imprint).</li>
+<li><strong>Multi-Turn Cached Prefill:</strong> Splash <code>--persistent-cache --cached-states exact</code> cuts repeated 20K coding-turn TTFT by <strong>19.5× (<code>261 s → 13.4 s</code>)</strong> with bit-identical state restore. <em>(Note: Direct cold-prefill tok/s head-to-head specifically between <code>unsloth/Qwen4-35B-A3B-MLX-4bit</code> and <code>Swift-Imprint</code> on M4 Max was not published in the model cards; community M-series Max benchmarks on <code>Swift-Imprint</code> report ~6,400–6,700 tok/s prefill / 1.4–2.1 s TTFT.)</em></li>
+</ol>
+<hr />
+<h2>4. Recommended Splash &amp; Hermes Configuration Updates</h2>
+<p>To switch cleanly to <strong><code>imprintlabs/Swift-Qwen4-35B-A3B-MLX-Imprint</code></strong> (with the Splash-tuned <strong><code>incoai/Qwen4-35B-A3B-DFlash2</code></strong> drafter):</p>
+<ol>
+<li><strong>In <code>/Users/manjunathkanavi/Library/LaunchAgents/ai.inco.splash.plist</code>:</strong></li>
+<li>Change <code>--model</code> to <code>imprintlabs/Swift-Qwen4-35B-A3B-MLX-Imprint</code> (and remove <code>--model-dir</code> + <code>--offline</code> on first launch so Splash downloads it, or pre-download and point <code>--model-dir</code>).</li>
+<li>Point <code>--draft-model</code> to <code>incoai/Qwen4-35B-A3B-DFlash2</code> (Inco's long-context DFlash2 fine-tune, recommended by both <code>Imprint</code> and <code>Duckets</code> cards over stock <code>RadixArk</code>).</li>
+<li>Set <code>--cached-states exact</code> (since Swift-Imprint frees 5 GiB RAM, exact state restore avoids near-tie replay drift across Hermes multi-turn prefix cache hits).</li>
+<li>Update <code>--sampling-default</code> to <code>temperature=1.0</code>, <code>top_p=0.95</code>, <code>top_k=20</code>, <code>min_p=0.0</code>, <code>presence_penalty=0.5</code> (or <code>0.0</code>–<code>0.5</code>; Swift doesn't need heavy <code>1.0</code> penalty), <code>repetition_penalty=1.0</code>.</li>
+<li>Remove or raise <code>--thinking-token-budget 16384</code> (e.g. <code>32768</code>) to prevent mid-thought truncation.</li>
+<li><strong>In <code>/Users/manjunathkanavi/.hermes/config.yaml</code>:</strong></li>
+<li>Update <code>model.default</code>, <code>delegation.model</code>, and <code>providers.splash.default_model</code> to <code>imprintlabs/Swift-Qwen4-35B-A3B-MLX-Imprint</code>.</li>
+<li>Raise <code>model.max_tokens</code> from <code>16384</code> to <code>32768</code>.</li>
+</ol>
+<hr />
+<h2>References</h2>
+<ol>
+<li><a href="https://huggingface.co/unsloth/Qwen4-35B-A3B-MLX-4bit">unsloth/Qwen4-35B-A3B-MLX-4bit</a></li>
+<li><a href="https://unsloth.ai/docs/models/qwen4">Unsloth Qwen4 Documentation &amp; KLD Benchmarks</a></li>
+<li><a href="https://huggingface.co/imprintlabs/Swift-Qwen4-35B-A3B-MLX-Imprint">imprintlabs/Swift-Qwen4-35B-A3B-MLX-Imprint</a></li>
+<li><a href="https://huggingface.co/imprintlabs/Qwen4-35B-A3B-MLX-Imprint-4bit">imprintlabs/Qwen4-35B-A3B-MLX-Imprint-4bit</a></li>
+<li><a href="https://huggingface.co/imprintlabs/Qwen4-35B-A3B-MLX-Imprint-3bit">imprintlabs/Qwen4-35B-A3B-MLX-Imprint-3bit</a></li>
+<li><a href="https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B">ukisai/Swift-Qwen4-35B-A3B</a></li>
+<li><a href="https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-MLX-4bit">ukisai/Swift-Qwen4-35B-A3B-MLX-4bit</a></li>
+<li><a href="https://huggingface.co/CreeJee/Swift-Qwen4-35B-A3B-Multilingual-Fix-MLX-Splash-4bit">CreeJee/Swift-Qwen4-35B-A3B-Multilingual-Fix-MLX-Splash-4bit</a></li>
+<li><a href="https://huggingface.co/CreeJee/Swift-Qwen4-35B-A3B-Multilingual-Fix-MLX-Splash-oQ3e-mtp">CreeJee/Swift-Qwen4-35B-A3B-Multilingual-Fix-MLX-Splash-oQ3e-mtp</a></li>
+<li><a href="https://huggingface.co/Duckets/Qwen4-35B-A3B-Splash-4bit">Duckets/Qwen4-35B-A3B-Splash-4bit</a></li>
+<li><a href="https://huggingface.co/mlx-community/Swift-Qwen4-35B-A3B-oQ4e-mtp">mlx-community/Swift-Qwen4-35B-A3B-oQ4e-mtp</a></li>
+<li><a href="https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp">mlx-community/Qwen4-35B-A3B-oQ4e-mtp</a></li>
+<li><a href="https://huggingface.co/mlx-community/Qwen4-35B-A3B-OptiQ-4bit">mlx-community/Qwen4-35B-A3B-OptiQ-4bit</a></li>
+<li><a href="https://huggingface.co/omko-ai/Qwen4-35B-A3B-AppleSilicon-36GB-MLX">omko-ai/Qwen4-35B-A3B-AppleSilicon-36GB-MLX</a></li>
+<li><a href="https://huggingface.co/precisit/Qwen4-35B-A3B-MLX-Mixed-4.60bpw">precisit/Qwen4-35B-A3B-MLX-Mixed-4.60bpw</a></li>
+<li><a href="https://huggingface.co/shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-18.6GB">shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-18.6GB</a></li>
+<li><a href="https://huggingface.co/netprojects/Qwen4-35B-A3B-hermes-adapted-LayerFit-MLX-4bit">netprojects/Qwen4-35B-A3B-hermes-adapted-LayerFit-MLX-4bit</a></li>
+<li><a href="https://huggingface.co/KeyAI-LLM/ThinkingCap-Qwen4-35B-A3B-Multilingual-oQ4e-mtp">KeyAI-LLM/ThinkingCap-Qwen4-35B-A3B-Multilingual-oQ4e-mtp</a></li>
+<li><a href="https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2">incoai/Qwen4-35B-A3B-DFlash2</a></li>
+<li><a href="https://github.com/incoai/splash">Splash Inference Engine (incoai/splash)</a></li>
+</ol>
+</main>
+</body>
+</html>

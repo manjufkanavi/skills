@@ -1,0 +1,51 @@
+{
+  "topic": "qwen4-35b-mlx-quant-analysis",
+  "run_type": "source-grounded + hf-hub-api + web-search (deep-research, MLX-only)",
+  "timestamp": "2026-12-26T01:20:00+05:30",
+  "queries": [
+    "HF Hub API sweep: Qwen4-35B-A3B MLX models (250 MLX candidates across 379 Qwen4 repos)",
+    "\"Qwen4-35B-A3B\" MLX quant OR benchmark OR KLD OR \"thinking loop\" OR prefill",
+    "\"Swift-Qwen4-35B-A3B\" huggingface benchmark OR KLD OR MLX OR Splash",
+    "\"imprintlabs\" \"Swift-Qwen4-35B-A3B-MLX-Imprint\" OR \"Imprint-4bit\" prefill OR prompt processing",
+    "\"Duckets/Qwen4-35B-A3B-Splash-4bit\" OR \"CreeJee/Swift-Qwen4-35B-A3B\" OR \"LookAtMyQuant\" MLX",
+    "\"Qwen4-35B-A3B\" \"Layer 39\" OR \"LORRR\" OR \"repetition\" \"thinking loop\" huggingface"
+  ],
+  "local_sources": [
+    "/Users/manjunathkanavi/Library/LaunchAgents/ai.inco.splash.plist",
+    "/Users/manjunathkanavi/.hermes/config.yaml",
+    "/Users/manjunathkanavi/.hermes/loop-config-fix.yaml",
+    "/Users/manjunathkanavi/.lmstudio/models/Qwen4-35B-A3B-MLX-4bit/config.json",
+    "/Users/manjunathkanavi/.lmstudio/models/Qwen4-35B-A3B-MLX-4bit/README.md",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/splash/docs/models.md",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/splash/docs/internals.md",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/splash/docs/performance.md",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/splash/install/upstream.py",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/splash/runtime/model/SafetensorsImage.cpp",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/splash/runtime/metal/kernels/prefill/gguf_prefill_int8.metal",
+    "http://127.0.0.1:8000/status"
+  ],
+  "pages": [
+    {"title": "unsloth/Qwen4-35B-A3B-MLX-4bit (Current Baseline)", "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-MLX-4bit"},
+    {"title": "Unsloth Qwen4 Documentation & KLD Benchmarks", "url": "https://unsloth.ai/docs/models/qwen4"},
+    {"title": "imprintlabs/Swift-Qwen4-35B-A3B-MLX-Imprint", "url": "https://huggingface.co/imprintlabs/Swift-Qwen4-35B-A3B-MLX-Imprint"},
+    {"title": "imprintlabs/Qwen4-35B-A3B-MLX-Imprint-4bit", "url": "https://huggingface.co/imprintlabs/Qwen4-35B-A3B-MLX-Imprint-4bit"},
+    {"title": "imprintlabs/Qwen4-35B-A3B-MLX-Imprint-3bit", "url": "https://huggingface.co/imprintlabs/Qwen4-35B-A3B-MLX-Imprint-3bit"},
+    {"title": "CreeJee/Swift-Qwen4-35B-A3B-Multilingual-Fix-MLX-Splash-4bit", "url": "https://huggingface.co/CreeJee/Swift-Qwen4-35B-A3B-Multilingual-Fix-MLX-Splash-4bit"},
+    {"title": "CreeJee/Swift-Qwen4-35B-A3B-Multilingual-Fix-MLX-Splash-oQ3e-mtp", "url": "https://huggingface.co/CreeJee/Swift-Qwen4-35B-A3B-Multilingual-Fix-MLX-Splash-oQ3e-mtp"},
+    {"title": "ukisai/Swift-Qwen4-35B-A3B (Base BF16 Benchmarks)", "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B"},
+    {"title": "ukisai/Swift-Qwen4-35B-A3B-MLX-4bit", "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-MLX-4bit"},
+    {"title": "Duckets/Qwen4-35B-A3B-Splash-4bit", "url": "https://huggingface.co/Duckets/Qwen4-35B-A3B-Splash-4bit"},
+    {"title": "mlx-community/Swift-Qwen4-35B-A3B-oQ4e-mtp", "url": "https://huggingface.co/mlx-community/Swift-Qwen4-35B-A3B-oQ4e-mtp"},
+    {"title": "mlx-community/Swift-Qwen4-35B-A3B-oQ3e-mtp", "url": "https://huggingface.co/mlx-community/Swift-Qwen4-35B-A3B-oQ3e-mtp"},
+    {"title": "mlx-community/Qwen4-35B-A3B-oQ4e-mtp", "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp"},
+    {"title": "mlx-community/Qwen4-35B-A3B-oQ3e-mtp", "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ3e-mtp"},
+    {"title": "mlx-community/Qwen4-35B-A3B-OptiQ-4bit", "url": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-OptiQ-4bit"},
+    {"title": "omko-ai/Qwen4-35B-A3B-AppleSilicon-36GB-MLX", "url": "https://huggingface.co/omko-ai/Qwen4-35B-A3B-AppleSilicon-36GB-MLX"},
+    {"title": "precisit/Qwen4-35B-A3B-MLX-Mixed-4.60bpw", "url": "https://huggingface.co/precisit/Qwen4-35B-A3B-MLX-Mixed-4.60bpw"},
+    {"title": "precisit/Qwen4-35B-A3B-MLX-Mixed-3.66bpw", "url": "https://huggingface.co/precisit/Qwen4-35B-A3B-MLX-Mixed-3.66bpw"},
+    {"title": "shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-18.6GB", "url": "https://huggingface.co/shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-18.6GB"},
+    {"title": "netprojects/Qwen4-35B-A3B-hermes-adapted-LayerFit-MLX-4bit", "url": "https://huggingface.co/netprojects/Qwen4-35B-A3B-hermes-adapted-LayerFit-MLX-4bit"},
+    {"title": "KeyAI-LLM/ThinkingCap-Qwen4-35B-A3B-Multilingual-oQ4e-mtp", "url": "https://huggingface.co/KeyAI-LLM/ThinkingCap-Qwen4-35B-A3B-Multilingual-oQ4e-mtp"},
+    {"title": "incoai/Qwen4-35B-A3B-DFlash2", "url": "https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2"}
+  ]
+}

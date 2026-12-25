@@ -1117,5 +1117,17 @@
     "rounds": 3,
     "timestamp": "2026-12-26T00:55:00+05:30",
     "note": "Splash & Hermes Qwen4-35B-A3B quant upgrade analysis for 64GB M4 Max: QUASAR-QAT/Swift-Qwen4-35B-A3B-GGUF:Q4_K_M (#1 Splash pick), QUASAR-QAT/Qwen4-35B-A3B-GGUF:Q4_K_M (#1 base pick), LookAtMyQuant 14.0GB/18.6GB (non-Splash trellis alternatives); verified via HF Hub API, GGUF header inspection, Splash source, and live /status"
+  },
+  "qwen4-35b-mlx-quant-analysis-20261226-012000": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/qwen4-35b-mlx-quant-analysis",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/qwen4-35b-mlx-quant-analysis",
+    "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/qwen4-35b-mlx-quant-analysis-20261226-012000",
+    "pages_count": 22,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 6,
+    "rounds": 3,
+    "timestamp": "2026-12-26T01:20:00+05:30",
+    "note": "MLX-only Splash Qwen4-35B-A3B quant analysis for 64GB M4 Max Mac Studio: imprintlabs/Swift-Qwen4-35B-A3B-MLX-Imprint (#1 stock Splash pick, 15.94 GiB resident, -5.00 GiB RAM, +7pp TB2.1/LCB, 0/8 55K loops, 23.9% fewer prefill weight bytes), Imprint-4bit (#2 all-4bit), CreeJee Swift oQ4e/oQ3e (requires tokenizer-compat copy for Splash)."
   }
 }

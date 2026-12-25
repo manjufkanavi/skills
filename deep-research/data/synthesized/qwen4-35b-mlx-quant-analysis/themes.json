@@ -1,0 +1,49 @@
+{
+  "topic": "qwen4-35b-mlx-quant-analysis",
+  "host": "Mac Studio (Mac16,9 / MHQH4HN/A), Apple M4 Max (16 CPU / 40 Apple9 GPU cores, 546 GB/s UMA), 64 GB Unified Memory, macOS 27.0.0",
+  "themes": [
+    {
+      "id": "current-splash-mlx-baseline",
+      "name": "Current Splash & Hermes MLX Baseline",
+      "sources": [
+        "ai.inco.splash.plist",
+        "~/.hermes/config.yaml",
+        "Qwen4-35B-A3B-MLX-4bit/config.json",
+        "http://127.0.0.1:8000/status"
+      ],
+      "claim": "Splash 1.8.0 serves unsloth/Qwen4-35B-A3B-MLX-4bit (af4g64 gate/up experts, af5g64 down_proj, af8g64 trunk/head/embed, af4g64 10.73 GiB SSD-streamed PLE table) at 20.96 GiB (22.51 GB) resident target weights, 23.77 GiB fixed runtime, 41.44 GiB allocated / 43.06 GiB peak under --max-memory 44G. Unsloth 11-set Mean KLD is 0.0432 (92.80% Top-1). Base Qwen4 weights plus --thinking-token-budget 16384 and Hermes max_tokens=16384 leave it exposed to long-context thinking loops."
+    },
+    {
+      "id": "best-splash-mlx-upgrade",
+      "name": "Best Stock-Splash MLX Upgrade Meeting All 4 Requirements",
+      "sources": [
+        "imprintlabs/Swift-Qwen4-35B-A3B-MLX-Imprint",
+        "ukisai/Swift-Qwen4-35B-A3B",
+        "imprintlabs/Qwen4-35B-A3B-MLX-Imprint-4bit",
+        "splash/install/upstream.py"
+      ],
+      "claim": "imprintlabs/Swift-Qwen4-35B-A3B-MLX-Imprint meets all 4 criteria natively in stock Splash 1.8.0 (root tokenizer.json present, Apache-2.0, not gated): 15.94 GiB (17.12 GB) resident target weights (-5.00 GiB / -23.9% vs Unsloth 20.94 GiB) + 8.34 GiB PLE table; beats base Qwen4 on Terminal-Bench 2.1 (77.12% vs 70.11%), LiveCodeBench (72.16% vs 65.03%), AIME 2026 (95.33% vs 94.00%), and DeepSWE v1.1 (53.39% vs 52.21%), plus 11/12 vs 8/12 on executable coding/math stress suite and PPL 1.5414 vs 1.5529; eliminates loops (0/8 55K-context loops, -68.5% median <think>, -54.2% Terminal-Bench thinking tokens); and accelerates Apple9 prefill via 23.9% fewer weight bytes per full-expert prefill chunk plus shorter multi-turn histories and 19.5x cached turn TTFT speedup."
+    },
+    {
+      "id": "splash-mlx-compatibility-gates",
+      "name": "Splash 1.8.0 MLX Format & Tokenizer Compatibility Gates",
+      "sources": [
+        "splash/docs/models.md",
+        "splash/install/upstream.py",
+        "splash/runtime/model/SafetensorsImage.cpp"
+      ],
+      "claim": "Splash 1.8.0 requires (1) affine 2/3/4/5/6/8-bit g32/64/128, mxfp4/8 g32, or nvfp4 g16 (excluding LookAtMyQuant trellis, oQh, JANG, MTPLX, UTQ); (2) num_experts=256 (excluding REAP pruned variants); (3) PLE naming ngram_embedding.0 or ngram_embedding.shards.0 (excluding precisit's shard_0 naming); and (4) root tokenizer.json + tokenizer_config.json (requiring a 1-step local copy of tokenizer-compat/ + --model-dir for CreeJee/Swift-Qwen4-35B-A3B-Multilingual-Fix-MLX-Splash-4bit and mlx-community oQ4e/oQ3e repos)."
+    },
+    {
+      "id": "apple9-prefill-and-loop-mechanics",
+      "name": "Apple9 M4 Max Prefill Bandwidth & Thinking Loop Root Causes",
+      "sources": [
+        "splash/docs/internals.md",
+        "Duckets/Qwen4-35B-A3B-Splash-4bit",
+        "Qwen/Qwen4-35B-A3B Discussion #130",
+        "~/.hermes/config.yaml"
+      ],
+      "claim": "On M4 Max (Apple9), Splash disables int8 prefill tiles (0.9x BF16 rate on Apple9) and executes BF16 128-row prefill tiles, making MoE prefill bandwidth-sensitive to weight size (15.94 GiB Swift-Imprint vs 20.94 GiB Unsloth). Loops in Hermes stem from base Qwen4 high-entropy verification loops on replayed reasoning / >40K contexts and Splash's --thinking-token-budget 16384 mid-thought cutoff; Swift's adaptive entropy-sparing attention deltas plus raising Hermes max_tokens and using incoai/Qwen4-35B-A3B-DFlash2 resolve both."
+    }
+  ]
+}
