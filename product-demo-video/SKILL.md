@@ -17,6 +17,15 @@ deliver over Telegram.
 Triggers: "make a demo video of X", "record a training video for my product",
 "screen recording with narration", "product walkthrough video".
 
+## Fast path: annotated screencast (no narration)
+When the ask is just "send me a video of flow X" (not a polished narrated training video), skip
+the TTS pipeline and record a single interactive clip:
+`browser_resize` (e.g. 1440x900) → `browser_video_show_actions` (cursor + per-action callouts) →
+`browser_start_video` (filename, fps, `cursor:true`) → drive the flow with real clicks/typing →
+`browser_stop_video` → reply `MEDIA:<absolute path>`. Use this whenever narration was NOT
+requested; reach for the full narrated pipeline below only for an explicit narrated/training
+deliverable.
+
 ## Pipeline
 
 ```
@@ -43,6 +52,8 @@ finished video is real motion end-to-end — not a slideshow of frozen frames.
 | PIL + PyYAML (cards, scenario parsing) | installed |
 | `kokoro-tts` sibling skill (default TTS) | `../kokoro-tts/scripts/tts.py` — offline ONNX |
 | `kokoro-tts-production` (optional, `--production`) | `../kokoro-tts-production/scripts/kokoro_tts.py` |
+
+**`browser_start_video` needs Playwright's OWN bundled ffmpeg**, not the system `/opt/homebrew/bin/ffmpeg` above (that one is only for merge/concat). If recording fails with `FFmpeg is not installed; expected executable at ~/Library/Caches/ms-playwright/ffmpeg-NNNN/ffmpeg-mac`, install it: `npx @playwright/mcp install-browser ffmpeg`. The installer may drop a DIFFERENT version dir than the one the MCP build expects (e.g. installs `ffmpeg-1011` while the tool wants `ffmpeg-1013`) — bridge it by symlinking the installed dir to the expected name: `ln -s ~/Library/Caches/ms-playwright/ffmpeg-<installed> ~/Library/Caches/ms-playwright/ffmpeg-<expected>`, then verify `<expected>/ffmpeg-mac -version` runs before retrying `browser_start_video`.
 
 ## Step 0 — choose the MCP access path
 
@@ -177,6 +188,11 @@ re-encode ladder, split or shorten instead of uploading.
   drives its own Chrome.
 - 50 MB Telegram bot upload cap → 48 MB budget.
 - Kokoro pauses follow punctuation; write narration like a voiceover script.
+- **React SPAs swallow synthetic Playwright clicks** (custom radio tiles, option cards, modal triggers): `browser_click` by ref reports success but state never changes. Fall back to native DOM click inside `browser_evaluate`: `Array.from(document.querySelectorAll('button')).find(b=>/<exact text prefix>/i.test(b.textContent.trim())).click()`, then VERIFY the effect (re-query state / poll the backing API) before proceeding — never trust the click return value alone.
+- **React controlled inputs ignore `.value=` assignment.** Use the native setter + bubbling input event: `const set=Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set; set.call(el,text); el.dispatchEvent(new Event('input',{bubbles:true}));` — same pattern for `<input>` with `HTMLInputElement.prototype`. Verify by reading `el.value` back AND by checking the app's own state propagated (e.g. a submit button becoming enabled).
+- **Snapshot refs die on every navigation/re-render** — re-`browser_snapshot` after each navigate or state change; a stale ref errors with "Ref not found". Prefer text-matched `querySelector` inside `browser_evaluate` over refs for long recordings.
+- **`vision_analyze` may be unavailable** (model serving without vision): fall back to DOM-text inspection via `browser_evaluate` (headings, button labels, body regexes) to understand page state — do not stall on screenshots.
+- **Screenshots land relative to the workspace/cwd**, not the MCP output dir — `find ~ -maxdepth 4 -name <file>.png` when a path 404s.
 
 ## Files
 

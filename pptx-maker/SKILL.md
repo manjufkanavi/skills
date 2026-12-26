@@ -29,6 +29,8 @@ designer tools or image generation.
 
 **Validate before shipping:** `python scripts/verify_deck.py reports/final/solvarch_deck.pptx`.
 
+**Image slides:** the stock engine has NO image slide type. For screenshot decks, copy `deck_builder.py` and append a `_slide_image` renderer (`globals().get("_slide_"+t)` dispatch picks it up): kicker/heading via `deck._txt`/`deck.heading`, PIL-computed fit inside a `deck._box` panel, `slide.shapes.add_picture(path, Inches.., width=, height=)`, caption textbox, `deck.animate` on each. CRITICAL: append the def BEFORE the file's `if __name__ == "__main__": main()` block — code appended after EOF still runs main() first, so the new type silently falls back to `_slide_bullets` (empty items → UnboundLocalError 'tf'). Move the 4-line main guard to true EOF when extending by appending.
+
 ## Quick start
 
 ```bash

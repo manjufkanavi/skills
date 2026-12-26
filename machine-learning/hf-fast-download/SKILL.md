@@ -56,6 +56,13 @@ pip install -e .
 ~/.hermes/venvs/default/bin/pip install hfdl
 ```
 
+> On PEP-668 "externally managed" distros (Ubuntu 24.04+, Debian 12+), system-wide `pip install` is refused. Create a venv first:
+> ```bash
+> python3 -m venv ~/.venv-tools && ~/.venv-tools/bin/pip install hfdl
+> ~/.venv-tools/bin/hfdl owner/repo --directory ...
+> ```
+> Also note: binaries installed via `pip install --user` are often NOT on PATH in non-login/nohup shells — invoke via absolute path or `python3 -m`.
+
 > **Verify installation:**
 > ```bash
 > hfdl --help
@@ -79,7 +86,36 @@ hfdl owner/repo --directory ~/.lmstudio/models
 ~/.hermes/skills/machine-learning/hf-fast-download/scripts/hf_fast_download.sh https://huggingface.co/MaziyarPanahi/Qwen2.5-7B-Instruct-GGUF
 ```
 
-> **Note:** The `--optimize-download` flag does NOT exist in hfdl 0.4.0. Omit it from all commands.
+> **Note:** hfdl only accepts `-h/-v/-d/--directory/-t/--threads/-r/--repo-type/--verify/--force/--no-resume`. There is NO `--include`, `--files`, `--pattern`, `--optimize-download`, `--quiet`, `--bandwidth`, or `--dry-run` flag — and no way to select individual files from a repo. Do not pass them; the command fails with "unrecognized arguments".
+
+### Single file from a large repo (hfdl cannot do this)
+
+When you need ONE file out of a multi-GB GGUF repo, hfdl would drag the whole repo. Use either:
+
+```python
+# huggingface_hub Python API (already on most boxes)
+from huggingface_hub import hf_hub_download
+p = hf_hub_download("LiquidAI/LFM3-1.7B-GGUF", "LFM3-1.7B-QAD-Q4_0.gguf", local_dir=".")
+```
+
+or aria2c for maximum throughput (see next section).
+
+### Slow single-stream downloads → aria2c with parallel connections
+
+HF `resolve` URLs support HTTP range requests. On bandwidth-throttled links a single stream (hfdl default or hf_hub_download) can crawl at a few hundred KB/s while 16 connections saturate the link. Always measure first:
+
+```bash
+curl -sL -r 0-1048576 -o /dev/null -w "speed=%{speed_download}\n" \
+  "https://huggingface.co/<owner>/<repo>/resolve/main/<file>"
+# If slow, parallelize:
+aria2c -x16 -s16 -k1M --continue --summary-interval=5 <url1> <url2>
+```
+
+Pitfalls with aria2c against HF resolve URLs:
+- Multiple URLs in one invocation can produce content-hash filenames instead of the original names. For named outputs use one URL per call with `-o <filename>`, or `--dir <tmpdir>` and rename after.
+- aria2c has no `--file-prefix`; there is no equivalent flag — use `--dir` + `mv`.
+
+Run long downloads detached correctly: `nohup bash -c '...' </dev/null >/dev/null 2>&1 &` — without `</dev/null` the background job inherits the SSH stdin and the command appears to hang until timeout.
 
 ---
 
@@ -203,12 +239,14 @@ downloader.download()
 
 ## Error Handling & Recovery
 
-### Resume interrupted download
+### Interrupted download / stuck job
 `hfdl` resumes automatically by default. Just re-run the same command — it will skip already-downloaded files.
 ```bash
 # Resume is ON by default. To explicitly disable:
 hfdl owner/repo --directory ~/.lmstudio/models --no-resume
 ```
+
+Killing a stuck background download over SSH: never `pkill -f <pattern>` when the pattern also appears in your own remote command line — the remote `bash -c '...'` session contains the pattern, so pkill kills your own SSH session (exit 255). List PIDs first (`ps -eo pid,args | grep <pattern> | grep -v grep`) and `kill` the specific PIDs, or use `pgrep -x <binary>`.
 
 ### Rate limit / 429 errors
 ```bash

@@ -1,0 +1,38 @@
+# Diagram ground-truth verification (drawio CLI render)
+
+When a geometric audit reports "clean" but the user STILL sees overlaps (or two audits disagree), stop trusting ANY hand-rolled coordinate model and measure draw.io's ACTUAL output. Hand-built auditors accumulate coordinate bugs (double-added offsets, container parent-chains, tolerance grazes) and can MIRROR the producer's own exemptions — only the real renderer is authoritative.
+
+## Render the artifact
+The drawio desktop CLI is installed (`/opt/homebrew/bin/drawio`). Export headlessly (~2s, rc=0):
+```
+drawio --export --format svg --output out.svg in.drawio --disable-gpu --no-sandbox
+```
+Feed it the NORMALIZED artifact (post `normalize_drawio_document`) to verify what actually ships, or the raw stored artifact to see the pre-normalize state.
+
+## Decode the SVG (ground-truth geometry)
+Parse with ElementTree; everything is in ONE coordinate space. Structures that matter:
+- `<g data-cell-id="N">` maps straight back to mxCell id N — use it to join render ↔ source XML.
+- **Icon square** = EITHER a group containing FILLED, unstroked `<path>` artwork (union bbox ≈ the 78×78 cell — `shape=mxgraph.aws4.resourceIcon` styles with a `points=[...]` array export as complex glyph paths) OR a single FILLED, unstroked `<rect>` ~78×78 (`iconbase;fillColor=...` styles export as a plain colored square). Handle BOTH: a parser that only recognises one representation silently reports "service icons: 0" and returns a meaningless all-zeros inventory. ALWAYS sanity-check the parsed icon count against the `<image>` label count / expected icon total BEFORE trusting an "all clear" — a zero-icon read is a broken parser, not a clean diagram. Filter to ~square sizes to separate service icons from large container/subnet fills.
+- **Edge line** = a group containing STROKED, unfilled `<path>` (the routed polyline, M/L commands).
+- **Edge-label background** = white `<rect fill="#ffffff">` (draw.io's opaque label backdrop); its bbox is the label's real rendered footprint.
+- **Icon (service-name) label** = the ~162px-wide `<image>` raster under each icon. Do NOT use the `<foreignObject>` — it exports 0×0. These labels hang below the glyph and extend ~42px past the 78px icon on BOTH sides, so they reach into neighbouring columns.
+- Group transforms are trivial `translate(0.5,0.5)` — ignore them; coordinates are already absolute.
+- **Container borders are NOT edges**: group/subnet cells export as STROKED, dashed `<path>` rectangles under their own `data-cell-id`. A parser that counts every stroked-unfilled path as an edge line reports phantom "edge <container-id> over icon <X>" hits (seen on every diagram with VPC containers). Before inventorying, read the container ids from the SOURCE drawio XML (style markers OR the structural rule) and skip those cells' paths entirely when building the edge-line set.
+
+## Overlap inventory (check every class)
+For each edge polyline segment test against: service-icon squares, icon-label rasters, and OTHER edges' label rects (an edge's own label bg breaking its own line is intended — exempt by matching `data-cell-id`). Also icon-label vs icon-label, icon-label vs icon, and container-border segments vs label boxes. Report a count per class; any nonzero is a real overlap.
+
+## Escalation order for "audit says clean, user sees overlap"
+1. Re-run the repo's `audit_edge_overlaps` on the STORED artifact (production authority).
+2. Still clean but user disagrees → render ground truth (above) and inventory EVERY overlap class, especially ones the audit's exemption list omits.
+3. A 1px boundary graze under inflated tolerance is NOT an overlap — require true intersection.
+
+## Root-cause classes ground truth has exposed
+- **Endpoint-label exemption**: the router/audit may exempt the edge's own source/target boxes INCLUDING their label boxes, so a same-column direct route runs through the endpoint's OWN hanging label while scoring clean in both. Invariant: an arrow may touch/leave an endpoint ICON but must never cross ANY label text, including the endpoint's own.
+- **Container borders pierce wide labels**: a 160px icon label on an icon sitting near/outside a container edge reaches back across the border. Treat container border rectangles as obstacles for LABEL boxes, not just for lines.
+- **Repositioning breaks containment (the deepest cause)**: the horizontal-widening pass spreads icons to enforce the min column gap ACROSS ALL PARENTS, but container/group rects keep their LLM-set fixed width/height — so icons get pushed OUT of their parent containers and the container border then slices through the escaped icon AND its label (ground truth: region border crossing a NAT icon + label that the widening pass had shoved past the subnet it lives in). A border-clearance pass that only nudges LABELS cannot fix this — the ICON itself has left the box. Fix pattern: after ANY icon-repositioning pass, run a CONTAINMENT pass that grows each container rect to enclose the union bbox of all its descendants (icons + nested containers + their label boxes) + padding. Process containers innermost-first (deepest parent-chain depth) so outer containers see already-grown inners. SAFE operation: grow width/height only, KEEP x/y — moving a container's x/y would translate every descendant, but enlarging it never does; and since repositioning only ever moves icons right/down, escapes are always right/below, so growing right/down encloses them. Deterministic + idempotent (a second pass finds every container already enclosing → no growth → byte-identical).
+
+- **Audit over-reports by an order of magnitude ⇒ suspect CONTAINER MISCLASSIFICATION, not real overlaps.** `_collect_obstacle_boxes` (and the router's obstacle set) exclude containers only by STYLE STRING (`container=1` or `shape=mxgraph.aws4.group`). The LLM emits subnet/group boxes with OTHER styles (e.g. `fillColor=none;dashed=1;rounded=1`, no markers) and region/vpc boxes that carry the group shape but `container=0` — so style-fragile detection misclassifies them BOTH ways. Misclassified subnet boxes become giant "icon" obstacles spanning whole regions, so every edge legitimately routed INSIDE a subnet is flagged "crossing an icon" (audit inflates to dozens) and the router avoids phantom obstacles → best-effort degradations. Recognition signature: repo `audit_edge_overlaps` reports many violations but ground-truth SVG inventory shows ~0–1 real ones, and the flagged "icons" are large dashed boxes. Durable fix: classify containers STRUCTURALLY, not by style — a cell with ≥1 child vertex (another mxCell whose `parent`==this.id) AND spanning ≥2 icon footprints (≥~156px) is a container regardless of style strings; a genuine 78×78 service icon never contains children. Keep ALL obstacle/exclusion/containment/border checks on ONE shared classifier so they stay consistent. Never weaken the audit to hide violations — only the misclassified-container false positives should vanish; genuine crossings must still report.
+
+## Normalize-pipeline ordering (geometry hand-off)
+The passes feed FINAL geometry to the next and order matters: `_separate_overlapping_icons` (spacing) → **containment** (grow containers around the new icon positions) → `_clear_container_border_labels` (last-resort label nudge; near-no-op once containment runs) → obstacle-aware edge routing → edge-label placement. Wiring containment BEFORE border-clearance/routing means those later passes see the true final container rects. Insert new geometry passes at the right point in BOTH the fragment and full-document paths of `normalize_drawio_document`, each writing only on actual change (idempotency).

@@ -22,6 +22,36 @@ Build a Jetpack Compose Android app into an APK and deliver it to the user (Tele
 - "Build the APK", "rebuild the app with the new design", "send me the APK"
 - Fixing Kotlin/Compose compile errors in an Android repo
 - Refactoring an Android app's design system / theme / components
+- Building a **Flutter** app's APK (see "Flutter variant" below — the gradle/M3 rules above do NOT apply)
+
+Scope note: the procedure and hard rules below are for Jetpack Compose/Kotlin repos built with `./gradlew`. Flutter repos take the Flutter variant section.
+
+## Flutter variant (verified on a Linux dev VM)
+
+Build, install, and launch-verify a Flutter APK end to end:
+
+```bash
+cd mobile
+export ANDROID_HOME=/opt/android-sdk JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+flutter build apk --debug     # -> build/app/outputs/flutter-apk/app-debug.apk
+adb connect 127.0.0.1:5555    # Docker-emulator relay port
+adb -s 127.0.0.1:5555 install -r build/app/outputs/flutter-apk/app-debug.apk
+adb -s 127.0.0.1:5555 shell monkey -p <applicationId> -c android.intent.category.LAUNCHER 1
+```
+
+**Launch verification chain** (all three must pass before claiming "installs and launches clean"):
+1. `shell pidof <applicationId>` → non-empty PID
+2. `shell dumpsys activity activities | grep topResumedActivity` → shows `<appId>/.MainActivity`
+3. `logcat -d -b crash -t 30` → no FATAL entries for the app
+
+**Pitfalls:**
+- `pubspec.yaml` asset warnings (`unable to find directory entry ... assets/images/`) are NON-FATAL noise — the build succeeds anyway; do not chase them.
+- Flutter DOES publish a tree to uiautomator, but only the nodes the app gave semantics to (`Semantics(...)`, `identifier:`, `content-desc`) — unlabelled widgets contribute nothing, so a dump can come back near-empty on a perfectly rendered screen. Always dump and look first: `resource-id`s and `content-desc`s are the cheapest reliable tap-target source (a form screen exposing `login_email`/`login_submit` beats guessing coordinates). Only when the dump is empty/partial fall back to pidof/topResumedActivity/crash-buffer/`exec-out screencap -p` — never conclude "app is broken" from an empty dump.
+- Right after launch or an emulator restart, adb may report `device offline`; recover with `adb disconnect && adb connect`, and gate checks on `shell getprop sys.boot_completed` = 1.
+- Warm Gradle cache builds in ~45 s; a cold cache downloads dependencies (allow ~10 min).
+- If the emulator container crash-loops, first check `coredumpctl list` — `RestartCount` and `docker events` can read zero while qemu SIGSEGVs repeatedly, because the entrypoint respawns the crashed child inside the still-running container; the host core-dump index is the ground truth: `qemu-system-x86_64-headless` SIGSEGV inside `lib64/gles_swiftshader/libGLESv2.so` is the legacy SwiftShader GLES JIT bug (deprecated `-gpu swiftshader_indirect`; Flutter Impeller workloads trigger it, takes down the whole host qemu). Fix: symlink `$ANDROID_HOME/emulator/lib64/gles_swangle -> gles_angle` (Linux SDK ships no gles_swangle, so swangle silently falls through to the broken translator), launch with `-gpu swangle`, add `io.flutter.embedding.android.EnableImpeller=false` meta-data to the *debug* manifest, and verify the log line shows `ANGLE`, not `SwiftShader 4.0.0.1` (the emulator logs its selection explicitly as `gles_mode_selected:<mode>` — grep that line first). Add a Docker HEALTHCHECK (`adb shell getprop sys.boot_completed`) + systemd-timer watchdog — Docker never restarts unhealthy containers by itself. Stale `*.lock` AVD files are a different crash-loop pattern — see docker-troubleshooting §7. Reference implementation: homeserver:/home/mkanavi/docker/android-emulator/hardening/ (entrypoint + Dockerfile + README, plus scripts/android-safe-install.sh: install -r -d with pidof/topResumedActivity/crash-buffer/screencap verification, last-known-good APK retention, volume backup).
+- `adb install` of iterative debug builds on a test device often hits INSTALL_FAILED_VERSION_DOWNGRADE (installed build has a higher versionCode); use `install -r -d`. A DIFFERENT failure, INSTALL_FAILED_UPDATE_INCOMPATIBLE ("signatures do not match newer version"), means the installed APK was signed with another key — `-r -d` cannot fix it; `adb uninstall <pkg>` first, then install (this wipes app data/session, so plan for re-login).
+- After installing over an existing session, verify with `pm clear <pkg>` + relaunch when you need a clean first-run state; otherwise stale navigation/session state makes UI verification ambiguous.
 
 ## Hard rules
 
@@ -56,6 +86,18 @@ On failure, Kotlin errors appear as `e:` lines under the failed task (`compileDe
 ### 5. Verify the artifact before claiming success
 
 The APK lands at `app/build/outputs/apk/debug/app-debug.apk` (debug) or `release/`. Confirm existence and report size. On Telegram, deliver via a `MEDIA:<absolute path>` line — don't just report the path.
+
+**A fast exit-0 build is not proof the artifact contains your change.** Gradle's up-to-date check can finish `assembleDebug` in ~2 s and emit a byte-identical stale APK (watch for a suspiciously short task time, or an unchanged file size/mtime older than your edits). Before deploying:
+
+```bash
+# 1. is the APK newer than every source file it should contain?
+find lib -name '*.dart' -newer build/app/outputs/flutter-apk/app-debug.apk   # any hit = STALE
+# 2. does the binary actually carry a symbol unique to this change? (Flutter)
+unzip -oq app-debug.apk "assets/flutter_assets/kernel_blob.bin" -d /tmp/apkx
+strings /tmp/apkx/assets/flutter_assets/kernel_blob.bin | grep -c '<NewClassName>'
+```
+
+If stale, `flutter clean && flutter pub get && flutter build apk --debug` and re-check both signals. Report the symbol count (or equivalent) as the evidence that the deployed artifact is the one you built.
 
 ## Procedure
 

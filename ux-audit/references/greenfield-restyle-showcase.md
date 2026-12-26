@@ -1,0 +1,21 @@
+# Greenfield restyle showcase (design tokens + HTML pages, served locally)
+
+Use when the user asks to "change the app's UX entirely" in a named style direction (e.g. Scandinavian UI), forbids borrowing existing design tokens, wants design tokens FIRST, and wants self-contained HTML pages showcased on a local HTTP server. Works for mobile apps too — map screens from Flutter source (theme files + router nav items), not from URLs.
+
+## Procedure
+
+1. **Read the OLD system just to know what to avoid.** Grep the theme/token sources (`app_colors.dart`, theme classes, typography) and the router nav table. Note the screen inventory and the palette to exclude — the redesign must share nothing with it. Do NOT reuse its fonts/radii/semantic colors even where they'd be sensible; "do not borrow anything" means visibly different color temperature and structure.
+2. **Research the style direction with batched direct `web_search`** (lean fallback per deep-research skill — research feeds an artifact, skip the TinyFish runner): one query for the style's principles, one for current platform design doctrine (Material 3 Expressive for Android), one for GitHub token-driven component libraries in that idiom (`<style> design tokens github`). Extract: surface palette family, accent discipline (one calm accent beats three loud ones), type recommendations, radius/spacing conventions. Cite grounding in the delivered pages' footer so the research is visible.
+3. **Author ONE build script** (`build.py`) that emits every page: a single shared CSS string containing the whole token set as CSS custom properties (`--snow`, `--ink`, `--fjord`, semantic earth tones, category dots, type scale, 4pt space scale, radii, hairline border var), small helpers (`ic()` for inline SVG icons, `nav(active)`, `shell(title, body)` wrapping content in a phone frame: 390×844, rounded bezel, statusbar, bottom nav, FAB), then per-page body fragments. Precompute repeated fragments (grids, rows, legends) into variables BEFORE interpolating — complex list-comprehension-inside-f-string constructs break lint and produce garbage; if a page comes out mangled, rewrite the fragment builder cleanly rather than patching.
+4. **Pages to emit** (adjust to the app's real nav): index/gallery linking all pages; a design-tokens page (swatches per family, type-scale rows with size/weight meta, space + radius demos, component samples); one page per core screen with realistic Indian-context data (₹ amounts, tabular numerals via `font-variant-numeric`). Embed ALL CSS inline per page — truly self-contained, opens anywhere including Telegram attachments. System font stack only (Avenir Next / Segoe UI Variable / -apple-system fallbacks) — no webfont CDNs.
+5. **Fix filename mismatches before serving**: generate the index links and the file-write loop from the SAME mapping (this bit once: index linked `add-expense.html` while the writer emitted `add.html`).
+6. **Serve and verify**: `python3 -m http.server <port> --bind 127.0.0.1` via terminal `background=true` (shell `&`/nohup rejected by the command guard). Then curl every path asserting 200, and run a DOM check pass in the browser (title, `.card` count, nav presence, `scrollWidth > innerWidth` overflow check, computed font) per page. Screenshots may be useless without vision — DOM assertions are the verification floor.
+7. **Deliver**: report the URL, the token families with hex values, the page list with paths, and the source/build-script location. Keep the chat message short.
+
+## Design defaults that work for Nordic/Scandinavian fintech
+
+- Warm paper surfaces (off-white `#FAF8F4` family), hairline borders instead of drop shadows, modest radii (10/16/22px), pill chips.
+- One muted accent (fjord blue `#3D6B8E` class) + semantic muted earth: moss=settled/received, brick=owes/outflow, ochre=pending. Never neon, never saturated gradients.
+- Dark hero card (ink background) for the net-position/balance moment — the one high-contrast statement per home screen.
+- Tracked-uppercase captions (`.section-label`) carry hierarchy instead of size jumps; tabular numerals everywhere money appears.
+- Bottom nav: translucent backdrop-blur bar, active state = accent-colored icon + ink label; FAB above the bar for the primary create action.

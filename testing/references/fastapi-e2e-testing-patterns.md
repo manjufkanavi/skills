@@ -152,6 +152,44 @@ pythonpath = api
 - `from services.ocr import ...` works (not `from src.services.ocr import ...`)
 - `from routes import auth` works (not `from src.routes import auth`)
 
+## Dependency Seam Patching: Depends() Snapshots at include_router Time
+
+**Pitfall:** FastAPI resolves `Depends(...)` defaults when the router is included
+in the app, not at request time. Monkeypatching the dependency FUNCTION on the
+router module AFTER `app.include_router(router)` has no effect — endpoints keep
+calling the original. Symptom: a test fixture patches `cm_mod.get_cm_adapter`
+but requests still hit the real DB seam (or vice versa: adapter stays None and
+every endpoint answers 503), producing confusing 4xx/5xx with no trace back to
+the patch.
+
+**Fix:** patch the UNDERLYING object the dependency reads, BEFORE include_router:
+
+```python
+import db.db_provider as db_provider_mod
+monkeypatch.setattr(db_provider_mod, "db_provider",
+                    types.SimpleNamespace(adapter=fake_adapter))
+app = FastAPI()
+app.include_router(cm_mod.router)   # snapshots the patched seam
+```
+
+General rule: find what the dependency function actually returns (a provider
+singleton, a module-level cache) and replace THAT before mounting the router;
+treat `monkeypatch.setattr(module, "dep_func", ...)` as unreliable for
+FastAPI dependencies.
+
+## Pydantic v2 Coerces JSON Booleans Into Int Fields
+
+**Pitfall:** a schema field typed `Optional[int]` accepts JSON `true`/`false` —
+pydantic v2 coerces them to `1`/`0` at parse time. A downstream validator's
+`isinstance(value, bool)` rejection guard therefore NEVER fires over HTTP;
+the boolean slips through as a valid integer.
+
+**Rule:** pin type-rejection contracts at the PURE-FUNCTION level (call the
+validator directly in unit tests with real `True`/`False`), and at the router
+level test only values that survive pydantic coercion. Do not write integration
+tests asserting `True` is rejected by an int field — the rejection happens one
+layer earlier than the test looks.
+
 ## Anti-patterns
 
 - Don't test endpoints that require live Postgres/MinIO/Keycloak in E2E tests

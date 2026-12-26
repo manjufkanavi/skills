@@ -80,4 +80,6 @@ Response includes:
 - URL-encode spaces in search queries: `best+ramen+in+nyc`
 - The fetch endpoint supports multiple URLs in one request
 - Response format defaults to markdown — great for summarization
+- Sulekha returns 403 to TinyFish fetch — use `mcp__lightserp__scrape_page` (LightPanda) instead; it renders JS and keeps ad links. NoBroker/TinyFish markdown strips card hrefs on JS listing pages — use lightpanda `goto`+`evaluate` to extract `a[href*="/property/"]` links.
+- NoBroker listing status: the strings "Listed by Broker"/"Rented Out"/"Wrong Info" on detail pages are REPORT-WIDGET options present on every page — not status flags. Real check: embedded JSON `"state":"READY"` (active) vs other states, or the top banner "has been Inactive/rented out" / "SUSPENDED" in fetched text.
 - The API is fast (~300ms for fetch), so it's suitable for real-time use

@@ -18,6 +18,8 @@ hermes kanban boards switch <slug>    # switch to target board
 hermes kanban list --json             # get all tasks
 ```
 
+**PITFALL:** the board may live on a REMOTE host (e.g. `ssh homeserver`); local boards are unrelated. Check `boards current`/`boards list` on the host the user names before assuming.
+
 **PITFALL:** `kanban list --json` returns tasks with key `id` (NOT `task_id`). Use:
 ```bash
 hermes kanban list --json 2>/dev/null | python3 -c "
@@ -123,6 +125,17 @@ Some tasks get stuck in `todo` state and refuse all CLI operations:
 hermes kanban comment <stuck_task_id> "AUDIT: DONE in reality. Task stuck in todo state - cannot complete via CLI."
 ```
 
+## Doc-vs-Board Completion Audit ("is everything actually fixed?")
+
+When the user asks whether all features/bugs are fixed except known blocked cards, compare the repo's OWN status docs against the board instead of re-auditing infrastructure:
+
+1. **Locate the summary doc** — it usually lives in the remote clone's `docs/` dir, not where you first look. Find it remotely: `ssh <host> 'find ~/.hermes/git_clone_dir/<repo> -maxdepth 3 -iname "*status*report*" -o -iname "*final*"'`. Expect a superseding pair (historical baseline report + FINAL-STATUS/verification report); read both — the baseline enumerates every bug ID, the final doc claims resolution per bug.
+2. **Pull done tasks**: `ssh <host> 'hermes kanban list --json'`, filter `status == 'done'`, and match task titles (e.g. `P3.6`, `Fix B11`) against the doc's claimed fixes.
+3. **Verdict per item**: every bug/feature gets FIXED / DEFERRED-HONEST / PENDING, citing the commit SHA or test the doc names. A card marked done with no matching doc entry (or vice versa) is a discrepancy to flag.
+4. **Surface remainder BEYOND blocked cards** — this is the part the user actually wants. Scan for: unverified-evidence gaps ("fix proven only by unit/API tests; on-device E2E never run"), constraints attached to "fixed" items (partial fix with a documented caveat), failing tests even if pre-existing, and features from the repo's own TODO/feature-list files (`features_to_implement.txt` etc.) that NO kanban card ever covered. End by offering to create cards for them.
+
+PITFALL: platform READMEs under `documentation/` can carry stale feature matrices that contradict the newest dated `docs/FINAL-STATUS.md` — trust the newest dated doc and say which one you used.
+
 ## Step 4: Report
 
 Summarize:
@@ -135,6 +148,7 @@ Summarize:
 | Pitfall | Fix |
 |---------|-----|
 | `kanban list --json` key is `id` not `task_id` | Use `t["id"]` in python |
+| Board lives on a remote host | `ssh <host>` first; check `boards current` there |
 | SSH + python3 f-strings with quotes get mangled | Use `chr()` codes or avoid f-strings |
 | `kanban complete` fails on stuck `todo` tasks | Add comment, proceed |
 | `kanban show --json` returns empty for stuck tasks | Use `kanban list --json` and grep |

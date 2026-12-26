@@ -46,6 +46,8 @@ Before generating variants, get three things — one question at a time, not all
 
 Reflect each answer briefly before the next question. If the user already gave you all three upfront, skip straight to variants.
 
+**Redesigning an EXISTING page?** Ground the variants in the real thing before sketching: read the actual component source (layout regions, overlapping panels, competing navigations) and/or load the live page in the browser. Name the concrete defects you find — variants must solve the REAL problem (e.g. "five stacked chrome bands around a 60vh card"), not an imagined one. Realistic mock content should mirror the product's actual data shapes (real filenames, real stage names), which also makes the comparison legible to the user.
+
 ### 2. Variants (2-3, never 1, rarely 4+)
 
 Produce **2-3 variants** in one go. Each variant is a complete, standalone HTML file. Don't describe variants — build them. The point is comparison.
@@ -87,14 +89,26 @@ Each variant is a **single self-contained HTML file**:
 
 Open it in a browser. If it looks broken, fix it before showing the user.
 
-**Verify variants visually — use Hermes' browser tools.** Don't just write HTML and hope it renders; load each variant and look at it:
+**Verify variants visually — don't just write HTML and hope it renders.** The Playwright MCP browser BLOCKS the `file://` protocol, so serve the sketches dir over localhost first:
 
 ```
-browser_navigate(url="file:///absolute/path/to/sketches/001-calm-editorial/index.html")
-browser_vision(question="Does this layout look clean and readable? Any visible bugs (overlapping text, unstyled elements, broken images)?")
+terminal(command="cd <sketches-parent-dir> && python3 -m http.server 8899 --bind 127.0.0.1", background=true)
+browser_navigate(url="http://127.0.0.1:8899/001-calm-editorial/index.html")
+# kill the server when all variants are verified
 ```
 
-`browser_vision` returns an AI description of what's actually on the page plus a screenshot path — catches layout bugs that pure source inspection misses (e.g. a font import that silently failed, a flex container that collapsed). Fix and re-navigate until each variant looks right.
+Then verify each variant two ways:
+
+1. **Screenshot + vision** (when the serving model has vision): `browser_take_screenshot(filename="<abs-path>/shots/variant-a.png")`, then analyze it — catches layout bugs source inspection misses (silently failed font imports, collapsed flex containers).
+2. **DOM probes** (always do these; they are the fallback when vision is unavailable on the serving model): one `browser_evaluate` per variant asserting — no horizontal/vertical overflow (`scrollWidth/Height` vs window), computed fonts on code/body elements (webfont loaded?), key regions' bounding rects (no zero-height collapse, floating cards inside their container), expected element counts, and **simulated clicks on every interactive affordance with state assertions after each** (tab click → content swapped, button → label changed). A variant whose interactions don't fire programmatically is broken regardless of how it looks.
+
+Fix and re-navigate until each variant passes both.
+
+3. **Console errors**: `browser_navigate`/`browser_evaluate` results report console error counts — after the click-sweep, resolve every JS error before screenshotting. Mockup bugs (undefined helper functions, wrong variable compared against its value, `\\n` vs `\\\\n` escape mistakes in template literals) surface as console errors and failed state assertions long before they'd show visually.
+
+**Multiple screenshots of DIFFERENT UI states**: md5-compare them before delivering (`md5 -q shots/*.png`) and assert the intended panel/state in the DOM immediately before each capture — a handler that auto-switches panels (e.g. "open proposal → jump to AI tab") can make two supposedly different captures byte-identical. Identical hashes = re-capture after forcing the state, never ship duplicates.
+
+Save screenshots under an absolute path (`<sketches>/shots/`) — relative paths land in an unknown workspace root.
 
 **Default CSS reset + system font stack** for fast starts:
 
@@ -155,6 +169,8 @@ After all variants are built, present them as a comparison. Don't just list — 
 
 Let the user pick a winner, or combine two into a hybrid, or ask for another round.
 
+**Evolution round**: when the user picks a base variant and asks for an improved take ("more like an IDE", "add feature X"), keep the chosen variant's palette, tokens and design language intact and upgrade only the structure/shell — deliver it as the next variant in the same series (same numbering scheme), and run the full verification loop on it again. Don't restart the aesthetic from scratch; the user has already signed off on the look.
+
 ## Theming (when the project has a visual identity)
 
 If the user has an existing theme (colors, fonts, tokens), put shared tokens in `sketches/themes/tokens.css` and `@import` them in each variant. Keep tokens minimal:
@@ -201,6 +217,7 @@ Propose 2-4 named candidates. Let the user pick.
 - Create `sketches/` (or `.planning/sketches/` if the user is using GSD conventions) in the repo root
 - One subdir per variant: `NNN-stance-name/index.html` + `README.md`
 - Tell the user how to open them: `open sketches/001-calm-editorial/index.html` on macOS, `xdg-open` on Linux, `start` on Windows
+- **On chat platforms (Telegram etc.), the screenshots ARE the deliverable**: attach each variant's screenshot as a MEDIA line inline with the comparison table, then list the file paths for opening locally
 - Keep variants disposable — a sketch that you felt the need to preserve should be promoted into real project code, not curated as an asset
 
 **Typical tool sequence for one variant:**
@@ -209,8 +226,10 @@ Propose 2-4 named candidates. Let the user pick.
 terminal("mkdir -p sketches/001-calm-editorial")
 write_file("sketches/001-calm-editorial/index.html", "<!doctype html>...")
 write_file("sketches/001-calm-editorial/README.md", "## Variant: Calm editorial\n...")
-browser_navigate(url="file://$(pwd)/sketches/001-calm-editorial/index.html")
-browser_vision(question="How does this look? Any obvious layout issues?")
+# once for ALL variants: serve the parent dir on 127.0.0.1 (file:// is blocked)
+browser_navigate(url="http://127.0.0.1:<port>/001-calm-editorial/index.html")
+browser_take_screenshot(filename="<abs>/shots/001.png", scale="css")
+browser_evaluate(...)   # DOM probes + simulated-click assertions
 ```
 
 Repeat for each variant, then present the comparison table.

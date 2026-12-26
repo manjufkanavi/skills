@@ -1,0 +1,38 @@
+# Settings page audit — per-tab verdicts and the fake-knob taxonomy
+
+Source of truth for `/settings/<tab>` (15 tabs, `platform/frontend/settings/settingsTabs.ts` drives nav + deep links; bodies mounted from `pages/SettingsPage.tsx`). Audited end-to-end frontend→backend; re-verify anything you plan to act on — the repo moves.
+
+## Audit method (reuse for any "is this setting real?" question)
+For each knob trace ALL links: component → service/store → fetch URL → backend router → Pydantic request schema → column/consumer code. A knob is REAL only if every link exists. Three failure classes found in practice:
+1. **Silent schema drop** — the frontend posts a field the Pydantic model doesn't declare (e.g. `tuningConfig`, `archived`); Pydantic drops it, the route answers 200, the UI toasts success. A 200 proves NOTHING about persistence — read the schema class, not the status code.
+2. **Fabricated success theater** — greppable signatures: `new Promise((resolve) => setTimeout(resolve, N))` that always resolves; hardcoded status maps (`state:'completed'`, `lastSyncedAt: new Date()`); a `fetch(...)` whose response is never inspected before painting success; mock fixtures rendered as live data with no label.
+3. **Contract drift between two halves of the same feature** — frontend calls `/api/billing/{projectId}` while the router only implements `/api/billing/` CRUD by id; frontend sends `{archived:true}` while the schema wants `status:"archived"`. Grep the router's decorator paths against the service's fetch URLs before trusting either side.
+
+## Verdicts (as audited)
+**Real, keep as-is:** State & Encryption (`StateSettingsPanel.tsx` — live OpenBao probe, honest badge taxonomy, version ledger/restore/force-unlock; the reference implementation other tabs should copy), SSO (`IdpGroupMappingPanel.tsx` — suggestions-only semantics, claims display, token preview), Licensing (`LicensePage.tsx` — server-owned state/messages), Project Info name/description (backend enforces unique names).
+
+**Valid but defective:**
+- AI Models (`ModelConfigPanel.tsx`): Test Connection is a real server probe; BUT Edit opens the CREATE modal (`PUT /api/model-configs/{pid}/{cid}` exists unused — "not fully implemented" comment in code); LM Studio detect fetches `/models` browser-side with hardcoded port-1234 copy (wrong for this deployment — Splash :8000, browser can't spoof Host anyway); no indicator of WHICH config the generator will use; no FERNET_KEY warning (stored keys undecryptable without stable key).
+- Git Repositories (`RepoConfigPanel.tsx`): CRUD/test/webhook/run-history real; BUT sync badge FABRICATED (`syncHealthData` hardcodes completed/now/+5min — admitted in a code comment); commit SHA rendered as commitMessage; empty-state says "form on the left" (it's a modal); zero runs shows 100% success rate; no edit path for existing repos.
+- Cloud Credentials (`CloudCredentialsSettings.tsx`): backend solid (Postgres metadata + OpenBao secrets + owner/admin RBAC + bulk ops); BUT edit forces full secret re-entry (list never returns secrets; form validation requires every secret field — needs a "keep existing" path); AWS regex `^AKIA[0-9A-Z]{16}$` rejects ASIA temp keys AND LocalStack/floci dummy keys (blocks the platform's own sim flow); UI exposes 3 credential shapes vs backend's 6 kinds (`aws_assume_role`, `gcp_wif`, `azure_entra_fed` unreachable — `services/cloud_adapters/registry.py`).
+- Developer API (`DeveloperSettingsPage.tsx`): real keys router, show-once token; permissions hardcoded `['read','write']`; "(Coming Soon)" webhook placeholder shipped.
+- Audit Log (`AuditLogPage.tsx`): listing real; DELETE is a compliance hole — `DELETE /api/audit-logs/{pid}/{lid}` docstring says admin-only but the route only checks the token and SQL deletes `WHERE user_id = caller` (users erase their own trail; admins can't erase others'). Make append-only server-side. Also fetches 1000 rows client-filtered against a paginated backend (F8.8).
+- Configuration Management (`CmSettingsPanel.tsx`): good design; BUT binding save silently coerces `cm_type` to 'ansible' when tool=None; tool picker has NO dirty-guard (unlike Tuning); Chef/Puppet cards aspirational unless runners exist.
+- Integrations / Team: thin but real; generic `SettingsPanel.tsx` still holds the `currentProjectId || 'default-project'` fake-id fallback.
+- Project Info → Deployment Target: selector UI fine, wiring is the platform's worst gap — mode persists ONLY to localStorage (`iacgenie_deployment_mode`, default **'aws' = real money**), per-browser not per-project, and nothing writes `generation_jobs.sim_target` from workflow start (see SKILL.md floci entry). Money-critical choice has the weakest enforcement.
+
+**Placebo — hide or rebuild:**
+- Agent Tuning (`AgentTuningPanel.tsx`) — triple-dead: (a) save posts `tuningConfig` via `updateProject` but backend `ProjectUpdate` (`middleware/validation.py`) declares only name/description/tags/cm_tool/status → dropped, 200, "saved successfully" toast (panel comment admits the gap); (b) nothing reads tuningConfig — LLM/retries/temperature all live in `model_configs`; (c) dropdown lists fixture-era Gemini/Claude/GPT models contradicting local/custom reality; (d) uses `type="number"` spinners — violates the mandated free-text numeric convention.
+- Billing (`BillingPage.tsx`) — frontend calls `/api/billing/{projectId}`, `/usage`, invoice POST; backend `billing_router` only has `/` CRUD by billing_id → guaranteed 404 (already listed under known unfixed bugs). `handleUpgradePlan` = `setTimeout(1500)` ALWAYS resolving "Successfully upgraded to Pro!" — fake payment flow; invoice download = toast; copy doesn't match product.
+- Git → PR Tool (`PRCommentSimulator.tsx`) — posts to synthesized webhook id `{projectId}-{repoName}` (404 unless wizard created exactly that), ignores the response, waits fixed 1.2 s, paints hardcoded WAF-rule plan, toasts success; payload hardcodes a personal GitHub username. Legitimate only if labeled "simulated".
+- Advanced → Archive (`DangerZonePanel.tsx`) — sends `{archived:true}`; schema wants `status:"archived"` → dropped → 200 + "archived" toast, nothing changes; NO unarchive path anywhere. (Delete Project in the same panel IS correctly implemented: abilities-gated, type-the-name, real admin-floor endpoint.)
+
+## Cross-cutting architecture findings
+- Three `ModelConfigCreate` definitions: `schemas/crud_schemas.py` (LIVE), `middleware/validation.py` (dead for models; its provider whitelist + 10-char key minimum would BREAK the working wizard if ever wired), `schemas/model_config.py` (imported by nothing). Delete the dead two.
+- Two parallel settings stores (`useAppStore.modelConfigs` vs `useProjectSettingsStore.*`) duplicating resources with different guard behavior.
+- Permission model inconsistent across tabs: abilities (`useAbilities`, DangerZone/SSO) vs `isAdmin()` (CloudCredentials) vs `hasProjectEditAccess` (State/CM) vs unchecked (audit delete). Converge on the F8.4 abilities system.
+
+## Priority fix batches
+- P0: archive payload/unarchive (or remove button); delete/rebuild Agent Tuning; persist Deployment Target server-side + wire `sim_target`; remove audit-log deletion (append-only).
+- P1: billing hide-or-implement (kill fake upgrade/download); git sync badge → honest "drift API not connected"; cloud-creds secret-preserving edit + relax AWS regex for sim keys; wire model-config Edit to the existing PUT.
+- P2: delete dead schemas; unify stores, kill 'default-project' fallback; label PR Tool "simulated"; successRate 100%→"—" at zero runs; fix empty-state/left-form copy; number→free-text inputs; CM dirty-guard + block binding save when tool=None.

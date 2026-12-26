@@ -72,6 +72,21 @@ nvidia-smi dmon
 
 ## Benchmarks
 
+### llama-bench (prompt-processing + token-generation sweep)
+
+```bash
+# CPU-only, flash attention, fixed context depth, JSON out
+llama-bench -m model.gguf -ngl 0 -t <physical_cores> -fa 1 \
+    -p 2048 -n 128 -d 32768 -r 1 -o json
+```
+
+- `-p` prompt tokens (pp), `-n` generated tokens (tg), `-d` context depth to test at — sweep `-d` over target context sizes (e.g. 32768 and 65536) to get per-depth pp/tg numbers.
+- `-d <ctx>` measures speed at that KV-cache depth; pp speed drops markedly at large depth on CPU, so report pp and tg separately per depth rather than one headline number.
+- `-r 1` for quick passes; use `-r 3`+ when variance matters.
+- `llama-bench` cannot measure speculative-decoding speedup — for drafter gains benchmark a live `llama-server` with and without `-md` via `/completion` timings (see advanced-usage.md).
+- Run benches in a script file pushed to the remote host (`scp` + `nohup ./bench.sh > out 2>&1 </dev/null &`) rather than inline SSH one-liners — long sweeps outlive SSH sessions and inline quoting of JSON flags breaks.
+- `-o json` rows do NOT contain a `test` field; each file holds an array of row objects with `avg_ns`/`stddev_ns` plus config fields (`n_batch`, `model_type`, …). Don't parse by a nonexistent key — take rows in order (first = pp at `-p`, second = tg at `-n`) or key off `n_batch`, and convert `avg_ns / 1e9` for seconds. Verify against the human-readable run output once before trusting a parser.
+
 ### CPU Performance (Llama 2-7B Q4_K_M)
 
 | Setup | Speed | Notes |

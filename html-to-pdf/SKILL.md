@@ -114,6 +114,27 @@ node scripts/html2pdf.playwright.mjs input.html output.pdf Letter '{"top":"0.72i
 
 **See:** `references/bits-wilp-report-format.md` — a full BITS-Pilani report layout built on this method (US Letter, Times New Roman body, Calibri headings, running footers, accent numerals).
 
+## Method: Headless Chrome screenshot → image-based PDF (pixel-perfect visual documents)
+
+When the deliverable is a designed visual document (biodata, certificate, poster-style page) where visual fidelity matters more than selectable text, rasterize instead of converting:
+
+1. **Screenshot with the system Chrome CLI.** Playwright-based browser tools may refuse `file://` navigation — fall back to the installed Chrome binary:
+   ```bash
+   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
+     --hide-scrollbars --force-device-scale-factor=2 --window-size=880,1500 \
+     --screenshot=out.png "file://$PWD/page.html"
+   ```
+2. **Trim to content bounds programmatically** — diff pixels against the corner background color, take the bounding box of non-bg rows/cols, crop with ~24px pad.
+3. **Verify nothing clipped**: re-render with a taller window and assert the bottom rows contain no content pixels.
+4. **Compress before embedding — never embed a full-res PNG** (2x-scale renders produce 10+ MB PDFs). Resize to ≤1600px wide, save JPEG quality 90, then insert via PyMuPDF:
+   ```python
+   page_w = 595.28  # A4 width pt; page_h = page_w * img_h / img_w
+   doc = fitz.open(); pg = doc.new_page(width=page_w, height=page_h)
+   pg.insert_image(fitz.Rect(0, 0, page_w, page_h), filename='print.jpg')
+   doc.save(out, deflate=True)
+   ```
+   Yields ~300 KB — chat-app friendly.
+
 ---
 
 ## Pitfalls

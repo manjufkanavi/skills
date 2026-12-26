@@ -113,6 +113,19 @@ When you ask me to browse a website, fill a form, scrape data, or interact with 
 - `browser_console_messages` — Read browser console
 - `browser_handle_file_upload` — Handle file picker dialogs
 
+## Alternate Driver: Hermes `mcp__playwright__*` Tools
+
+When the Lightpanda stack isn't running (or a task needs Chromium fidelity), drive the same Playwright MCP surface through Hermes deferred tools instead: `tool_search` → `tool_describe` (≤10 names per call) → `tool_call` with `mcp__playwright__browser_navigate`, `browser_run_code_unsafe`, `browser_take_screenshot`, etc. Constraints that cost retries here:
+
+- `browser_run_code_unsafe` runs in an ESM VM **without Node builtins**: `require(...)` throws ReferenceError and dynamic `import('node:fs')` throws ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING. Do all file persistence OUTSIDE the snippet — return JSON strings and write them with `write_file`, or pass absolute `path:` values to `page.screenshot()` (those write from the MCP server side fine).
+- Inside `page.evaluate(...)` callbacks you are in browser context: use `window.location`, never bare `location` (ReferenceError).
+- Long polls exceed the tool timeout: split multi-phase tours into separate calls, and wrap each step in try/c accumulating a log array so one failed locator doesn't discard the batch's results. `browser_wait_for` caps its own wait at ~30 s regardless of the requested time, and an in-page Promise-polling loop inside `browser_evaluate` dies at the MCP's 300 s ceiling — for MINUTE-scale waits (LLM generation pipelines, long builds), don't poll in-page: run `execute_code` loops shelling out to `docker logs --since` / CLI status checks, then do one short in-page check when the external signal says done.
+- Overlays/popovers: detect via computed `position: fixed|absolute` + size heuristics and dump `innerText`; press Escape between popovers. Unlabeled icon buttons: enumerate `button`s with `getBoundingClientRect()` and filter by size/position — geometry identifies what text/selectors can't.
+- A page showing generic failure text ("An unexpected error occurred") tells you nothing — capture the exact exchange BEFORE theorizing: `browser_network_requests(filter='<url-fragment>', static=false)` to find the request index, then `browser_network_request(index=N, part='request-body')` and `part='response-body'`. The response body usually carries the precise validation/contract error (e.g. a min-length violation naming the corrupted field), which separates client-side payload corruption from a genuine server bug.
+- Before delivering a screenshot as evidence, verify what actually rendered: `browser_evaluate` returning `{url, title, main.innerText.slice(0,N)}` and confirm the expected content is present. Screenshots silently capture error banners, empty states, or stale pages — the text check makes the reported result match reality.
+- **Playwright MCP refuses `file:` protocol navigation** ("Access to file: protocol is blocked") — to exercise locally-built HTML artifacts (mocks, prototypes, single-file apps), serve the directory with `python3 -m http.server <port>` (background process), navigate to `http://127.0.0.1:<port>/<file>`, and kill the server when done. A favicon.ico 404 in console errors is harmless noise — judge boot health by app-level errors only.
+- When the serving model has NO vision, never claim visual correctness from a screenshot you cannot see — verify programmatically instead: DOM assertions via `browser_evaluate` (element counts, class/text samples per region) for structure, plus pixel-sampling the saved PNG (e.g. PIL `getpixel` at known coordinates) to prove visual state such as theme swaps or color application.
+
 ## Workflow
 
 ### Step 1: Ensure Browser is Running

@@ -221,6 +221,7 @@ Post-creation sanity checks:
 - All expected directories present (skills/, memories/, cron/, etc.)
 - Zero broken symlinks (`os.readlink()` succeeds)
 - SOUL.md exists for every profile
+- Every profile's config.yaml carries a working `model:` + `providers:` stanza (copied from the main profile) — profiles without one crash their kanban workers at spawn
 - Expected skill count per profile matches assignment matrix
 
 See `references/bulk-profile-rollout.md` for complete implementation code and anti-patterns.
@@ -292,6 +293,7 @@ The `deep-research` skill's `research_data.json` is **overwritten** on each run.
 - **Cross-project coupling** — minimize dependencies between projects. When they must connect, document it in the architect's design.
 - **MCP server connectivity** — MCP servers require a new session after configuration. Use `hermes mcp reload` or start a new session.
 - **execute_code working directory** — Hermes kernel cells run in unpredictable cwd. Always compute absolute paths (`os.path.expanduser('~/.hermes/...')`) for file operations rather than assuming the repo root persists between cells.
+- **Profiles without model config** — bulk provisioning gives profiles SOUL.md and skills but leaves config.yaml without a `model:`/`providers:` stanza; kanban workers assigned to them crash at spawn with an opaque owner rejection. Replicate the main profile's model stanza into each profile's config.yaml and verify with `hermes config show -p <profile>` BEFORE assigning board work (symptom + fix: kanban skill, references/kanban-worker-crash-diagnosis.md Pattern D).
 
 ## See Also
 

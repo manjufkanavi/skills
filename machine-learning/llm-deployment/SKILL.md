@@ -217,6 +217,8 @@ grep "api_calls=" /home/mkanavi/.hermes/logs/gateway.log | tail -3
 ### `llama-cpp` — GGUF / llama.cpp inference (was `mlops/inference/llama-cpp`)
 Local llama.cpp inference over GGUF checkpoints: quantization (Q4_K_M, Q5_K_M, Q8_0), context/quantization trade-offs, hub discovery, quantization, server, and troubleshooting. See archived `mlops/inference/llama-cpp/`.
 
+**Benchmarking on a CPU-only Linux VM** (free RAM via docker stop first, build from source for new archs, llama-bench pp/tg sweeps at fixed contexts, baseline-vs-speculative llama-server A/B): see `references/gguf-cpu-benchmark-vm.md`.
+
 ### `serving-llms-vllm` — High-throughput vLLM serving (was `mlops/inference/vllm`)
 vLLM serving pipeline: PagedAttention throughput, continuous batching, quantization (AWQ/GPTQ/Q8), structured output (JSON/schema), server deployment. See archived `mlops/inference/vllm/`.
 

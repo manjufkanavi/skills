@@ -5,6 +5,34 @@
 - OAuth authorization code flow requires browser interaction
 - You need programmatic token acquisition for automated testing
 
+## FIRST: Diagnose Whether ROPC Is Really the Root Cause
+
+Before minting tokens, check whether the login path is cheaply repairable — a fix restores real logins for every user, while minting only unblocks your own test session:
+
+1. **Check the client's grant attribute via the Admin API.** Obtain an admin token (master realm, admin-cli client — see the Admin Token Acquisition section in SKILL.md), then GET the client record:
+   `<keycloak-base>/admin/realms/<realm>/clients?clientId=<client-id>` with the bearer admin token.
+   Inspect `attributes["direct.access.grants"]` — missing or falsy means ROPC is off.
+   Re-enable by PUTting the full (mutated) client object back as JSON:
+   set `attributes["direct.access.grants"] = "true"`, PUT to `<keycloak-base>/admin/realms/<realm>/clients/<client-uuid>` — expect 204.
+   A realm re-import or client recreation can silently drop this attribute — if logins suddenly broke after infra churn, suspect this first.
+2. **Beware the misleading error:** a confidential client called via ROPC *without* `client_secret` returns `unauthorized_client: Invalid client or Invalid client credentials` — indistinguishable from "ROPC disabled". Rule out the missing secret before concluding the grant is off.
+3. **Verify the fix through the app's own login endpoint** (it sends the secret correctly), not raw ROPC calls — e.g. the backend's login route returning success proves the whole chain works.
+
+Only when the grant genuinely cannot be restored (or you need access mid-incident) fall through to minting.
+
+## Shortcut: Mint Inside the Backend Container With the App's Own Helper
+
+Hand-building the payload risks claim/secret/algorithm drift. Prefer the backend's existing token factory, executed where the secret and code already live:
+
+```bash
+docker exec -i -w /app <backend-container> python - <<'PY' 2>/dev/null
+from utils.jwt_utils import generate_token   # adapt to the app's helper
+print(generate_token("<user-uuid>", "<email>", "admin"))
+PY
+```
+
+**Extract-the-token pitfall:** libraries may print warnings to stderr interleaved with stdout (e.g. PyJWT `InsecureKeyLengthWarning`). Filter for the real token — JWTs are the lines containing two dots and starting with `eyJ` — or suppress stderr (`2>/dev/null`) as above. A naive `splitlines()[-1]` grabs the warning text and yields a garbage "token" that fails with `Invalid token format`.
+
 **Solution:** Mint a valid HS256 JWT using the backend's own `JWT_SECRET` environment variable.
 
 ## Prerequisites

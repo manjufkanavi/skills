@@ -348,6 +348,26 @@ The VM may restart or SSH service may stop between sessions. If SSH is refused:
 2. Fallback to Cloudflare Tunnel access
 3. Note in documentation — don't assume SSH is always available
 
+### Vault comes back SEALED after any host/container restart — unseal via HTTP, never re-init
+
+A sealed OpenBao makes every dependent service fail auth/secret reads while the container itself looks "running". After a reboot, check `curl -s http://127.0.0.1:8200/v1/sys/seal-status` FIRST (`sealed: true` = this is the problem, not the dependents).
+
+**Unseal procedure (proven on newvm):**
+- The Shamir shares live in the VM's `~/.bash_profile` as `OPENBAO_UNSEAL_KEY_1..3` (root token as `OPENBAO_ROOT_TOKEN`). Source it; never echo key values into logs or tool output.
+- The containerized `bao` CLI build may NOT expose an `unseal` subcommand (it prints generic usage instead of erroring clearly). Don't fight the CLI — use the HTTP API directly:
+  ```bash
+  source ~/.bash_profile
+  for i in 1 2; do   # t=2 of n=3 on this instance; read t from seal-status
+    eval "K=\$OPENBAO_UNSEAL_KEY_$i"
+    curl -s -X POST http://127.0.0.1:8200/v1/sys/unseal \
+      -H 'Content-Type: application/json' -d "{\"key\":\"$K\"}" >/dev/null
+  done
+  curl -s http://127.0.0.1:8200/v1/sys/seal-status   # must report sealed=false
+  ```
+- `bao operator unseal` / `bao unseal` work ONLY where the CLI build includes them; the HTTP path works everywhere and is the reliable default inside containers.
+- Prove recovery end-to-end afterwards: a KV read with the root token (e.g. `GET /v1/secret/data/<svc>/<field>`) must return data — "server started" in the logs proves nothing about seal state.
+- **NEVER `bao operator init` / re-initialize to fix a sealed vault** — that destroys the existing shares and all secrets. If keys genuinely mismatch, recover from `~/.bash_profile` or the VM backup files, not from re-init.
+
 ## Root Token Cascade Failure — Complete Diagnostic Procedure
 
 **CRITICAL:** When the root token changes after initialization (e.g., via UI token rotation, re-init, or secret rotation), ALL tokens become stale simultaneously. Every service token in `service_tokens/`, the `.env` token, and `init_keys.json` token will return `403 permission denied` from the OpenBao API.

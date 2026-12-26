@@ -159,6 +159,10 @@ docker exec <container> python3 -c "import bcrypt; print(bcrypt.hashpw(b'Admin12
 ```
 Then update the auth table with the hash. **Never store plaintext passwords in auth tables.**
 
+### D. Recovering seeded test credentials from the repo
+
+When asked for the login to a dev/test instance: find the seed script (`grep -rliE "seed|demo.*(user|account)" api/ scripts/`), list users from the live DB, and if password literals appear as char-code assemblies (`chr(104)+chr(105)...` — the author's workaround for secret-masking layers rewriting literals to `***`), evaluate the expression rather than giving up. Never print or commit recovered passwords as literals. Verify the credential against the LIVE API before answering, and discover the real route from `/openapi.json` first — guessing paths like `/auth/login` returns 404 `Not Found` when the router is mounted under `/api`. Full recipe: `references/seeded-credential-recovery.md`.
+
 ### C. ID Mismatch Between Tables
 
 **Symptom:** Login succeeds for one user but not another. The `user` table and `auth` table have mismatched IDs for the same email.
@@ -263,6 +267,60 @@ docker inspect <container> --format '{{json .State.Health}}' | python3 -m json.t
 - **Systemd services** — for non-Docker processes, use `systemctl restart` and `systemctl enable` for boot persistence
 - **Systemd user services with Docker** — see the `devops` skill's "Docker Containers via Systemd User Services" section for the full pattern and pitfalls
 - **Python PID conflict** — if restarting a Python service, ensure the old process is fully killed before starting the new one. Use `systemctl restart` instead of manual `kill` + `nohup`
+
+### Zombie containers: `restart:` policies can't see a live-but-dead service
+
+`restart: unless-stopped` reacts only to process exit. When a supervisor inside the container respawns a crashed child (or the app dies while the container process lives), `docker ps` stays "Up" and `RestartCount` stays flat while the service is dead. Guard it with: (1) a HEALTHCHECK that tests real readiness (e.g. `adb shell getprop sys.boot_completed` = 1 for an Android emulator, not just port-open); (2) a small systemd-timer watchdog (every ~60 s) that restarts containers whose `.State.Health.Status` is `unhealthy` or whose state is `exited`/`missing`, via `docker compose up -d <svc>`, logging each action with `logger -t`. Also index host core dumps (`coredumpctl list`) when diagnosing crash loops — a SIGSEGV-killed child respawned by the entrypoint leaves no Docker-side trace.
+
+### `docker cp` Hotfixes Are Ephemeral — force-recreate Wipes Them
+
+**PITFALL:** `docker cp <file> <container>:/app/<file>` writes into the container's **writable layer**, not the image. ANY `docker compose up -d --force-recreate <svc>` (or an image rebuild followed by recreate) discards that layer — the hotfixed file reverts to the image's copy and your fix silently disappears. This reads as "the fix stopped working" / "why is the bug back after I restarted" and wastes time re-debugging code that is actually correct on the host.
+
+**Rule:** treat `docker cp` as a **temporary live-probe only**. To make a code fix durable, **rebuild the image from source** so the change is baked in:
+```bash
+# from the service's build context (where its Dockerfile lives)
+docker build -t <image>:latest .
+docker compose ... up -d --force-recreate <svc>
+# verify the fix is now IN the container, not just on the host:
+docker exec <container> grep -c '<a marker from your fix>' /app/<file>
+```
+**Diagnose the vanish:** when a fix applied via `docker cp` stops working, first check whether the container was recreated since (`docker inspect <container> --format '{{.Created}}'` vs when you copied). If yes, the layer was wiped — rebuild the image rather than re-copying.
+
+**Named volumes survive recreation; the container rootfs does not.** Data written to a bind-mounted/named volume (sandboxes, MinIO data, DB dirs) persists across `--force-recreate`; files under the image path (`/app`, `/usr/...`) do not. So a hand-seeded artifact in a volume stays, but a patched `.py` in `/app` does not.
+
+### Crash-Loop From Stale Lock Files in a Persisted Volume (RestartCount climbing)
+
+**Symptom:** container shows `Restarting (N)` with N in the dozens/hundreds; logs end in a FATAL about a second instance or a held lock — e.g. Android emulator: `FATAL | Running multiple emulators with the same AVD is an experimental feature`. The container never gets far enough to release its own locks, so every restart re-hits the same FATAL.
+
+**Root cause:** an abnormal exit (kill, host reboot mid-run) left `*.lock` files behind in a directory on a **named volume** (the AVD dir, a PID/lock dir, etc.). Locks on ephemeral container layers die with the container; locks on volumes survive and poison every future boot.
+
+**Diagnosis:**
+```bash
+docker inspect <container> --format '{{.RestartCount}}'          # huge number = crash-loop
+docker logs <container> --tail 25 2>&1 | grep -iE 'FATAL|lock'
+sudo docker run --rm -v <volume>:/data alpine find /data -name '*.lock'
+```
+
+**Fix (immediate):** stop the container, delete the stale locks from the volume via a throwaway container, start again:
+```bash
+docker stop <container>
+docker run --rm -v <volume>:/data alpine sh -c 'rm -f /data/<avd-or-lock-dir>/*.lock'
+docker start <container>
+```
+
+**Fix (durable — prevents recurrence on every abnormal exit):** bake lock-clearing into the image entrypoint BEFORE the service exec, then rebuild and recreate:
+```dockerfile
+FROM <base-image>:local
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+# entrypoint.sh starts with: rm -f /root/.android/avd/<avd>/*.lock 2>/dev/null || true
+```
+```bash
+docker build -t <image>:local . && docker compose up -d --force-recreate <service>
+```
+If the compose file is Ansible-managed ("do not edit by hand"), persist the hardening artifacts (entrypoint, Dockerfile, README) beside the compose project and note that they must be folded into the IaC image build — otherwise the next provision silently reverts the fix.
+
+**Verify the hardening actually works:** inject a fake stale lock into the volume, `docker restart`, and confirm clean boot with no FATAL and a low/stable RestartCount — don't just assume the entrypoint ran.
 
 ## 8. Security Scanner Blocking Patterns
 
@@ -705,6 +763,10 @@ with open('/path/to/infra.env') as f:
 "
 ```
 
+### Technique: Pipe scripts into containers with `docker exec -i`
+
+**PITFALL:** Heredocs and piped scripts fed to `docker exec` require the `-i` flag. Without it, stdin is never forwarded and the script silently no-ops — the command exits 0 with EMPTY output and no error, which reads as "the probe found nothing" rather than "the probe never ran". Always write `docker exec -i <container> python - <<'PY' … PY` for scripted probes/seeds. If a docker-exec script returns suspiciously empty output, re-run with `-i` before drawing conclusions.
+
 ### Technique: `docker create` + `docker cp`
 
 This works for ANY container — the container never needs to start.
@@ -876,6 +938,7 @@ docker inspect ollama --format '{{.NetworkSettings.IPAddress}}'
 - `references/docker-bridge-dns-issue.md` — Docker bridge network DNS resolution issues between containers
 - `references/hermes-security-scanner-patterns.md` — Security scanner auto-redaction patterns and workarounds (TOKEN, 127.0.0.1:port, pipe to interpreter)
 - `references/openbao-seed-script-kv-path-bug.md` — seed_openbao_kv.py KV v2 URL construction and engine name bugs (HTTP 404 on secret writes)
+- `references/fastapi-trailing-slash-redirect-proxy.md` — FastAPI `redirect_slashes` 307 behind nginx loses the port in `Location` (Host header has no port); empty/CORS-failing collection calls through the proxy; fix = canonical trailing-slash client paths or `$host:$server_port`
 
 ## 11. Docker Compose Deployment — Multi-Phase Ansible Playbook Pitfalls
 
@@ -971,6 +1034,16 @@ rm -f docker-compose.yml
 # 3. Regenerate and restart
 docker compose up -d --remove-orphans
 ```
+
+### Compose Override Merge Validation — `config -q` gate and its blind spots
+
+When layering per-environment overrides on a base compose (`-f base.yml -f env/override.yml`), validate the merge before any deploy: `docker compose -f base -f override --env-file <scratch> config -q` plus `config --services` membership assertions. Three facts that bite:
+
+1. **Override service blocks for services absent from the base compose create image-less services** — the merge does NOT drop unknown services, it ADDS them, and `config`/`up` then fail on them. When an override was written against an older/divergent base, audit the base service list first (`grep -E '^  [a-z0-9_-]+:' base.yml`) and delete every override block with no base counterpart.
+2. **Profile-gated services vanish from `config` output** when no matching profile is active — service-count assertions must compare against non-profiled services + newly added ones, not the raw base count.
+3. **`config` does NOT validate bind-mount host sources.** A missing host path for a file mount is auto-created as a DIRECTORY by Docker at `up` time and the container then fails to start ("not a directory"). Pre-create placeholder files/dirs (empty key files, cert placeholders) in the deploy step, or seed config dirs the way the dev runner script's ensure-configs logic does.
+
+Scratch env for the gate: build it from the base compose's `${VAR:?}` requirements (grep them) with dummy values — do NOT assume an `.env.example` is a superset; audit both ways.
 
 ### 12. Docker Compose Port Conflict Debugging
 

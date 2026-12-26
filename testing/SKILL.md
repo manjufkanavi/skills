@@ -277,6 +277,16 @@ exception and aborts the run, masking all test results.
 
 ### J. Correctly Parsing pytest Summary Lines for Pass Counts
 
+**Suite-wide timeout under machine load is NOT a regression.** When a previously-fast
+full suite suddenly exceeds its time cap, do not blame the newest change first:
+(1) run the NEW test files alone — if they finish in seconds, they are not the culprit;
+(2) re-run the suite with `--timeout=90 --timeout-method=thread` (pytest-timeout) to
+surface which PRE-EXISTING file is crawling; (3) run that file in isolation — passing
+slowly (e.g. 100s+ vs seconds at idle) confirms a timing-sensitive test under load,
+an environmental condition, not breakage; (4) re-run the full suite in a background
+process with notify-on-complete rather than fighting the foreground cap. Record the
+load condition in the commit/summary so the next reader does not chase it.
+
 When a pytest run produces `N failed, N skipped, N errors in Xs`, **do not guess** the
 pass count. Use the formula:
 
@@ -481,7 +491,14 @@ See Also
 - `references/fastapi-deterministic-core-testing.md` — Testing FastAPI apps without live Postgres/MinIO/Keycloak/Ollama: deterministic core + route-registration smoke test (import app registers routes but does not run startup)
 - `references/fastapi-e2e-testing-patterns.md` — FastAPI E2E testing with TestClient: auth middleware ordering gotcha (401 before 422), file upload patterns, edge case testing, bug documentation in tests
 - `references/tesseract-ocr-e2e-testing.md` — Real (non-mocked) OCR end-to-end test: generate a scanned PDF, run local tesseract through the pipeline, and the `parse_text_to_json` <60-char + body-line header heuristic gotcha
+- `references/runtime-version-compat-fencing.md` — Fencing runtime-version drift: when the
+  deployment pins an older interpreter than the host venv, stdlib APIs newer than the pin
+  pass unit tests but crash in the container — source-scan fence + `ast.parse(feature_version)`
+  grammar check + red-checking the fence regex
 - `references/web-app-e2e-browser-testing.md` — Browser-driven E2E of a web app (Next.js/React) against a local mock-server: local mock-server mode, Next.js 16 async Client Component suspend gotcha, React file-input injection (DataTransfer/FileList mock), inspecting the DB directly when the API hides internal state, in-MinIO per-process caveat
+- `references/live-api-crud-matrix-e2e.md` — Full CRUD matrix against a LIVE API with direct DB verification: route enumeration from router decorators, one-session JWT reuse, JSONL per-op records, soft-delete/schema-aware assertions, ephemeral-JWT-key and credential-redaction pitfalls, HTML report deliverable
+- `references/android-emulator-ui-testing.md` — Driving an Android app in an adb emulator without a vision model: uiautomator-dump tap targeting, tesseract OCR screen reading, layout-shift/keyboard pitfalls, logcat + Flutter ErrorWidget capture, private-DB pull/push for data-layer checks
+- `references/flutter-widget-test-pitfalls.md` — Flutter/flutter_test gating: `\r`-contaminated failure names desync baseline diffs, `testWidgets(skip:)` is `bool?` not a reason string, one hanging fake-async widget test (SnackBar timer, pumpAndSettle after a route push) poisons the whole suite runtime, "Failed to load" across many files = one shared-file compile break, harness-injected widgets pollute global `find.byType` counts (scope to subtree), lazy lists need a tall test surface for off-screen presence assertions, AnimatedSize view-swaps need a pump past the animation, and Riverpod `ref.read(streamProvider).valueOrNull` is null unless something watches the provider
 - `production-readiness-audit` — Test strategy integration: when running a
   production readiness audit, the test strategy deliverable (unit, integration,
   security, load, E2E) is part of the role-assignment stage

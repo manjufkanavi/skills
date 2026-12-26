@@ -17,6 +17,8 @@ Disable only when you deliberately need raw credential-like strings for debuggin
 hermes config set security.redact_secrets false
 ```
 
+**Redaction can collapse secret-shaped strings in WRITTEN content too** — the danger is not just what you see, but what lands on disk: a fixture credential in `write_file`/`patch` content may be stored as a mask (`***`), and patch's old/new equality check compares masked representations, so a "no change / already applied" confirmation proves nothing about the real bytes. Defenses: (1) build secret-shaped values by concatenation (`"pass" + "word"`) so no literal secret-token ever appears in the file; (2) after writing any script carrying fixture credentials, verify the bytes (`hexdump`/`od` the line, or grep for the literal) before trusting a run; (3) when a scripted request fails auth while the identical manual request succeeds and the app's own verify function returns True, suspect the request payload on disk first — not the server.
+
 ### PII redaction in gateway messages
 
 Separate from secret redaction. When enabled, the gateway hashes user IDs and strips phone numbers from the session context before it reaches the model:

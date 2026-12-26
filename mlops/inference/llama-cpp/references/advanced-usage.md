@@ -2,17 +2,26 @@
 
 ## Speculative Decoding
 
-### Draft Model Approach
+### Draft Model Approach (current: `llama-server -md`)
+
+Modern llama.cpp does speculative decoding inside `llama-server` with a separate GGUF drafter — the old `llama-speculative` binary is deprecated:
 
 ```bash
-# Use smaller model as draft for faster generation
-./llama-speculative \
-    -m large-model-q4_k_m.gguf \
-    -md draft-model-q4_k_m.gguf \
-    -p "Write a story about AI" \
-    -n 500 \
-    --draft 8  # Draft tokens before verification
+llama-server -m target.gguf \
+    -md draft-model.gguf \
+    --spec-type draft-dflash2 \   # or default auto/draft-simple; check the drafter's model card
+    --spec-draft-n-max 15 \       # max draft tokens per pass (--draft-n-max/--draft-max are REMOVED; old builds accept them, new builds abort)
+    --jinja -fa on
 ```
+
+Always confirm the accepted spec flags on the actual build before scripting them: `llama-server --help | grep -iE "spec|draft"`. New architectures need recent builds (e.g. DFlash2 requires ~1.2.0+; older builds reject the `--spec-type` value), and flag names churn between releases.
+
+Key rules:
+- Drafter repos (e.g. LiquidAI DFlash2/DSpark) publish their own GGUFs with exact tested combos — use the target+drafter pair and quant their card names, and match the minimum llama.cpp build it requires (older builds reject new `--spec-type` values).
+- The drafter is NOT standalone; it borrows embeddings/head from the target at runtime.
+- Measure acceptance yourself: run baseline server (no `-md`) and drafter server against the same `/completion` requests (`temperature: 0`, fixed `n_predict`, `cache_prompt: false`) and compare `timings.predicted_per_second`. Vendor "accepted tokens per draft" tables are greedy-decode checks, not throughput benchmarks.
+- Vendor speedup numbers are runtime-specific (e.g. Liquid's DFlash2 figures come from Apple-silicon tree verification); llama.cpp verifies only one chain path, so a 0.3B BF16 drafter can be net-negative on older/weaker CPUs — measure on the target host before recommending, and prefer the quant the drafter card names as tested for the target model.
+- Long-context llama-bench runs on CPU-only hosts take 10–30+ min each: run detached (`nohup ... </dev/null >/dev/null 2>&1 &`), write JSON to a file plus an exit-code marker file, and poll — never hold an SSH foreground call for the whole suite. After any host reboot, re-check which runs completed (valid JSON + exit marker) and rerun only the missing ones.
 
 ### Self-Speculative Decoding
 

@@ -194,6 +194,12 @@ docker exec -u 1000:1000 <container> gitea admin user generate-access-token \
 
 **CRITICAL: CLI must run as non-root.** `docker exec` (without `-u 1000:1000`) → Gitea exits with `[F] Gitea is not supposed to be run as root`.
 
+### Token lifecycle & git transport pitfalls
+
+- **`--token-name` must be unique per generation** — re-running with the default name fails with `Command error: access token name has been used already`. Use a dated/suffixed name.
+- **Stale tokens in consumer files fail with 401 `{"message":"user does not exist [uid: 0, name: ]"}`** — after rotating/regenerating a token, refresh EVERY consumer copy in the same step (OpenBao `secret/data/gitea/api_token`, `~/.env.gitea` on the Gitea VM, `~/.git-credentials` on dev machines) and round-trip verify with one API call (`/api/v1/user` returns the login).
+- **Git transport: HTTPS + token is the verified reliable path.** Gitea's built-in SSH server may reject keys registered via the API even when the fingerprint verifiably matches (tested with a freshly generated key registered from the Gitea host itself). Working setup: HTTPS remote + repo-local `credential.helper store` + `https://<user>:<token>@<host>` line in `~/.git-credentials`; verify with `GIT_TERMINAL_PROMPT=0 git ls-remote <remote> main` == local HEAD before relying on it.
+
 ### SSH tunnel instability
 
 SSH tunnels for the Gitea web UI **die frequently and silently**. Before relying on browser automation:
@@ -382,6 +388,57 @@ WantedBy=multi-user.target
 
 - **`.runner` config path** — act_runner v0.6.1 reads config from `~/.runner` relative to its **working directory**, not `~/.config/`. Set `WorkingDirectory=/home/mkanavi` in systemd.
 - **Actions API endpoints return 404 via REST** — `/api/v1/admin/actions/runners` do not exist in Gitea 1.23.x. Runner management is via CLI or web UI only.
+
+### act_runner v0.6.1 Registration Quirks
+
+1. **`register` refuses a nonexistent config file.** If `~/.runner` does not exist, the command errors with `open config file ... no such file or directory`. Pre-create an empty JSON object first: `echo '{}' > /home/mkanavi/.runner` then run `register`.
+2. **Post-registration `.runner` is JSON with registration data only** (instance URL, token, uuid, name, labels). Container options (docker.sock mount, host volume mounts) are NOT included — merge them via python json round-trip:
+   ```python
+   import json
+   cfg = json.load(open('/home/mkanavi/.runner'))
+   cfg.setdefault('container', {})['options'] = '--volume /var/run/docker.sock:/var/run/docker.sock --volume /home/mkanavi:/home/mkanavi'
+   json.dump(cfg, open('/home/mkanavi/.runner','w'), indent=2)
+   ```
+3. **Host-context execution:** when the runner registers with labels like `ubuntu-latest` and the job container has docker.sock mounted, jobs may still execute in HOST context (act_runner stores labels as `ubuntu-latest:host`). Verify with `whoami` in a smoke workflow — if root/mkanavi (not a random UID), jobs run directly on the host. This is fine for single-tenant VM runners but means no container isolation.
+4. **Registration token via DB (API 404 fallback):** `POST /api/v1/admin/runners/registration` returns 404 on Gitea 1.23.x. Insert directly:
+   ```sql
+   INSERT INTO action_runner_token (token, owner_id, is_active, created, updated, deleted)
+   VALUES ('<hex-token>', (SELECT id FROM "user" WHERE name='manjufkanavi'), true, EXTRACT(EPOCH FROM NOW())::BIGINT, EXTRACT(EPOCH FROM NOW())::BIGINT, 0);
+   ```
+   Column names are `created/updated/deleted` (NOT `created_unix`). Token is plaintext in this table (used for registration validation only).
+5. **Stale registration causes crash-loop:** if the Gitea DB is reset/recreated but the runner's `.runner` file persists, the service enters `Restart=on-failure` loop with `Unauthenticated desc = unregistered runner`. Fix: stop service, move `.runner` aside, re-register with a fresh token.
+
+### Actions Monitoring (Gitea 1.23.x)
+
+Gitea 1.23.x does NOT expose `/api/v1/repos/<owner>/<repo>/actions/runs` (returns 404). Use:
+
+```bash
+# Run list + status:
+curl -s -u user:token "http://127.0.0.1:3000/api/v1/repos/<owner>/<repo>/actions/tasks?limit=10"
+# Response: {"workflow_runs": [{"id":1,"status":"success","workflow_id":"prod-deploy.yml","head_sha":"abc123",...}],"total_count":N}
+```
+
+Status values: `running`, `success`, `failure`, `killed`, `cancelled`.
+
+**Job logs** are zstd-compressed on disk:
+```
+<gitea-data>/actions_log/<owner>/<repo>/<NN>/<task-id>.log.zst
+```
+Read with: `zstd -dc <file>.log.zst | grep -E '::error|FAILED|PASS'`
+
+### Actions Enablement for Rootless Containers
+
+For rootless Gitea (`environment-to-ini.go` overwrites app.ini on every restart), enable Actions via **compose environment variables**, NOT app.ini hand-edits:
+
+```yaml
+# In docker-compose base file, gitea service environment:
+GITEA__actions__ENABLED: 'true'
+GITEA__server__ROOT_URL: https://gitea.iacgenie.com
+```
+
+Then `docker compose up -d gitea` (force-recreate if env changed). Verify: `docker exec <container> printenv GITEA__actions__ENABLED` → `true`.
+
+Hand-editing app.ini will be overwritten on next container restart by `environment-to-ini.go`.
 
 ### Shell Quoting Pitfalls
 
@@ -983,6 +1040,31 @@ Add these HTTP headers in the nginx proxy for Gitea:
 - `X-Content-Type-Options: nosniff`
 - `X-Frame-Options: SAMEORIGIN`
 - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
+
+## Tunnel 502/Flapping — Competing Connectors Diagnosis
+
+When `https://gitea.iacgenie.com` returns intermittent 502 (or 530) while the gitea container is healthy locally (`curl http://127.0.0.1:3000/api/v1/version` answers on the VM), suspect MULTIPLE cloudflared connectors serving the SAME tunnel:
+
+1. **Enumerate ALL connectors on the VM**: `pgrep -fa cloudflared` + `systemctl list-unit-files | grep cloudflared` + `docker ps -a | grep -i cloudflared`. Check for orphan processes whose parent is `containerd-shim` (containerized connectors survive systemd-level fixes and respawn via Docker restart policies).
+2. **Bridge-network connector = silent 502 source**: a cloudflared container on a bridge network resolves `localhost:NNNN` in its ingress to ITSELF, not the VM. Its registered connections still receive edge traffic (round-robin across all connectors of one tunnel) but can't reach the origin → every request via those connections 502s while the healthy connector's requests succeed → classic ~50% flapping.
+3. **Symptoms of connector conflict**: `journalctl -u cloudflared` shows repeated "control stream encountered a failure while serving" / retry loops; `Registered tunnel connection` count near zero over time; another unit crash-looping (check `systemctl status`, restart counter) with `error parsing tunnel ID: ... unauthorized` (stale credentials).
+4. **Fix**: disable the bad-creds unit (`systemctl disable --now`), stop the rogue container AND set `--restart=no` (`docker update --restart=no <c> && docker stop <c>`), restart the canonical systemd connector. Healthy state = 4 `Registered tunnel connection` lines within seconds, then stable polls.
+5. **Durability caveat**: if the rogue container came from a hand-maintained compose file (not Ansible/repo-managed), a future manual `docker compose up` resurrects it — remove the service from that file deliberately; stopping with restart=no only survives daemon restarts.
+
+Diagnosed live 2026-12-21: tunnel `iacgenie-pi` on newvm had 3 connectors (systemd good + crash-looping unified unit + Dec-17 rogue container on `iacgenie_iacgenie-frontend` bridge net). After consolidation: single connector, 4 conns registered, gitea push verified.
+
+## Prod Deploy Status Verification — "Was the Last Commit Deployed?"
+
+iacgenie-platform prod deploys run via **Gitea Actions** (`.gitea/workflows/prod-deploy.yml`, triggered on push to `main`: syncs `~/iacgenie-platform` on newvm → runs Ansible `prod-platform.yml` → public-verifies app/auth endpoints). The GitHub-side `prod-deploy.yml` is DEPRECATED (manual-emergency use only) — never chase GitHub Actions runs for deploy status; green SAST/Isolation-Gate runs on GitHub say nothing about deployment.
+
+### Check order (fastest signal first)
+
+1. **Did the commit even reach Gitea?** In the local dual-remote clone compare `git rev-parse origin/main` vs `git rev-parse gitea/main`. A stale `gitea/main` tracking ref means the dual-remote push never landed — and since the Gitea runner lives on the same VM as Gitea, the deploy cannot have run either. This settles the question locally, no API calls needed.
+2. **Public endpoint triage:** `curl -s -o /dev/null -w '%{http_code}' https://app.iacgenie.com/` AND read the response body:
+   - **HTTP 530 + body `error code: 1033`** → the Argo Tunnel has NO registered connector: the origin VM is offline or its cloudflared is dead. Availability problem, not routing/config.
+   - **502 without 1033** → connector alive but can't reach origin → competing-connectors diagnosis below.
+3. **Isolate VM-down vs tunnel-misconfig from the LAN:** probe the origin VM from a SECOND healthy host on the same subnet (`ssh <peer> 'ping -c2 <vm-ip>; ip neigh | grep <vm-ip>'`). Gateway reachable + peer host up + target ARP `<incomplete>` / "No route to host" ⇒ the VM itself is down (power, or its USB Wi-Fi dongle dropping off — see the repo's WIFI-5G-MIGRATION-GUIDE.md), not a network or tunnel issue. No remote recovery exists; physical/console access is required.
+4. **After the VM returns:** confirm the tunnel reconnected (4 `Registered tunnel connection` lines in journalctl), then re-push main to Gitea (the pre-push dual-remote hook or a manual `git push gitea main`) to fire the deploy, and verify with `scripts/verify-prod.sh --public` on the VM.
 
 ## Dependencies
 

@@ -27,6 +27,7 @@ Class-level procedure for turning a folder of FY-specific tax documents (Form 16
 - **Verify arithmetic before delivery** — re-read the rendered PDF with pymupdf (page count, key figures present).
 - Every figure must be traceable to a source document.
 - Keep confidentiality: this document contains PAN/bank/personal data — never paste it into external chats.
+- **Foreign assets / Schedule FA / foreign brokerage statements** (Schwab etc.): load `references/schedule-fa-foreign-assets.md` first — FA asset tables follow the CALENDAR year (Jan–Dec), not the FY, and a brokerage account needs both an A2 account row and A3 per-lot rows. Do a sufficiency gap-analysis (what statements prove vs what is still missing) before declaring the disclosure filable.
 
 ## Procedure
 1. **Read every source document first** before any computation: Form 16 Parts A & B (salary, perquisites, TDS), 12BA annexure (perquisites), AIS + TIS (salary, dividends, savings interest, sale of securities), payslips (months, basic/flex/HRA), stocks P&L + mutual fund capital gains, bank statement (as context), personal-transfers and LTA statements as “context only”. Also load the **FY 2024-25 reference return** — the file ending in `1225.json` (e.g. `939455480231225.json`, ITR-2/AY 2025). Its figures are the baseline for the FY 2025-26 comparison; note its ScheduleOS other-source loss set-off mechanism (a documented deduction), which is exactly what the FY 2025-26 “loss of pay” request must NOT be confused with.
@@ -51,4 +52,5 @@ Class-level procedure for turning a folder of FY-specific tax documents (Form 16
 - The 87A rebate is computed on total income after the standard deduction, not on salary alone.
 - Std deduction applies to salary only — do not subtract it from other income (dividends, interest, STCG).
 - Keep HTML in a file and run the renderer from the terminal — complex inline Python via `-c` breaks shell quoting.
+- Document-parsing libraries (openpyxl, pymupdf/fitz) live in the system python3 used by terminal(); the execute_code kernel runs a different interpreter. Write the parse script to a file and run it via terminal(), redirecting output to a scratch file for multi-page extraction.
 - When the user says “must,” answer honestly: file what is permissible, flag the rest — never comply with a fabricated claim.

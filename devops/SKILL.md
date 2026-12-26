@@ -39,6 +39,7 @@ Common DevOps operational patterns: cloudflared tunnel routing, nginx reverse pr
 | `references/shell-escaping-remote-config.md` | Shell escaping patterns for modifying remote config files via SSH |
 | `references/nginx-docker-port-mapping.md` | Docker container port mapping trap: host-facing vs container-internal ports for nginx proxy_pass |
 | `references/multi-environment-separation-planning.md` | Workflow for planning separate dev/prod environments: clone verification, inventory, gap analysis, env abstraction design, phased rollout |
+| `references/lan-host-onboarding.md` | New LAN host onboarding (password-bootstrap via expect, netplan WiFi, tooling baseline, auth hardening order, repo runbook convention) + service-migration feasibility assessment |
 | `n8n-deployment/` (sub-skill) | n8n v2.x deployment, workflow import via psycopg2, API key auth setup (see `skill_view(n8n-deployment)`) |
 
 ## Cloudflare Tunnel Debugging
@@ -102,6 +103,17 @@ When services become unreachable via Cloudflare tunnel:
 5. **Check the `ExecStart` in systemd**
    Wrong: `cloudflared tunnel --no-autoupdate run` (`--no-autoupdate` parsed as tunnel name)
    Right: `cloudflared --no-autoupdate tunnel run`
+
+### Tunnel 502s on One Hostname — Layer Triage (git remotes especially)
+
+When `git push`/HTTPS to a tunneled hostname 502s while OTHER hostnames on the same tunnel work fine:
+
+1. **Read what cloudflared is actually dialing:** `docker logs <cloudflared> --since 5m | grep 'dial tcp'`. `dial tcp [::1]:3000: connect: connection refused` means the tunnel process is UP but its ingress rule for this hostname targets an origin nothing listens on (IPv6 localhost while the service binds IPv4-only, or a stale/wrong port).
+2. **Locate where the routing rule lives:** `docker inspect <cloudflared> --format '{{json .Config.Cmd}}'`.
+   - `run` with a mounted `--config .../config.yml` → rules are in that VM file (editable).
+   - `tunnel --credentials-file ... run <tunnel-name>` (dashboard-managed, NO ingress config mounted) → public-hostname rules live in the **Cloudflare dashboard (Zero Trust → Tunnels)**, not in any VM file. Editing VM config.yml does NOTHING. Fixing requires dashboard access or a CF API token; without them, route around (step 4) instead of thrashing VM configs.
+3. **Prove the origin side independently before blaming the tunnel:** from inside the nginx/proxy container run `curl -sk https://127.0.0.1/<path> -H 'Host: <hostname>'`. A real app response (even 401/403) proves nginx + vhost + origin are healthy and isolates the fault to the tunnel rule. If that curl 404s, the vhost block is MISSING entirely (see server_name drift section) — traffic falls to the `default_server` catch-all.
+4. **Chicken-and-egg escape:** when the broken remote is the only transport for the fix itself, apply the fix directly on the target host (render the Ansible/Jinja template with a small python pass over `{{ var | default('x') }}`, back up + `sudo cp` into conf.d, `nginx -t`, `nginx -s reload`) and COMMIT the template change so the next proper Ansible run reproduces it; push commits through a working secondary remote (e.g. the GitHub mirror) meanwhile.
 
 ## OpenWebUI & Ollama Deployment
 
@@ -504,7 +516,7 @@ add_header X-Permitted-Cross-Domain-Policies "none" always;
 
 ### Nginx: server_name Drift Detection (vHost Redirecting to Wrong Service)
 
-**Symptom:** A domain like `gitea.iacgenie.com` returns HTTP 301/302 redirecting to `auth.iacgenie.com/realms/.../login-page` or hits a 404.
+**Symptom:** A domain like `gitea.iacgenie.com` returns HTTP 301/302 redirecting to `auth.iacgenie.com/realms/.../login-page` or hits a 404. Third variant: the vhost block was REMOVED entirely (e.g. template trimmed during a hardening pass) — traffic falls through to the `default_server` 404 block; `nginx -T | grep server_name` shows the block ABSENT, not misnamed. When a previously-working hostname breaks right after infra changes, diff the rendered live config against git history BEFORE hunting renames.
 
 **Root cause — server_name mismatch:** The nginx `server_name` for this vHost was set to a different value (e.g., `git.iacgenie.com`) while cloudflare tunnel, keycloak SSO client, and cloudflared ingress all reference `gitea.iacgenie.com`. Traffic with `Host: gitea.iacgenie.com` doesn't match any nginx vHost → falls to the first HTTPS server block (usually `auth.iacgenie.com`) → Keycloak redirect.
 
