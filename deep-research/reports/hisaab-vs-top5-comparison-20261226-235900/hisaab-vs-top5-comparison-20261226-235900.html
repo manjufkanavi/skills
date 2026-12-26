@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hisaab vs. Top 5 Bill-Splitting Apps (Dec 2026): Complete Head-to-Head Comparison</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --amber: #d29922;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1.25rem 4rem;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+  }
+  main { max-width: 1080px; margin: 0 auto; }
+  h1, h2, h3 { color: #f0f6fc; line-height: 1.25; margin-top: 2rem; }
+  h1 { font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; margin-top: 0; }
+  h2 { font-size: 1.45rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; color: var(--accent); }
+  h3 { font-size: 1.15rem; color: var(--green); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  p, li { color: var(--text); }
+  blockquote {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    color: var(--muted);
+  }
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.15rem 0.4rem;
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88em;
+  }
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+  }
+  pre code { border: none; padding: 0; background: transparent; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 0.92rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    display: block;
+    overflow-x: auto;
+  }
+  th, td {
+    padding: 0.65rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #1f2630; color: #f0f6fc; font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Hisaab vs. Top 5 Bill-Splitting Apps (Dec 2026): Complete Head-to-Head Comparison</h1>
+<p><strong>Checked:</strong> December 26, 2026 (<code>2026-12-26</code>) | <strong>Compared:</strong> <strong>Hisaab</strong> <em>(Android · Web · iOS · FastAPI)</em> vs. <strong>Splitwise · Tricount · Splid · Settle Up · Splitser</strong></p>
+<hr />
+<h2>Executive Scorecard: How Hisaab Stacks Up Today</h2>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Hisaab Score</th>
+<th>vs. Top 5 Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pricing &amp; Freedom from Paywalls</strong></td>
+<td><strong>10 / 10</strong></td>
+<td><strong>Beats all 5</strong> — 100% free, zero ads, zero daily expense limits, no bank cross-sell (vs. Splitwise 4/day cap, Settle Up/Splitser ads, Tricount bunq push, Splid group lock)</td>
+</tr>
+<tr>
+<td><strong>Core Math &amp; Debt Simplification</strong></td>
+<td><strong>8.5 / 10</strong></td>
+<td><strong>On par with Splitwise &amp; Splitser</strong> — Equal, Exact, %, Shares, multi-payer, cross-group 1:1 balances, and server-side <code>simplify-debts</code> (only Settle Up's default weights &amp; incomes go further)</td>
+</tr>
+<tr>
+<td><strong>Receipt OCR, FX &amp; Analytics</strong></td>
+<td><strong>8 / 10</strong></td>
+<td><strong>Beats Tricount, Splid, Settle Up Free &amp; Splitwise Free</strong> — On-device ML Kit OCR, ECB FX rates, and interactive spending charts are all free on Android (missing item-level dish claiming &amp; Web/iOS OCR)</td>
+</tr>
+<tr>
+<td><strong>Data Portability &amp; Privacy</strong></td>
+<td><strong>9 / 10</strong></td>
+<td><strong>Beats all 5</strong> — Self-hostable FastAPI + Postgres + offline Drift cache, real CSV + PDF export, JSON backup/restore, and 4-source importer (Splitwise/Tricount/Settle Up/CSV)</td>
+</tr>
+<tr>
+<td><strong>Regional Payments (India / Global)</strong></td>
+<td><strong>8 / 10 (IN) · 4 / 10 (Global)</strong></td>
+<td><strong>Best in India</strong> (<code>upi://pay</code> deep link + VPA preferences); behind Splitser (iDEAL/Bancontact) &amp; Splitwise (Venmo/PayPal) in US/EU</td>
+</tr>
+<tr>
+<td><strong>Cross-Platform Maturity (Android / Web / iOS)</strong></td>
+<td><strong>6 / 10</strong></td>
+<td><strong>Android + Web live</strong>, <strong>iOS unshipped</strong> (<code>UI Complete</code> SwiftUI scaffold; Add tab placeholder); Web lacks OCR, search/sort, analytics, i18n, and CSV export</td>
+</tr>
+<tr>
+<td><strong>Trust, Polish &amp; Store Readiness</strong></td>
+<td><strong>5 / 10</strong></td>
+<td><strong>Main weakness today</strong> — Dummy 6-digit profile OTP, 0 <code>Semantics</code> a11y labels, 940 hardcoded color literals, Firebase auth/push unconfigured, and not yet on Play Store / App Store</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>1. Master 6-Way Feature Matrix: Hisaab vs. Top 5 Apps</h2>
+<table>
+<thead>
+<tr>
+<th>Feature / Capability</th>
+<th><strong>Hisaab</strong> <em>(Your App)</em></th>
+<th><strong>Splitwise</strong></th>
+<th><strong>Tricount</strong> <em>(bunq)</em></th>
+<th><strong>Splid</strong></th>
+<th><strong>Settle Up</strong></th>
+<th><strong>Splitser</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Store Reach / Maturity</strong></td>
+<td>Pre-release <em>(self-hosted)</em></td>
+<td>10M+ Play · 4.0★</td>
+<td>10M+ Play · 4.9★ iOS</td>
+<td>1M+ (3.6M+) · 4.9★</td>
+<td>1M+ Play · 4.8★ iOS</td>
+<td>1M+ Play · 5M+ users</td>
+</tr>
+<tr>
+<td><strong>Android App</strong></td>
+<td>✅ Live (Flutter + Drift)</td>
+<td>✅ Native</td>
+<td>✅ Native</td>
+<td>✅ Native</td>
+<td>✅ Native</td>
+<td>✅ Native</td>
+</tr>
+<tr>
+<td><strong>Web App</strong></td>
+<td>✅ Live React SPA <em>(missing search/OCR/CSV)</em></td>
+<td>✅ Full Web</td>
+<td>❌ <strong>Discontinued</strong> <em>(Jan 2024)</em></td>
+<td>❌ <strong>None</strong></td>
+<td>✅ Full Web</td>
+<td>✅ Full PWA</td>
+</tr>
+<tr>
+<td><strong>iOS App</strong></td>
+<td>🟡 <strong>Scaffolded</strong> <em>(11K ln SwiftUI, unshipped)</em></td>
+<td>✅ Native</td>
+<td>✅ Native</td>
+<td>✅ iPhone-only</td>
+<td>✅ iOS/iPad/Mac/Vision</td>
+<td>✅ Native</td>
+</tr>
+<tr>
+<td><strong>Price &amp; Paywalls</strong></td>
+<td>✅ <strong>100% Free</strong></td>
+<td>🔒 Pro <code>$3–$8/mo</code>, <code>$30–$60/yr</code></td>
+<td>✅ Free <em>(bunq card cross-sell)</em></td>
+<td>One-time <code>$2.99–$3.99</code></td>
+<td>🔒 <code>$3.99/mo</code>, <code>$19.99/yr</code> or Group Pass</td>
+<td>Free + <code>$2–$3</code> IAP + <code>€0.35</code> pay fee</td>
+</tr>
+<tr>
+<td><strong>Daily Expense Cap (Free)</strong></td>
+<td>✅ <strong>Unlimited</strong></td>
+<td>❌ <strong>4 expenses/day</strong></td>
+<td>✅ Unlimited</td>
+<td>✅ Unlimited <em>(group cap)</em></td>
+<td>✅ Unlimited</td>
+<td>✅ Unlimited</td>
+</tr>
+<tr>
+<td><strong>Ads on Free Tier</strong></td>
+<td>✅ <strong>None</strong></td>
+<td>❌ Ads</td>
+<td>Claimed None <em>(bunq nudges)</em></td>
+<td>✅ <strong>None</strong></td>
+<td>❌ Every ~3rd expense</td>
+<td>❌ Ads</td>
+</tr>
+<tr>
+<td><strong>Guest / No-Account Link</strong></td>
+<td>❌ <strong>Login required</strong></td>
+<td>❌ Account required</td>
+<td>⚠️ App needed to join</td>
+<td>✅ <strong>Zero signup</strong></td>
+<td>✅ Read-only web link</td>
+<td>❌ Account required</td>
+</tr>
+<tr>
+<td><strong>Offline Mode + Sync</strong></td>
+<td>✅ Drift cache + server-wins sync</td>
+<td>✅ Offline entry</td>
+<td>✅ Offline + sync</td>
+<td>✅ <strong>Best-in-class</strong></td>
+<td>✅ Offline + sync</td>
+<td>⚠️ Basic / PWA cache</td>
+</tr>
+<tr>
+<td><strong>Split Types (Equal/Exact/%/Shares)</strong></td>
+<td>✅ All 4</td>
+<td>✅ All 4</td>
+<td>✅ Equal / Exact / Shares</td>
+<td>✅ Equal / Exact / Shares</td>
+<td>✅ Equal / Exact / <strong>Weights</strong></td>
+<td>✅ All 4</td>
+</tr>
+<tr>
+<td><strong>Multiple Payers</strong></td>
+<td>✅ Yes</td>
+<td>✅ Yes</td>
+<td>✅ Yes</td>
+<td>✅ Yes</td>
+<td>✅ Yes</td>
+<td>✅ Yes</td>
+</tr>
+<tr>
+<td><strong>Incomes / Refunds / Kitty Pool</strong></td>
+<td>❌ <strong>Missing</strong></td>
+<td>❌ No</td>
+<td>❌ No</td>
+<td>❌ No</td>
+<td>✅ <strong>Yes</strong></td>
+<td>✅ <strong>Yes</strong></td>
+</tr>
+<tr>
+<td><strong>Itemized Dish Splitting + Tax/Tip</strong></td>
+<td>❌ <strong>Missing</strong> <em>(OCR extracts items, no claim UI)</em></td>
+<td>🔒 Pro <em>(free US/UK Oct '26)</em></td>
+<td>❌ No</td>
+<td>❌ No</td>
+<td>⚠️ Manual items</td>
+<td>🔒 Pro / Regional</td>
+</tr>
+<tr>
+<td><strong>Receipt Photo &amp; OCR Scan</strong></td>
+<td>✅ <strong>Free on Android</strong> <em>(ML Kit)</em> · ❌ Web/iOS</td>
+<td>🔒 Pro</td>
+<td>✅ Photo + basic OCR</td>
+<td>❌ <strong>None</strong></td>
+<td>🔒 Photo <em>(Premium)</em></td>
+<td>✅ Photo <em>(OCR Pro)</em></td>
+</tr>
+<tr>
+<td><strong>Multi-Currency + Auto FX</strong></td>
+<td>✅ <strong>Free</strong> <em>(ECB rates)</em></td>
+<td>🔒 Pro <em>(100+)</em></td>
+<td>✅ <strong>Free</strong> <em>(150+)</em></td>
+<td>✅ <strong>Free</strong> <em>(150+)</em></td>
+<td>✅ <strong>Free</strong> <em>(150+)</em></td>
+<td>✅ <strong>Free</strong> <em>(150+)</em></td>
+</tr>
+<tr>
+<td><strong>Cross-Group Personal Balances</strong></td>
+<td>✅ <strong>Yes</strong> <em>(1:1 + groups)</em></td>
+<td>✅ <strong>Yes</strong></td>
+<td>❌ Group-isolated</td>
+<td>❌ Group-isolated</td>
+<td>❌ Group-isolated</td>
+<td>❌ List-isolated</td>
+</tr>
+<tr>
+<td><strong>Debt Simplification</strong></td>
+<td>✅ <strong>Free</strong> <em>(server-side)</em></td>
+<td>✅ Free</td>
+<td>✅ Free</td>
+<td>✅ Free</td>
+<td>✅ Free</td>
+<td>✅ Free</td>
+</tr>
+<tr>
+<td><strong>Recurring Bills &amp; Reminders</strong></td>
+<td>❌ <strong>Missing</strong></td>
+<td>✅ <strong>Free</strong></td>
+<td>❌ No</td>
+<td>❌ No</td>
+<td>🔒 Premium</td>
+<td>✅ <strong>Free</strong></td>
+</tr>
+<tr>
+<td><strong>Spending Analytics &amp; Charts</strong></td>
+<td>✅ <strong>Free (Android)</strong> <em>(orphaned from nav)</em></td>
+<td>🔒 Pro</td>
+<td>❌ <strong>Removed</strong></td>
+<td>❌ None</td>
+<td>🔒 Premium</td>
+<td>✅ Free Insights</td>
+</tr>
+<tr>
+<td><strong>Export (CSV / PDF / JSON)</strong></td>
+<td>✅ <strong>CSV + PDF + JSON</strong> <em>(Android)</em> · PDF <em>(Web)</em></td>
+<td>✅ CSV <em>(Free)</em></td>
+<td>❌ <strong>Removed</strong></td>
+<td>✅ PDF Free · 🔒 Excel</td>
+<td>✅ CSV Free · 🔒 Excel</td>
+<td>✅ CSV + PDF</td>
+</tr>
+<tr>
+<td><strong>Import from Competitors</strong></td>
+<td>✅ <strong>Splitwise, Tricount, Settle Up, CSV</strong></td>
+<td>❌ No</td>
+<td>✅ Splitwise</td>
+<td>❌ No</td>
+<td>✅ Splitwise</td>
+<td>✅ Splitwise</td>
+</tr>
+<tr>
+<td><strong>Built-in Calculator / Remainder</strong></td>
+<td>❌ <strong>Missing</strong></td>
+<td>⚠️ Basic</td>
+<td>✅ Calculator</td>
+<td>⚠️ Basic</td>
+<td>⚠️ Basic</td>
+<td>✅ Calculator</td>
+</tr>
+<tr>
+<td><strong>Audit Trail / Edit History</strong></td>
+<td>❌ <strong>Missing</strong></td>
+<td>✅ <strong>Edit history + restore</strong></td>
+<td>❌ No</td>
+<td>❌ No</td>
+<td>❌ No</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><strong>In-App / P2P Payment Rails</strong></td>
+<td>✅ <strong>UPI (<code>upi://pay</code> + VPA)</strong> <em>(Android)</em></td>
+<td>US: Venmo/PayPal · IN: Paytm</td>
+<td>EU: bunq / NL,DE,FR,BE</td>
+<td>❌ None</td>
+<td>Lightning only</td>
+<td>NL/BE: iDEAL/Wero/Bancontact</td>
+</tr>
+<tr>
+<td><strong>Themes &amp; Languages</strong></td>
+<td>✅ <strong>7 Themes · 4 Languages</strong> <em>(Android)</em></td>
+<td>Light/Dark · 12 langs</td>
+<td>Light/Dark · 37 langs</td>
+<td>Light/Dark · 5 langs</td>
+<td>Custom group colors · 16 langs</td>
+<td>Light/Dark · 28 langs</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>2. How Hisaab Does 1-on-1 Against Each of the 5 Apps</h2>
+<h3>Hisaab vs. Splitwise (<code>10M+</code> Play · Market Leader)</h3>
+<ul>
+<li><strong>Where Hisaab Wins:</strong> No 4-expenses/day cap, zero ads, <strong>free</strong> receipt OCR, <strong>free</strong> ECB multi-currency conversion, <strong>free</strong> spending analytics charts, PDF export + JSON backup, native P2P <strong>UPI Intent</strong> (not locked to Paytm), and self-hosted data ownership.</li>
+<li><strong>Where Splitwise Wins:</strong> Massive network effect (friends already have accounts), <strong>iOS app in production</strong>, <strong>full Web parity</strong>, <strong>recurring bills on free</strong>, <strong>itemized receipt splitting</strong> (Pro / US-UK free), <strong>edit history &amp; deleted-bill restore</strong>, and US card import.</li>
+</ul>
+<h3>Hisaab vs. Tricount (<code>10M+</code> Play · <code>20M–24M+</code> Users)</h3>
+<ul>
+<li><strong>Where Hisaab Wins:</strong> <strong>Live Web app</strong> (Tricount killed its web app in Jan 2024), <strong>full CSV + PDF export + JSON backup</strong> (Tricount removed exports in v8.0), <strong>interactive spending analytics</strong>, <strong>cross-group 1:1 friend balances</strong> (not siloed per group), <strong>member roles</strong>, and <strong>no neobank cross-selling or unencrypted bank-owned profiling</strong>.</li>
+<li><strong>Where Tricount Wins:</strong> Zero-friction onboarding (start without sign-up), <strong>production iOS + Play Store distribution</strong> (<code>4.9★</code> iOS), up to 50-person groups proven at scale, and European bunq/SEPA payment links.</li>
+</ul>
+<h3>Hisaab vs. Splid (<code>1M+</code> / <code>3.6M+</code> Tracked · <code>4.89★</code>)</h3>
+<ul>
+<li><strong>Where Hisaab Wins:</strong> <strong>Live Web app</strong>, <strong>free ML Kit receipt OCR + photo attachments</strong> (Splid has none), <strong>spending analytics</strong>, <strong>cross-group friend ledger</strong>, <strong>unlimited groups for free</strong> (Splid gates extra groups &amp; Excel behind IAP), <strong>UPI deep links</strong>, and <strong>multi-device account sync + import/backup</strong>.</li>
+<li><strong>Where Splid Wins:</strong> <strong>Zero-signup / instant local usage</strong> (share a group code with zero email/password), <strong>production iOS app</strong>, and rock-solid offline polish (<code>4.9★</code> across both stores).</li>
+</ul>
+<h3>Hisaab vs. Settle Up (<code>1M+</code> Play · <code>4.8★</code> iOS)</h3>
+<ul>
+<li><strong>Where Hisaab Wins:</strong> <strong>Zero ads</strong> (Settle Up shows ads every ~3 expenses), <strong>free receipt OCR</strong> (Settle Up charges Premium just for photos), <strong>free spending analytics</strong>, <strong>cross-group personal balances</strong>, <strong>UPI support</strong>, and <strong>JSON backup + 4-source importer</strong>.</li>
+<li><strong>Where Settle Up Wins:</strong> <strong>Full Web + iOS + Windows/Mac parity</strong>, <strong>read-only guest browser/QR links</strong> (no app install needed to view), <strong>default member weights</strong> (e.g. couples = <code>2×</code>), <strong>incomes</strong>, <strong>recurring/future expenses</strong>, and <strong>automated debt reminders</strong>.</li>
+</ul>
+<h3>Hisaab vs. Splitser / WieBetaaltWat (<code>1M+</code> Play · <code>5M+</code> Users)</h3>
+<ul>
+<li><strong>Where Hisaab Wins:</strong> <strong>Zero ads &amp; zero payment fees</strong> (Splitser charges <code>€0.35</code> per in-app payment + bank link), <strong>free ML Kit receipt OCR</strong> (Splitser gates OCR behind Pro/regional), <strong>cross-group friend balances</strong>, <strong>UPI integration</strong>, and <strong>self-hostable open architecture</strong>.</li>
+<li><strong>Where Splitser Wins:</strong> <strong>Polished PWA web parity</strong> (search/filters/exports all work in browser), <strong>built-in amount calculator</strong>, <strong>recurring bills + upcoming reminders</strong>, <strong>incomes/transfers</strong>, <strong>150-member lists</strong>, and <strong>instant iDEAL/Wero/Bancontact bank payback</strong> in Benelux.</li>
+</ul>
+<hr />
+<h2>3. How Hisaab Stands Out (Genuine Competitive Moats)</h2>
+<ol>
+<li><strong>Zero-Paywall "Pro Features Included Free" Bundle:</strong> Every high-margin feature that Splitwise and Settle Up paywall—<strong>unlimited daily expenses, ML Kit receipt OCR, live ECB multi-currency conversion, spending analytics charts, debt simplification, and PDF/CSV export</strong>—is free in Hisaab.</li>
+<li><strong>India-First Native UPI Rail (Without Payment-Gateway Fees):</strong> Direct peer-to-peer <code>upi://pay</code> deep links (<code>ADR-5</code>) + saved VPA preferences (<code>/api/upi/ids</code>) solve India's #1 settlement workflow without taking a cut or faking gateway verification.</li>
+<li><strong>Sovereign Privacy + Escape Hatch (4-Source Importer + Full Export/Backup):</strong> Built-in <strong>Splitwise CSV, Tricount JSON, Settle Up, and Generic CSV importers</strong> make switching effortless, while real JSON backup/restore + PostgreSQL/Drift self-hosting avoid the bank lock-in (Tricount/bunq) and subscription trap (Splitwise) driving users away in 2026.</li>
+<li><strong>Cross-Group Ledger + Rich Visual Analytics:</strong> Unlike Tricount, Splid, Settle Up, and Splitser—which isolate balances inside each group—Hisaab computes both <strong>per-group</strong> and <strong>cross-group friend net balances</strong>, paired with interactive category pies and monthly trends.</li>
+<li><strong>Multi-Theme &amp; Multi-Language Foundation:</strong> 7 themes (Light, Dark, Cyberpunk, Midnight Aurora, Sunset Warmth, Ocean Depths, Forest Serenity) and 4 languages (EN, HI, ES, FR) out-of-the-box on Android.</li>
+</ol>
+<hr />
+<h2>4. What Features &amp; Fixes Are Still Missing in Hisaab</h2>
+<h3>A. Feature Gaps vs. Top 5 Apps</h3>
+<ol>
+<li><strong>Itemized Dish-Level Receipt Splitting + Proportional Tax/Tip/GST:</strong> <code>receipt_parser.dart</code> already extracts line items, but <code>SplitType</code> (<code>EQUAL/EXACT/PERCENT/SHARES</code>) lacks an item-assignment UI and proportional tax/tip math.</li>
+<li><strong>Recurring &amp; Scheduled Bills:</strong> No weekly/monthly/yearly auto-generated bills (rent, Wi-Fi, OTT) or upcoming-bill reminders.</li>
+<li><strong>Zero-Signup Guest Web Links:</strong> <code>web/src/App.tsx</code> wraps every route in <code>&lt;ProtectedRoute&gt;</code>; guests cannot view a group or claim dishes via URL without registering.</li>
+<li><strong>Audit Trail &amp; Two-Party Settlement Confirmation:</strong> No per-expense edit history (who changed amount/splits) and no <code>"Mark Paid → Payee Confirmed"</code> handshake for UPI settlements (plus no persistent "pending UPI confirmation" banner when returning from GPay/PhonePe).</li>
+<li><strong>Built-in Calculator Keypad &amp; <code>"₹X left to split"</code> Helper:</strong> No inline arithmetic expression bar (<code>120+80</code>) or one-tap remainder balancing in <code>add_expense_screen.dart</code>.</li>
+<li><strong>Incomes / Refunds / Group Kitty Pool &amp; Member Weights:</strong> Cannot record advance pooled funds or couple <code>2×</code> default weights.</li>
+</ol>
+<h3>B. Platform Parity Gaps (Web &amp; iOS vs. Android)</h3>
+<ul>
+<li><strong>iOS (<code>ios/Hisaab/Sources</code>):</strong> 11K-line SwiftUI codebase is still unshipped—center Add tab in <code>HisaabApp.swift:134</code> is a <code>Color.clear</code> placeholder, no <code>GoogleService-Info.plist</code>, no receipt OCR scanner, no UPI/Apple Pay settlement flow, and no export/backup.</li>
+<li><strong>Web (<code>web/src</code>):</strong> Missing <strong>Search &amp; Sort</strong>, <strong>Receipt OCR</strong>, <strong>Analytics page</strong>, <strong>i18n (EN/HI/ES/FR)</strong>, <strong>JSON backup/restore</strong>, <strong>global CSV export</strong> (only <code>GroupExport.tsx</code> print-to-PDF exists), and 3 of 7 themes.</li>
+</ul>
+<h3>C. Engineering, Trust &amp; Launch Blockers (from Hisaab Audits)</h3>
+<ul>
+<li><strong>Trust bugs:</strong> Dummy 6-digit OTP on profile email/phone edit (<code>profile_screen.dart:309</code>); raw <code>Text('Error: $e')</code> rendered in UI; <code>Settle Up</code> button routes to <code>/people</code> instead of a simplified-debt Settle Hub; Google Sign-In / Phone Auth / FCM push / email reminders blocked until Firebase credentials (<code>google-services.json</code>, <code>GoogleService-Info.plist</code>) are provisioned.</li>
+<li><strong>Accessibility &amp; Theming debt:</strong> <code>0</code> <code>Semantics</code> labels across 95 Dart files; light-mode primary accent (<code>#00B386</code> = <code>2.69:1</code>) and category icons fail WCAG contrast; <code>940</code> hardcoded <code>Color(0x…)</code> literals prevent 5 of 7 themes from recoloring consistently; <code>Outfit</code>/<code>PlusJakartaSans</code> lack Devanagari glyphs for Hindi.</li>
+<li><strong>Go-Live pending:</strong> Public Cloudflare DNS CNAMEs (<code>api.iacgenie.com</code>, <code>hisaab.iacgenie.com</code>), release keystore signing, Play In-App Review (<code>settings_screen.dart:722</code>), and Play Store / App Store publishing.</li>
+</ul>
+</main>
+</body>
+</html>
