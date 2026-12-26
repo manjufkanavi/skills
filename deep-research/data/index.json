@@ -1165,5 +1165,29 @@
     "rounds": 2,
     "timestamp": "2026-12-26T02:50:00+05:30",
     "note": "Comprehensive inventory of Bangalore's hyperlocal and on-demand fingertip conveniences across 12 categories (60+ active services + 9 discontinued/paused 2025-2026 alerts), grounded in 55 TinyFish-fetched pages and live Dec 2026 web verifications."
+  },
+  "bill-splitting-apps-top5-20261226-234500": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/bill-splitting-apps-top5",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/bill-splitting-apps-top5",
+    "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/bill-splitting-apps-top5-20261226-234500",
+    "pages_count": 91,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 13,
+    "rounds": 2,
+    "timestamp": "2026-12-26T23:45:00+05:30",
+    "note": "Top 5 most downloaded dedicated bill-splitting apps across Play Store & App Store (Splitwise 10M+, Tricount 10M+, Splid 1M+/3.6M+, Settle Up 1M+, Splitser 1M+) with Android/iOS/Web platform parity, pricing/limits, and full 18-dimension feature comparison."
+  },
+  "bill-splitting-missing-gaps-20261226-235500": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/bill-splitting-missing-gaps",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/bill-splitting-missing-gaps",
+    "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/bill-splitting-missing-gaps-20261226-235500",
+    "pages_count": 39,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 8,
+    "rounds": 1,
+    "timestamp": "2026-12-26T23:55:00+05:30",
+    "note": "Source-code-grounded gap analysis of Hisaab (Android/Web/iOS/API) vs Top 5 leaders plus 39-source deep research on unmet user pain points across the bill-splitting market (audit trails, itemized dining tax/tip split, guest web links, recurring bills, pro-rated stays, true-share budgeting)."
   }
 }
