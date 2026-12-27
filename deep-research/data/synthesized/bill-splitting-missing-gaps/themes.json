@@ -227,13 +227,13 @@
     }
   ],
   "local_repo_sources": [
-    "/Users/manjunathkanavi/.hermes/git_clone_dir/Hisaab/docs/FINAL-STATUS.md",
-    "/Users/manjunathkanavi/.hermes/git_clone_dir/Hisaab/docs/HISAAB_UX_AUDIT_AND_REDESIGN.md",
-    "/Users/manjunathkanavi/.hermes/git_clone_dir/Hisaab/docs/e2e-ui-tier-plan.md",
-    "/Users/manjunathkanavi/.hermes/git_clone_dir/Hisaab/features_to_implement.txt",
-    "/Users/manjunathkanavi/.hermes/git_clone_dir/Hisaab/api/models/expense.py",
-    "/Users/manjunathkanavi/.hermes/git_clone_dir/Hisaab/mobile/lib/core/models/expense.dart",
-    "/Users/manjunathkanavi/.hermes/git_clone_dir/Hisaab/web/src/App.tsx",
-    "/Users/manjunathkanavi/.hermes/git_clone_dir/Hisaab/ios/Hisaab/Sources/App/HisaabApp.swift"
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/Splitaro/docs/FINAL-STATUS.md",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/Splitaro/docs/SPLITARO_UX_AUDIT_AND_REDESIGN.md",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/Splitaro/docs/e2e-ui-tier-plan.md",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/Splitaro/features_to_implement.txt",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/Splitaro/api/models/expense.py",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/Splitaro/mobile/lib/core/models/expense.dart",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/Splitaro/web/src/App.tsx",
+    "/Users/manjunathkanavi/.hermes/git_clone_dir/Splitaro/ios/Splitaro/Sources/App/SplitaroApp.swift"
   ]
 }

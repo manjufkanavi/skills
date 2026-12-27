@@ -390,13 +390,13 @@ Do NOT claim and execute each separately.
 
 `--priority` accepts integer values: `1` (highest) through `5` (lowest). NOT string labels — `--priority high` will error with `invalid int value`.
 
-- **`--board` does NOT exist on `hermes kanban create`** — Tasks always go to the *active* board. To create on a specific board, switch first: `hermes kanban boards switch <slug>`, then `hermes kanban create ...`. There is no `--board` flag on create. This is a frequent mistake: `hermes kanban create "title" --board myboard` errors with `unrecognized arguments: --board`.
+- **`--board` availability is BUILD-DEPENDENT — probe `hermes kanban --help` once per host, never assume.** Newer builds expose a GLOBAL `--board <slug>` flag honored by every subcommand (create/list/link/complete): `hermes kanban --board <slug> list --json`, `hermes kanban --board <slug> complete <id> --force --summary "..."`. Older builds lack it — tasks then always land on the *active* board, so switch first (`hermes kanban boards switch <slug>`), and `--board` errors with `unrecognized arguments`. Newer-build `create` also supports `--body-file <path>` (PREFER IT ALWAYS — it bypasses the entire `--body` shell-quoting trap family below), `--parent <id>`, `--initial-status {blocked,running}` (create BORN-FROZEN cards for supervised fleets — a `blocked` card never enters the dispatch pool, eliminating the create→freeze race window instead of racing it), `--json`, and `--idempotency-key` (safe re-runs of bulk loaders).
 - **`boards create` vs `boards rename`** — `boards rename old new` keeps the old slug (display name only changes). `boards create new` creates a fresh board with the new slug. After a rename, always verify with `hermes kanban boards list` to confirm the actual slug. Use `boards create` when you need a genuinely new board; use `boards rename` when just changing the display name of an existing one.
 - **Board rename preserves the slug** — `hermes kanban boards rename <old-slug> <new-name>` changes the display name only. The underlying slug (used by `switch`, `list`, and internal references) stays unchanged. After renaming, always verify with `hermes kanban boards list` to see the actual slug. Always use the slug with `switch`, never the display name. This is a common source of "board does not exist" errors after a rename.
 
 - **`kanban link` is positional: `hermes kanban link <parent_id> <child_id>`** — After creating tasks with dependencies, use `hermes kanban link <parent_id> <child_id>` to set up dependency chains. NOT `--parent`. This is a frequent mistake source: `hermes kanban link t_xxx --parent t_yyy` will error with `unrecognized arguments: --parent`.
 
-- **PITFALL: `--parent` flag on `hermes kanban create` does NOT work** — Passing `--parent` when creating a task silently fails: the task is created with empty `parents: []`. After creation, `kanban link` will then fail with "would create a cycle" (even though no links exist). This is a **known bug** in the kanban CLI.
+- **PITFALL: `--parent` flag on `hermes kanban create` did NOT work on older builds** — Passing `--parent` when creating a task silently failed: the task was created with empty `parents: []`, and later `kanban link` calls then failed with "would create a cycle" (even though no links existed). Newer builds advertise `--parent` in `create --help` — if you use it, verify population once via the board DB (`task_links`) before trusting it; until verified, keep the create-then-link pattern below.
 
   **Correct pattern:** Always create tasks first, THEN link them:
   ```bash
@@ -523,7 +523,7 @@ When users request phased platform completion (e.g., "complete phase 0", "procee
 
 - **Task marked "done" ≠ work actually completed** — Tasks can be manually set to `done` status when a worker crashes (multiple attempts) and the user marks it done without actual results. The task's `events` may show `crashed`/`gave_up` with no summary, but `status=done`. **Always verify** by checking the task's `events` for crashes with no summary, and independently verify the actual artifacts (e.g., containers running, config deployed, services responding) before treating a "done" task as a valid dependency for downstream work like cutover. See `references/kanban-verify-done-task.md` for the audit workflow.
 
-- **Board listing requires switching first** — `hermes kanban list` only lists the *active* board. There is NO `--board` flag. To inspect another board, run `hermes kanban boards switch <slug>` first, then `hermes kanban list --json`. This is a frequent mistake: `hermes kanban list --board default` errors with `unrecognized arguments: --board`. See `references/kanban-board-troubleshooting.md` for the full multi-board workflow.
+- **Board listing: `--board` is build-dependent (see CLI Equivalents above).** Builds WITH the global flag: `hermes kanban --board <slug> list --json` directly. Builds WITHOUT it: `list` only shows the *active* board — run `hermes kanban boards switch <slug>` first (on those builds `--board` errors with `unrecognized arguments`). One `hermes kanban --help` probe per host settles which world you're in. See `references/kanban-board-troubleshooting.md`.
 
 - **PITFALL: Tasks can get stuck in "todo" state and refuse all operations** — A task may show `status=todo` in `kanban list` but `kanban complete`, `kanban reclaim`, and `kanban block` all fail with "unknown id or terminal state" / "not running or unknown id" / "not blocked/scheduled?". This is a known CLI bug where the task enters an internal state that prevents manipulation. **Workaround (best effort first):** Try archiving the task's children — this can cause the parent to transition from `todo` to `ready`, at which point `kanban complete` succeeds. If no children exist or archiving doesn't help, add an audit comment documenting the actual state and proceed. Do not waste time trying to force-complete. The task will appear in the board but won't block future work. If it becomes a problem, create a fresh replacement task on a new board. See `references/kanban-stuck-task-recovery.md` and `references/kanban-audit-workflow.md` for the full pattern.
 
@@ -543,9 +543,9 @@ When users request phased platform completion (e.g., "complete phase 0", "procee
 
 ## Board Troubleshooting
 
-### Board switching is MANDATORY before listing
+### Board switching before listing — build-dependent
 
-There is NO `--board` flag on `hermes kanban list`. To inspect a board other than the active one:
+On builds WITHOUT the global `--board` flag (older CLI), switching is MANDATORY before listing. On newer builds `hermes kanban --board <slug> list` works directly — probe `hermes kanban --help` once per host. To inspect a board other than the active one on older builds:
 
 ```bash
 # Switch to the target board first

@@ -132,7 +132,7 @@ def main():
         '/Users/manjunathkanavi/workspace/git_workspace/iacgenie-unified-infra',
         '/Users/manjunathkanavi/workspace/git_workspace/LightSerp',
         '/Users/manjunathkanavi/workspace/git_workspace/terragenius',
-        '/Users/manjunathkanavi/.hermes/git_clone_dir/Hisaab',
+        '/Users/manjunathkanavi/.hermes/git_clone_dir/Splitaro',
     ]
 
     if args.list_directories:

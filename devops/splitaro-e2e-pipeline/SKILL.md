@@ -1,26 +1,26 @@
 ---
-name: hisaab-e2e-pipeline
-description: Use for Hisaab daily E2E runs, reports, CI triggers.
+name: splitaro-e2e-pipeline
+description: Use for Splitaro daily E2E runs, reports, CI triggers.
 ---
 
-# Hisaab E2E Pipeline
+# Splitaro E2E Pipeline
 
 ## Architecture (as of 2026-12-25)
-- Suite: `automation/e2e/` in Hisaab repo — pytest-bdd, 104 scenarios (88 API + 16 UI/Appium), Allure reports.
-- **Trigger: Gitea native schedule (1.24.7), 10:00 IST** — see "Trigger" section. Fallback: homeserver cron (commented) runs `automation/e2e/daily_run.sh`; log `~/logs/hisaab-e2e-daily.log`.
-- Chain: git pull → compose build → appium up (profile ui) → **app reset (`pm clear com.hisaab.app`, host-side)** → adb gate (socat relays emulator :5556) → pytest (rc captured) → allure generate → archive `~/reports-host/runs/<IST-stamp>/` + `latest/` → index → email → appium down → exit pytest rc.
+- Suite: `automation/e2e/` in Splitaro repo — pytest-bdd, 104 scenarios (88 API + 16 UI/Appium), Allure reports.
+- **Trigger: Gitea native schedule (1.24.7), 10:00 IST** — see "Trigger" section. Fallback: homeserver cron (commented) runs `automation/e2e/daily_run.sh`; log `~/logs/splitaro-e2e-daily.log`.
+- Chain: git pull → compose build → appium up (profile ui) → **app reset (`pm clear com.splitaro.app`, host-side)** → adb gate (socat relays emulator :5556) → pytest (rc captured) → allure generate → archive `~/reports-host/runs/<IST-stamp>/` + `latest/` → index → email → appium down → exit pytest rc.
 - Public reports: https://android.iacgenie.com/reports/ (homeserver kokoro tunnel → android-nginx :8080, bind-mount reports-host ro).
-- App stack (`hisaab-db/api/web-1`) needs `restart: unless-stopped` in its compose or a reboot leaves it dark (fixed 2026-12-25, commit eb49af9).
+- App stack (`splitaro-db/api/web-1`) needs `restart: unless-stopped` in its compose or a reboot leaves it dark (fixed 2026-12-25, commit eb49af9).
 
 ## Repo topology (NO mirror sync — dual-push manually)
-- GitHub `manjufkanavi/Hisaab` (origin; homeserver clone pulls from it; homeserver has `gh` authed).
-- Gitea (newvm) `manjufkanavi/hisaab` — push separately: pipe token from OpenBao (`secret/gitea/e2e_dispatch_token`) into homeserver `/tmp/.gtok` (umask 077) + GIT_ASKPASS script; shred after. Do NOT `read -r` before `cat >` (consumes stdin, empty file).
+- GitHub `manjufkanavi/Splitaro` (origin; homeserver clone pulls from it; homeserver has `gh` authed).
+- Gitea (newvm) `manjufkanavi/splitaro` — push separately: pipe token from OpenBao (`secret/gitea/e2e_dispatch_token`) into homeserver `/tmp/.gtok` (umask 077) + GIT_ASKPASS script; shred after. Do NOT `read -r` before `cat >` (consumes stdin, empty file).
 - After any repo change: push GitHub, then Gitea, keep all three (GitHub/Gitea/homeserver clone) aligned.
 
 ## Trigger (since 2026-12-25: Gitea 1.24.7 native schedule)
 - Gitea upgraded 1.23.4 -> **1.24.7-rootless** (deployed compose + Ansible template both bumped; backups in ~/backups/gitea/ before upgrade: pg_dump -Fc + data-dir tar).
 - **Primary trigger: Gitea native `schedule: cron '30 4 * * *'`** (= 10:00 IST; gitea container TZ is UTC). Registered in `action_schedule_spec` table (repo_id=2, workflow daily-e2e.yml). Verified: next_exec = next day 10:00 IST.
-- Actions API now exists on 1.24: GET `/api/v1/repos/manjufkanavi/hisaab/actions/workflows` + POST `.../dispatches` (HTTP 204 = accepted). Dispatch credential: OpenBao `secret/gitea/e2e_dispatch_token`.
+- Actions API now exists on 1.24: GET `/api/v1/repos/manjufkanavi/splitaro/actions/workflows` + POST `.../dispatches` (HTTP 204 = accepted). Dispatch credential: OpenBao `secret/gitea/e2e_dispatch_token`.
 - Workflow = thin trigger: runner (newvm) SSHes into homeserver, runs inline chain (pull->build->appium->pytest->allure->archive->email). `daily_run.sh` (in-repo) is the homeserver-cron equivalent — cron entry COMMENTED OUT on homeserver (fallback only, marked SUPERSEDED-BY-GITEA-SCHEDULE). Don't enable both (double run).
 - Pre-upgrade limitation (for history): 1.23.4 had NO Actions API and NO scheduled-task support — `schedule:` blocks silently ignored; that's why nothing fired until the upgrade.
 - Upgrade pitfalls: DB is POSTGRES (`gitea` db in iacgenie_postgres), NOT the 0-byte sqlite file in data dir; `~/backups/gitea` may be root-owned (chown first); migrate-on-start is automatic, watch `docker logs iacgenie_gitea` for errors; action_run.status 1 = completed/success.
@@ -44,7 +44,7 @@ description: Use for Hisaab daily E2E runs, reports, CI triggers.
   - **TYPING (validated):** bare clear()+send_keys() leaves Flutter fields EMPTY (form validation rejects). Must **click-to-focus first**, then clear, then send_keys, then verify get_attribute('text'). Added `focus_and_type()` helper in ui_steps.py.
   - **ONBOARDING GATE:** fresh install shows onboarding (Skip/Next/Get Started content-desc) BEFORE login. UI login steps must tap through onboarding first (probe pattern: loop tapping Skip/Next until 'Welcome back' content-desc appears).
   - **KEYBOARD/SUBMIT TAPPABILITY — SOLVED (committed `c75e0cf`):** the soft keyboard drops `login_submit` from the tappable tree after typing. Committed fix: `driver.hide_keyboard()` + sleep before locating/clicking submit (in `ui_logged_in`, ui_steps.py). Probe-only alternative that also worked: set emulator IME to `io.appium.settings/.EmptyIME` before the session (fields still accept send_keys after focus-click); emulator IME has since been RESTORED to LatinIME — do not assume EmptyIME is active.
-  - **STATE RESET — host-side only:** `noReset:true` leaks app state. Reset = `sudo docker compose exec -T appium adb shell pm clear com.hisaab.app` placed in **daily_run.sh** (runs on the host, 88ddbb5). Two pytest-fixture attempts FAILED: the runner container has no sudo and no docker socket, so any fixture shelling `sudo docker exec`/`docker compose` is a silent no-op behind try/except. Host-level orchestration (reset, appium lifecycle) belongs in daily_run.sh, never in an in-container pytest fixture.
+  - **STATE RESET — host-side only:** `noReset:true` leaks app state. Reset = `sudo docker compose exec -T appium adb shell pm clear com.splitaro.app` placed in **daily_run.sh** (runs on the host, 88ddbb5). Two pytest-fixture attempts FAILED: the runner container has no sudo and no docker socket, so any fixture shelling `sudo docker exec`/`docker compose` is a silent no-op behind try/except. Host-level orchestration (reset, appium lifecycle) belongs in daily_run.sh, never in an in-container pytest fixture.
   - **ONBOARDING IS CODED:** `_handle_onboarding()` in ui_steps.py taps Skip/Next/Get Started (content-desc match) until 'Welcome back' appears; called at the start of `ui_logged_in`. After `pm clear` every session starts at onboarding — steps must pass through it.
   - **APK install path:** host adb `-s emulator-5554` (NOT safe-install's stale 127.0.0.1:5555). good-apks = rollback store. safe-install.sh --backup needs sudo.
   - Committed (GitHub): afb32c8 (app semantics), 5bf9899 (superseded), aee838f (resource-id + focus_and_type), 0b427d6/e63fede/06b5924 (app_reset fixture attempts — dead ends, superseded by host-side reset), 88ddbb5 (reset in daily_run.sh), 8896877 (_handle_onboarding), c75e0cf (hide_keyboard before submit). HEAD = c75e0cf. A `gitea` remote is configured on the homeserver clone but push FAILS (no Gitea credential there; homeserver can't resolve `newvm`) — Gitea is behind at aee838f; sync from a host that can reach newvm via the OpenBao-token pattern.
@@ -57,7 +57,7 @@ description: Use for Hisaab daily E2E runs, reports, CI triggers.
 - Phase 2 facts still stand: pages/ layer (base_page.py, login_page.py); auth.feature signup/logout XFAIL as **F-6** (they run after the login scenarios so the app is already authenticated — real fix = per-scenario state handling, logout-first or reset between UI scenarios); change-password XPASS is weak evidence (placeholder When/Then steps).
 - The 1 skipped = F-1 post-login-render: app already logged in from an earlier UI scenario, so the witnessed-transition gate correctly skipped. F-1 "appears fixed" — verify stability across repeat runs, then verify-fix-then-untag.
 - **Next:** Phase 5 (pipeline integration: workflow delegates to daily_run.sh, UI_ENABLED toggle, soak at ~20 min budget) or the real quality work: F-1 untag path (needs stable repeat runs), F-6 state fixture, F-7 real per-family scenarios replacing placeholders. Phase 3 family scaffolding: users family (90f8c23) + 9 templated families (5721a35), each an isolated feature/steps/page triple bound in features/test_bdd_suite.py + conftest pytest_plugins — all PLACEHOLDERS tagged `@known_issue @F7`; real work = curated scenarios mirroring the API tier (~45-55 total per plan).
-- **Phase 3 execution (started, in progress):** kanban board `hisaab` holds one task per UI scenario derived from the API tier (79 tasks after filtering negative/internal-only scenarios). Per-task loop: `hermes kanban claim <id> --ttl 3600` → implement (feature + page object + steps) → `pytest -k "<scenario-key>"` on homeserver → commit+push GitHub → `hermes kanban complete <id> --result "..."`. Done so far: change-password (pages/profile_page.py created, d1fbae4, F-1 xfail), login-after-reset (17d29e7, F-2), login-after-revert (a03b103, passes). Suite now ~106 (18 UI); full-suite re-verification pending. Kanban CLI: `claim` takes only task_id + --ttl (no --assignee flag); `show` has no --json — use `list --json` and filter.
+- **Phase 3 execution (started, in progress):** kanban board `splitaro` holds one task per UI scenario derived from the API tier (79 tasks after filtering negative/internal-only scenarios). Per-task loop: `hermes kanban claim <id> --ttl 3600` → implement (feature + page object + steps) → `pytest -k "<scenario-key>"` on homeserver → commit+push GitHub → `hermes kanban complete <id> --result "..."`. Done so far: change-password (pages/profile_page.py created, d1fbae4, F-1 xfail), login-after-reset (17d29e7, F-2), login-after-revert (a03b103, passes). Suite now ~106 (18 UI); full-suite re-verification pending. Kanban CLI: `claim` takes only task_id + --ttl (no --assignee flag); `show` has no --json — use `list --json` and filter.
 - Emulator state: IME = LatinIME, app data cleared, logged-out at onboarding. Appium container left running (profile ui).
 - Conftest still carries the dead `app_reset_before_session` fixture (silent no-op in-container) — remove when touching conftest; the real reset lives in daily_run.sh.
 - Gitea remote on the homeserver clone push FAILS (no credential; homeserver can't resolve newvm) — Gitea behind at aee838f; sync from a host that can reach newvm via the OpenBao-token pattern.
@@ -69,8 +69,8 @@ description: Use for Hisaab daily E2E runs, reports, CI triggers.
 
 ## Email reporting
 - `report_email.py --results-dir <ABSOLUTE path>` — default is CWD-relative `reports/allure-results`, breaks when run from automation/e2e/.
-- Cred resolution: OpenBao HTTP (loopback-only on newvm, unreachable from homeserver) → env `SMTP2GO_API_KEY`. Homeserver cron gets it from `~/.config/hisaab-e2e.env` (chmod 600, exported from OpenBao secret/smtp2go). Recipient manjufkanavi@gmail.com, sender noreply@iacgenie.com.
-- **2026-12-25: stored SMTP2GO API key DISABLED by provider ("suspicious activity", ENDPOINT_PERMISSION_DENIED)** — user must regenerate; then update OpenBao secret/smtp2go AND homeserver ~/.config/hisaab-e2e.env.
+- Cred resolution: OpenBao HTTP (loopback-only on newvm, unreachable from homeserver) → env `SMTP2GO_API_KEY`. Homeserver cron gets it from `~/.config/splitaro-e2e.env` (chmod 600, exported from OpenBao secret/smtp2go). Recipient manjufkanavi@gmail.com, sender noreply@iacgenie.com.
+- **2026-12-25: stored SMTP2GO API key DISABLED by provider ("suspicious activity", ENDPOINT_PERMISSION_DENIED)** — user must regenerate; then update OpenBao secret/smtp2go AND homeserver ~/.config/splitaro-e2e.env.
 
 ## Pitfalls
 - Redactor clobbers `token=None`/`pw=None` style signatures in written files — use neutral param names, grep '\*\*\*' before shipping scripts.
@@ -83,6 +83,6 @@ description: Use for Hisaab daily E2E runs, reports, CI triggers.
 - Never redefine an existing Gherkin step text in a new step module (e.g. `@given("the login screen is displayed")` present in BOTH ui_steps.py and ui_auth_steps.py) — pytest-bdd step resolution across plugins is registration-order dependent and silently shadows the original; import/reuse the step or give the new one distinct wording. Bulk-generated per-family step modules are the worst offender: every generated file re-declares the same shared Given/fixture boilerplate — generate shared steps ONCE and have family modules import them.
 - Appium Python WebElement has no `.bounds` attribute — use `.location` + `.size`.
 - When driving long multi-step ssh investigations, vary the command each round; repeating an identical failing call wastes the whole budget.
-- To check whether a long suite run is progressing vs stuck: `sudo docker logs $(sudo docker ps -q --filter ancestor=hisaab-e2e-runner | head -1) | tail -1` — pytest prints dot/x progress; a moving percentage after several minutes means healthy, not hung (UI scenarios make the run ~20 min).
+- To check whether a long suite run is progressing vs stuck: `sudo docker logs $(sudo docker ps -q --filter ancestor=splitaro-e2e-runner | head -1) | tail -1` — pytest prints dot/x progress; a moving percentage after several minutes means healthy, not hung (UI scenarios make the run ~20 min).
 - For remote file edits, write the patch script locally then scp + execute it — inline ssh heredocs break on nested quotes/regex and oversized or deeply nested heredoc payloads get blocked by the command guard outright.
 - "Complete phase/epic N" means implementing REAL scenarios with business assertions — never bulk-generate navigation-only placeholder templates tagged xfail and call it done. Placeholders inflate scenario counts without adding coverage, and the user audits the Allure report and catches it. Before declaring any phase complete, read the actual step implementations and verify each scenario asserts something meaningful — a green suite and a test count are not evidence of coverage. When scope is ambiguous (MVP scaffold vs full rollout), state the interpretation explicitly before generating dozens of artifacts.

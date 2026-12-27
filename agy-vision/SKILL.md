@@ -72,6 +72,10 @@ agy -p "Describe the visual hierarchy and color scheme of this dashboard mockup:
 agy -p "This is a photo of a circuit board. Identify any damaged components, cold solder joints, or burned areas: @./board.jpg"
 ```
 
+## Batch UI Audits & Verdict Gates
+
+For multi-screen visual QA (full-app audit matrices, before/after regression gates), drive agy in resumable parallel batches — rubric template, driver pattern, and the PASS/FAIL verdict-gate contract live in `references/batch-ui-audit.md`. Key rules: cap parallelism ~3 (a detailed-rubric run costs 2–3 min each), skip screens whose output file already exists (campaigns get killed — resumption is mandatory), inject a per-screen CONTEXT line (theme/data-state/width) into the rubric, and for regression gates demand a strict final line `VERDICT: PASS|FAIL` so the pipeline can branch mechanically. Check the serving model's modalities before routing image work anywhere (`/v1/models` reports `vision`/`input_modalities`); when the chat model is text-only, agy IS the vision backend.
+
 ## Integration
 - Used alongside `antigravity-cli` skill for general text tasks
 - Works with `vision_analyze` tool as alternative backend (this skill uses CLI instead)

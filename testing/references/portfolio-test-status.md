@@ -8,7 +8,7 @@ Only covering active/not-planning projects.
 | Project | Workspace Path | Type | Notes |
 |---------|---------------|------|-------|
 | FlutterScan | `~/workspace/git_workspace/FlutterScan` | Python (setup.py) | Zero test files. Has `flutter_metadata/` subpackage. |
-| Hisaab | `~/.hermes/git_clone_dir/Hisaab` | Python (FastAPI) + Flutter | 232 pytest test files in `testcases/`. E2E tests need backend API running. |
+| Splitaro | `~/.hermes/git_clone_dir/Splitaro` | Python (FastAPI) + Flutter | 232 pytest test files in `testcases/`. E2E tests need backend API running. |
 | LightSerp | `~/workspace/git_workspace/LightSerp` | Node.js/TypeScript | 6 chained npm sub-tests. No Python tests. TypeScript only. |
 | iacgenie | `~/workspace/git_workspace/iacgenie` | Python + Node.js | `tests/` directory with pytest config. Dual-stack project. |
 | vulndb | `~/.hermes/git_clone_dir/vulndb` | Python (Poetry) | `pyproject.toml`. 10 collection errors — `ModuleNotFoundError: No module named 'vulnai'`. Tests import from a `vulnai` package that isn't installed or in PYTHONPATH. Up from 4 errors (was `qdrant_client`/`fastmcp`). |
@@ -26,7 +26,7 @@ Only covering active/not-planning projects.
 
 These projects need specific services/dependencies running in the cron environment to pass:
 
-- **Hisaab**: Backend server (FastAPI) reachable on localhost. Also: `pytest-timeout` must be installed if `--timeout` flag is used.
+- **Splitaro**: Backend server (FastAPI) reachable on localhost. Also: `pytest-timeout` must be installed if `--timeout` flag is used.
 - **LightSerp**: SearXNG on port 8070 (search tests), LightPanda binary (scrape tests). Note: npm sub-tests are chained with `&&` — first failure blocks all subsequent sub-tests.
 - **vulndb**: `vulnai` package installable via `pip install -e .` or add source dir to PYTHONPATH
 - **iacgenie**: API server running on localhost:8000; `pytest-timeout` must be installed if `--timeout` flag is used.
@@ -37,8 +37,8 @@ These projects need specific services/dependencies running in the cron environme
 |-------|----------|-------|
 | iacgenie nested test dirs | iacgenie | Tests found at `tests/`, `tests/tests/`, `tests/tests/tests/` — pytest discovers recursively, causing tripling. Add `-x` or scope to top-level. |
 | iacgenie missing `nsqd` fixture | iacgenie | `test_health.py` references `nsqd` fixture not defined in conftest — 3 ERROR results. |
-| Hisaab `--timeout` flag | Hisaab | `pytest-timeout` not installed; `--timeout=10` causes collection failure. Remove flag or install package. |
-| Hisaab legacy port | Hisaab | Tests target `localhost:5173` (Vite dev server port) rather than `localhost:8000` (FastAPI). |
+| Splitaro `--timeout` flag | Splitaro | `pytest-timeout` not installed; `--timeout=10` causes collection failure. Remove flag or install package. |
+| Splitaro legacy port | Splitaro | Tests target `localhost:5173` (Vite dev server port) rather than `localhost:8000` (FastAPI). |
 | ASTral package vs crate name | ASTral | Cargo package `astral-mcp-server` → crate name `astral_mcp_server`. Tests must use `crate::` or `astral_mcp_server::` (underscore, not hyphen). |
 
 ## Nightly Test Command Reference
@@ -56,7 +56,7 @@ cd <path> && cargo test 2>&1 | tee ~/.hermes/shared/test_results/<project>.txt; 
 
 ## Most Recent Run (2026-07-30)
 
-- **Hisaab:** 152 FAILED, 15 SKIPPED, 66 ERROR — backend not running (ECONNREFUSED on port 8000/5173). 232 total tests collected.
+- **Splitaro:** 152 FAILED, 15 SKIPPED, 66 ERROR — backend not running (ECONNREFUSED on port 8000/5173). 232 total tests collected.
 - **iacgenie:** TIMEOUT — pytest hangs during collection (120s limit). Need to debug slow import.
 - **vulndb:** 10 COLLECTION ERRORS — `ModuleNotFoundError: No module named 'vulnai'`
 - **ASTral (astral-core):** 24 passed, 8 failed — failures in `ir_adapter_tests`. MCP server won't compile.

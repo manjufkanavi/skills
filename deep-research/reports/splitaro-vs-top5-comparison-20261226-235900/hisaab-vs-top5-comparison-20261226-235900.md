@@ -1,18 +1,18 @@
 ---
-topic: Hisaab vs. Top 5 Bill-Splitting Apps — Head-to-Head Comparison, Gaps & Standout Strengths
+topic: Splitaro vs. Top 5 Bill-Splitting Apps — Head-to-Head Comparison, Gaps & Standout Strengths
 date: 2026-12-26
-sources: Hisaab repo + 130 fetched web pages
+sources: Splitaro repo + 130 fetched web pages
 ---
 
-# Hisaab vs. Top 5 Bill-Splitting Apps (Dec 2026): Complete Head-to-Head Comparison
+# Splitaro vs. Top 5 Bill-Splitting Apps (Dec 2026): Complete Head-to-Head Comparison
 
-**Checked:** December 26, 2026 (`2026-12-26`) | **Compared:** **Hisaab** *(Android · Web · iOS · FastAPI)* vs. **Splitwise · Tricount · Splid · Settle Up · Splitser**
+**Checked:** December 26, 2026 (`2026-12-26`) | **Compared:** **Splitaro** *(Android · Web · iOS · FastAPI)* vs. **Splitwise · Tricount · Splid · Settle Up · Splitser**
 
 ---
 
-## Executive Scorecard: How Hisaab Stacks Up Today
+## Executive Scorecard: How Splitaro Stacks Up Today
 
-| Dimension | Hisaab Score | vs. Top 5 Verdict |
+| Dimension | Splitaro Score | vs. Top 5 Verdict |
 |---|---|---|
 | **Pricing & Freedom from Paywalls** | **10 / 10** | **Beats all 5** — 100% free, zero ads, zero daily expense limits, no bank cross-sell (vs. Splitwise 4/day cap, Settle Up/Splitser ads, Tricount bunq push, Splid group lock) |
 | **Core Math & Debt Simplification** | **8.5 / 10** | **On par with Splitwise & Splitser** — Equal, Exact, %, Shares, multi-payer, cross-group 1:1 balances, and server-side `simplify-debts` (only Settle Up's default weights & incomes go further) |
@@ -24,9 +24,9 @@ sources: Hisaab repo + 130 fetched web pages
 
 ---
 
-## 1. Master 6-Way Feature Matrix: Hisaab vs. Top 5 Apps
+## 1. Master 6-Way Feature Matrix: Splitaro vs. Top 5 Apps
 
-| Feature / Capability | **Hisaab** *(Your App)* | **Splitwise** | **Tricount** *(bunq)* | **Splid** | **Settle Up** | **Splitser** |
+| Feature / Capability | **Splitaro** *(Your App)* | **Splitwise** | **Tricount** *(bunq)* | **Splid** | **Settle Up** | **Splitser** |
 |---|---|---|---|---|---|---|
 | **Store Reach / Maturity** | Pre-release *(self-hosted)* | 10M+ Play · 4.0★ | 10M+ Play · 4.9★ iOS | 1M+ (3.6M+) · 4.9★ | 1M+ Play · 4.8★ iOS | 1M+ Play · 5M+ users |
 | **Android App** | ✅ Live (Flutter + Drift) | ✅ Native | ✅ Native | ✅ Native | ✅ Native | ✅ Native |
@@ -56,41 +56,41 @@ sources: Hisaab repo + 130 fetched web pages
 
 ---
 
-## 2. How Hisaab Does 1-on-1 Against Each of the 5 Apps
+## 2. How Splitaro Does 1-on-1 Against Each of the 5 Apps
 
-### Hisaab vs. Splitwise (`10M+` Play · Market Leader)
-- **Where Hisaab Wins:** No 4-expenses/day cap, zero ads, **free** receipt OCR, **free** ECB multi-currency conversion, **free** spending analytics charts, PDF export + JSON backup, native P2P **UPI Intent** (not locked to Paytm), and self-hosted data ownership.
+### Splitaro vs. Splitwise (`10M+` Play · Market Leader)
+- **Where Splitaro Wins:** No 4-expenses/day cap, zero ads, **free** receipt OCR, **free** ECB multi-currency conversion, **free** spending analytics charts, PDF export + JSON backup, native P2P **UPI Intent** (not locked to Paytm), and self-hosted data ownership.
 - **Where Splitwise Wins:** Massive network effect (friends already have accounts), **iOS app in production**, **full Web parity**, **recurring bills on free**, **itemized receipt splitting** (Pro / US-UK free), **edit history & deleted-bill restore**, and US card import.
 
-### Hisaab vs. Tricount (`10M+` Play · `20M–24M+` Users)
-- **Where Hisaab Wins:** **Live Web app** (Tricount killed its web app in Jan 2024), **full CSV + PDF export + JSON backup** (Tricount removed exports in v8.0), **interactive spending analytics**, **cross-group 1:1 friend balances** (not siloed per group), **member roles**, and **no neobank cross-selling or unencrypted bank-owned profiling**.
+### Splitaro vs. Tricount (`10M+` Play · `20M–24M+` Users)
+- **Where Splitaro Wins:** **Live Web app** (Tricount killed its web app in Jan 2024), **full CSV + PDF export + JSON backup** (Tricount removed exports in v8.0), **interactive spending analytics**, **cross-group 1:1 friend balances** (not siloed per group), **member roles**, and **no neobank cross-selling or unencrypted bank-owned profiling**.
 - **Where Tricount Wins:** Zero-friction onboarding (start without sign-up), **production iOS + Play Store distribution** (`4.9★` iOS), up to 50-person groups proven at scale, and European bunq/SEPA payment links.
 
-### Hisaab vs. Splid (`1M+` / `3.6M+` Tracked · `4.89★`)
-- **Where Hisaab Wins:** **Live Web app**, **free ML Kit receipt OCR + photo attachments** (Splid has none), **spending analytics**, **cross-group friend ledger**, **unlimited groups for free** (Splid gates extra groups & Excel behind IAP), **UPI deep links**, and **multi-device account sync + import/backup**.
+### Splitaro vs. Splid (`1M+` / `3.6M+` Tracked · `4.89★`)
+- **Where Splitaro Wins:** **Live Web app**, **free ML Kit receipt OCR + photo attachments** (Splid has none), **spending analytics**, **cross-group friend ledger**, **unlimited groups for free** (Splid gates extra groups & Excel behind IAP), **UPI deep links**, and **multi-device account sync + import/backup**.
 - **Where Splid Wins:** **Zero-signup / instant local usage** (share a group code with zero email/password), **production iOS app**, and rock-solid offline polish (`4.9★` across both stores).
 
-### Hisaab vs. Settle Up (`1M+` Play · `4.8★` iOS)
-- **Where Hisaab Wins:** **Zero ads** (Settle Up shows ads every ~3 expenses), **free receipt OCR** (Settle Up charges Premium just for photos), **free spending analytics**, **cross-group personal balances**, **UPI support**, and **JSON backup + 4-source importer**.
+### Splitaro vs. Settle Up (`1M+` Play · `4.8★` iOS)
+- **Where Splitaro Wins:** **Zero ads** (Settle Up shows ads every ~3 expenses), **free receipt OCR** (Settle Up charges Premium just for photos), **free spending analytics**, **cross-group personal balances**, **UPI support**, and **JSON backup + 4-source importer**.
 - **Where Settle Up Wins:** **Full Web + iOS + Windows/Mac parity**, **read-only guest browser/QR links** (no app install needed to view), **default member weights** (e.g. couples = `2×`), **incomes**, **recurring/future expenses**, and **automated debt reminders**.
 
-### Hisaab vs. Splitser / WieBetaaltWat (`1M+` Play · `5M+` Users)
-- **Where Hisaab Wins:** **Zero ads & zero payment fees** (Splitser charges `€0.35` per in-app payment + bank link), **free ML Kit receipt OCR** (Splitser gates OCR behind Pro/regional), **cross-group friend balances**, **UPI integration**, and **self-hostable open architecture**.
+### Splitaro vs. Splitser / WieBetaaltWat (`1M+` Play · `5M+` Users)
+- **Where Splitaro Wins:** **Zero ads & zero payment fees** (Splitser charges `€0.35` per in-app payment + bank link), **free ML Kit receipt OCR** (Splitser gates OCR behind Pro/regional), **cross-group friend balances**, **UPI integration**, and **self-hostable open architecture**.
 - **Where Splitser Wins:** **Polished PWA web parity** (search/filters/exports all work in browser), **built-in amount calculator**, **recurring bills + upcoming reminders**, **incomes/transfers**, **150-member lists**, and **instant iDEAL/Wero/Bancontact bank payback** in Benelux.
 
 ---
 
-## 3. How Hisaab Stands Out (Genuine Competitive Moats)
+## 3. How Splitaro Stands Out (Genuine Competitive Moats)
 
-1. **Zero-Paywall "Pro Features Included Free" Bundle:** Every high-margin feature that Splitwise and Settle Up paywall—**unlimited daily expenses, ML Kit receipt OCR, live ECB multi-currency conversion, spending analytics charts, debt simplification, and PDF/CSV export**—is free in Hisaab.
+1. **Zero-Paywall "Pro Features Included Free" Bundle:** Every high-margin feature that Splitwise and Settle Up paywall—**unlimited daily expenses, ML Kit receipt OCR, live ECB multi-currency conversion, spending analytics charts, debt simplification, and PDF/CSV export**—is free in Splitaro.
 2. **India-First Native UPI Rail (Without Payment-Gateway Fees):** Direct peer-to-peer `upi://pay` deep links (`ADR-5`) + saved VPA preferences (`/api/upi/ids`) solve India's #1 settlement workflow without taking a cut or faking gateway verification.
 3. **Sovereign Privacy + Escape Hatch (4-Source Importer + Full Export/Backup):** Built-in **Splitwise CSV, Tricount JSON, Settle Up, and Generic CSV importers** make switching effortless, while real JSON backup/restore + PostgreSQL/Drift self-hosting avoid the bank lock-in (Tricount/bunq) and subscription trap (Splitwise) driving users away in 2026.
-4. **Cross-Group Ledger + Rich Visual Analytics:** Unlike Tricount, Splid, Settle Up, and Splitser—which isolate balances inside each group—Hisaab computes both **per-group** and **cross-group friend net balances**, paired with interactive category pies and monthly trends.
+4. **Cross-Group Ledger + Rich Visual Analytics:** Unlike Tricount, Splid, Settle Up, and Splitser—which isolate balances inside each group—Splitaro computes both **per-group** and **cross-group friend net balances**, paired with interactive category pies and monthly trends.
 5. **Multi-Theme & Multi-Language Foundation:** 7 themes (Light, Dark, Cyberpunk, Midnight Aurora, Sunset Warmth, Ocean Depths, Forest Serenity) and 4 languages (EN, HI, ES, FR) out-of-the-box on Android.
 
 ---
 
-## 4. What Features & Fixes Are Still Missing in Hisaab
+## 4. What Features & Fixes Are Still Missing in Splitaro
 
 ### A. Feature Gaps vs. Top 5 Apps
 1. **Itemized Dish-Level Receipt Splitting + Proportional Tax/Tip/GST:** `receipt_parser.dart` already extracts line items, but `SplitType` (`EQUAL/EXACT/PERCENT/SHARES`) lacks an item-assignment UI and proportional tax/tip math.
@@ -101,10 +101,10 @@ sources: Hisaab repo + 130 fetched web pages
 6. **Incomes / Refunds / Group Kitty Pool & Member Weights:** Cannot record advance pooled funds or couple `2×` default weights.
 
 ### B. Platform Parity Gaps (Web & iOS vs. Android)
-- **iOS (`ios/Hisaab/Sources`):** 11K-line SwiftUI codebase is still unshipped—center Add tab in `HisaabApp.swift:134` is a `Color.clear` placeholder, no `GoogleService-Info.plist`, no receipt OCR scanner, no UPI/Apple Pay settlement flow, and no export/backup.
+- **iOS (`ios/Splitaro/Sources`):** 11K-line SwiftUI codebase is still unshipped—center Add tab in `SplitaroApp.swift:134` is a `Color.clear` placeholder, no `GoogleService-Info.plist`, no receipt OCR scanner, no UPI/Apple Pay settlement flow, and no export/backup.
 - **Web (`web/src`):** Missing **Search & Sort**, **Receipt OCR**, **Analytics page**, **i18n (EN/HI/ES/FR)**, **JSON backup/restore**, **global CSV export** (only `GroupExport.tsx` print-to-PDF exists), and 3 of 7 themes.
 
-### C. Engineering, Trust & Launch Blockers (from Hisaab Audits)
+### C. Engineering, Trust & Launch Blockers (from Splitaro Audits)
 - **Trust bugs:** Dummy 6-digit OTP on profile email/phone edit (`profile_screen.dart:309`); raw `Text('Error: $e')` rendered in UI; `Settle Up` button routes to `/people` instead of a simplified-debt Settle Hub; Google Sign-In / Phone Auth / FCM push / email reminders blocked until Firebase credentials (`google-services.json`, `GoogleService-Info.plist`) are provisioned.
 - **Accessibility & Theming debt:** `0` `Semantics` labels across 95 Dart files; light-mode primary accent (`#00B386` = `2.69:1`) and category icons fail WCAG contrast; `940` hardcoded `Color(0x…)` literals prevent 5 of 7 themes from recoloring consistently; `Outfit`/`PlusJakartaSans` lack Devanagari glyphs for Hindi.
-- **Go-Live pending:** Public Cloudflare DNS CNAMEs (`api.iacgenie.com`, `hisaab.iacgenie.com`), release keystore signing, Play In-App Review (`settings_screen.dart:722`), and Play Store / App Store publishing.
+- **Go-Live pending:** Public Cloudflare DNS CNAMEs (`api.iacgenie.com`, `splitaro.iacgenie.com`), release keystore signing, Play In-App Review (`settings_screen.dart:722`), and Play Store / App Store publishing.

@@ -201,7 +201,7 @@ Monitor service logs, audit log, token TTLs, and lease counts.
 |--------|-------|
 | VM `.env` | `~/docker/iacgenie/.env` — primary, ALL service credentials |
 | `.bash_profile` | Exported env vars on VM |
-| Local `.env` | Per-project (LightSerp, iacgenie, terraform, Hisaab) |
+| Local `.env` | Per-project (LightSerp, iacgenie, terraform, Splitaro) |
 | GitHub | `gh secret list` per repo (org, repo, environment levels) |
 
 Run `scripts/openbao-secret-scan.py --env-path <path>` to scan and output a

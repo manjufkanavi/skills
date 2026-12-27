@@ -297,7 +297,7 @@ passed = collected - failed - skipped - errors
 Only if all four numbers appear in the output. If `passed` is shown explicitly, use it.
 If `collected` isn't in the output, you can approximate: `passed ≈ sum(passed shown)`.
 
-**Example:** Hisaab 2026-07-28
+**Example:** Splitaro 2026-07-28
 ```
 pytest output: "collected 232 items" ... "152 failed, 15 skipped, 66 errors in 13.15s"
 calculation:   passed = 232 - 152 - 15 - 66 = 14 passed

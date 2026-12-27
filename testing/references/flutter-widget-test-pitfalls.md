@@ -131,7 +131,7 @@ text assertion reports "Found 0 widgets" because the tree never built. Fix is
 one line at the pump site:
 
 ```dart
-await tester.pumpWidget(const ProviderScope(child: HisaabApp()));
+await tester.pumpWidget(const ProviderScope(child: SplitaroApp()));
 await tester.pump(const Duration(milliseconds: 100)); // let splash/first frame render
 ```
 

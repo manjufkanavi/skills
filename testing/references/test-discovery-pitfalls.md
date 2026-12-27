@@ -140,7 +140,7 @@ echo "Total failed: $failed"
 exit $failed
 ```
 
-## pytest --timeout Flag Without pytest-timeout (Hisaab, iacgenie)
+## pytest --timeout Flag Without pytest-timeout (Splitaro, iacgenie)
 
 ### Symptom
 
