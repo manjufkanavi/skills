@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What Is Still Missing? Deep Gap Analysis for Hisaab & the Bill-Splitting Market (Dec 2026)</title>
+<title>What Is Still Missing? Deep Gap Analysis for Splitaro & the Bill-Splitting Market (Dec 2026)</title>
 <style>
   :root {
     --bg: #0d1117;
@@ -82,31 +82,31 @@
 </head>
 <body>
 <main>
-<h1>What Is Still Missing? Deep Gap Analysis for Hisaab &amp; the Bill-Splitting Market (Dec 2026)</h1>
-<p><strong>Checked:</strong> December 26, 2026 (<code>2026-12-26</code>) | <strong>Scope:</strong> (1) Source-code-grounded gap audit of <strong>Hisaab</strong> (<code>~/.hermes/git_clone_dir/Hisaab</code>) across Android, Web, iOS, and API; (2) Market-wide unmet user pain points across the Top 5 apps (Splitwise, Tricount, Splid, Settle Up, Splitser) | <strong>Evidence Base:</strong> 39 TinyFish-fetched web sources (Reddit, UX case studies, 2026 app reviews, fintech analyses) + direct inspection of Hisaab source code and docs</p>
+<h1>What Is Still Missing? Deep Gap Analysis for Splitaro &amp; the Bill-Splitting Market (Dec 2026)</h1>
+<p><strong>Checked:</strong> December 26, 2026 (<code>2026-12-26</code>) | <strong>Scope:</strong> (1) Source-code-grounded gap audit of <strong>Splitaro</strong> (<code>~/.hermes/git_clone_dir/Splitaro</code>) across Android, Web, iOS, and API; (2) Market-wide unmet user pain points across the Top 5 apps (Splitwise, Tricount, Splid, Settle Up, Splitser) | <strong>Evidence Base:</strong> 39 TinyFish-fetched web sources (Reddit, UX case studies, 2026 app reviews, fintech analyses) + direct inspection of Splitaro source code and docs</p>
 <hr />
 <h2>Executive Summary</h2>
 <p>Evaluating what is "still missing" requires looking at two layers side-by-side:</p>
 <ol>
-<li><strong>Inside Hisaab (Android / Web / iOS / FastAPI):</strong> Hisaab has evolved from an offline-only prototype into a working online-first platform (<code>kOfflineMode = false</code>, FastAPI + PostgreSQL, JWT auth, server-side balance &amp; debt-simplification math, Flutter mobile with ML Kit receipt OCR, Splitwise/Tricount/CSV import, CSV/PDF export, EN/HI/ES/FR i18n, and <code>upi://pay</code> deep links). However, <strong>significant gaps remain</strong> across three fronts:</li>
+<li><strong>Inside Splitaro (Android / Web / iOS / FastAPI):</strong> Splitaro has evolved from an offline-only prototype into a working online-first platform (<code>kOfflineMode = false</code>, FastAPI + PostgreSQL, JWT auth, server-side balance &amp; debt-simplification math, Flutter mobile with ML Kit receipt OCR, Splitwise/Tricount/CSV import, CSV/PDF export, EN/HI/ES/FR i18n, and <code>upi://pay</code> deep links). However, <strong>significant gaps remain</strong> across three fronts:</li>
 <li><strong>Feature parity vs. the Top 5:</strong> No itemized dish-level bill splitting (with proportional tax/tip/GST), no recurring/scheduled bills, no zero-signup guest web links, no audit trail/edit history or two-party settlement confirmation, no built-in amount calculator or live split-remainder helper, no member weights/default splits, and no income/refund ("group kitty") transaction type.</li>
-<li><strong>Platform parity &amp; completeness:</strong> <strong>iOS</strong> (<code>ios/Hisaab/Sources</code>, 11K lines SwiftUI) is unshipped/UI-stage with missing OCR/UPI/export and a placeholder Add tab; <strong>Web</strong> (<code>web/src</code>, 21 pages) lacks receipt scanning, search/sort, analytics, i18n, backup/restore, and global CSV export; <strong>Android</strong> still has credential-gated Firebase gaps (Google Sign-In, Phone Auth, FCM push), a dummy 6-digit OTP on profile edits, and 940 hardcoded color literals + 0 <code>Semantics</code> accessibility labels.</li>
+<li><strong>Platform parity &amp; completeness:</strong> <strong>iOS</strong> (<code>ios/Splitaro/Sources</code>, 11K lines SwiftUI) is unshipped/UI-stage with missing OCR/UPI/export and a placeholder Add tab; <strong>Web</strong> (<code>web/src</code>, 21 pages) lacks receipt scanning, search/sort, analytics, i18n, backup/restore, and global CSV export; <strong>Android</strong> still has credential-gated Firebase gaps (Google Sign-In, Phone Auth, FCM push), a dummy 6-digit OTP on profile edits, and 940 hardcoded color literals + 0 <code>Semantics</code> accessibility labels.</li>
 <li>
-<p><strong>Production readiness:</strong> Public Cloudflare DNS CNAMEs (<code>api.iacgenie.com</code>, <code>hisaab.iacgenie.com</code>), release signing, and Play Store / App Store publishing remain unfinished.</p>
+<p><strong>Production readiness:</strong> Public Cloudflare DNS CNAMEs (<code>api.iacgenie.com</code>, <code>splitaro.iacgenie.com</code>), release signing, and Play Store / App Store publishing remain unfinished.</p>
 </li>
 <li>
 <p><strong>Across the Top 5 Market Leaders (White-Space Opportunity):</strong> Even the 10M+ download incumbents leave six clear user frustrations unresolved in late 2026—<strong>silent group edits without audit logs</strong>, <strong>budget-app double-counting</strong> (paying for a group breaks personal budgets), <strong>paywalled or platform-locked itemized receipt splitting</strong>, <strong>privacy/ad/paywall friction</strong> (Splitwise's 4/day cap, Tricount's unencrypted data + bunq bank push + dropped web/exports, Settle Up/Splitser ads), <strong>fragmented payment rails</strong>, and <strong>contextual splits</strong> (mid-trip joiners, date-pro-rated stays, natural-language entry).</p>
 </li>
 </ol>
 <hr />
-<h2>Part 1 — What Is Still Missing in Hisaab (Source-Code-Grounded)</h2>
+<h2>Part 1 — What Is Still Missing in Splitaro (Source-Code-Grounded)</h2>
 <h3>1.1 Product &amp; Splitting Features Missing vs. Top 5 Leaders</h3>
 <table>
 <thead>
 <tr>
 <th>Capability</th>
 <th>Top 5 Market Benchmark</th>
-<th>Current State in Hisaab <em>(Verified in Source)</em></th>
+<th>Current State in Splitaro <em>(Verified in Source)</em></th>
 <th>Gap Severity</th>
 </tr>
 </thead>
@@ -138,7 +138,7 @@
 <tr>
 <td><strong>Built-in Calculator &amp; Split Remainder Helper</strong></td>
 <td>Splitser, Tricount (<code>120+80</code> inline), Envelopes patterns</td>
-<td>System numeric keyboard only (<code>HISAAB_UX_AUDIT_AND_REDESIGN.md</code>); no inline expression bar and no <code>"₹X left to split"</code> auto-balance helper</td>
+<td>System numeric keyboard only (<code>SPLITARO_UX_AUDIT_AND_REDESIGN.md</code>); no inline expression bar and no <code>"₹X left to split"</code> auto-balance helper</td>
 <td><strong>Medium</strong></td>
 </tr>
 <tr>
@@ -174,7 +174,7 @@
 <th>Area</th>
 <th>Android (<code>mobile/lib</code>, 41.7K ln Dart)</th>
 <th>Web (<code>web/src</code>, 6.8K ln TSX)</th>
-<th>iOS (<code>ios/Hisaab/Sources</code>, 11K ln SwiftUI)</th>
+<th>iOS (<code>ios/Splitaro/Sources</code>, 11K ln SwiftUI)</th>
 </tr>
 </thead>
 <tbody>
@@ -188,7 +188,7 @@
 <td><strong>Add Expense Entry</strong></td>
 <td>Full form + ML Kit OCR scanner</td>
 <td>Form (<code>AddExpense.tsx</code>), <strong>no OCR scan</strong></td>
-<td><code>AddExpenseScreen.swift</code>, <strong>no OCR</strong>, <code>HisaabApp.swift:134</code> center tab is a <code>Color.clear</code> placeholder</td>
+<td><code>AddExpenseScreen.swift</code>, <strong>no OCR</strong>, <code>SplitaroApp.swift:134</code> center tab is a <code>Color.clear</code> placeholder</td>
 </tr>
 <tr>
 <td><strong>Search &amp; Sort</strong></td>
@@ -222,8 +222,8 @@
 </tr>
 </tbody>
 </table>
-<h3>1.3 Engineering, Trust, Accessibility &amp; Release Blockers in Hisaab</h3>
-<p>From <code>HISAAB_UX_AUDIT_AND_REDESIGN.md</code>, <code>FINAL-STATUS.md</code>, <code>e2e-ui-tier-plan.md</code>, and <code>features_to_implement.txt</code>:</p>
+<h3>1.3 Engineering, Trust, Accessibility &amp; Release Blockers in Splitaro</h3>
+<p>From <code>SPLITARO_UX_AUDIT_AND_REDESIGN.md</code>, <code>FINAL-STATUS.md</code>, <code>e2e-ui-tier-plan.md</code>, and <code>features_to_implement.txt</code>:</p>
 <ol>
 <li><strong>Firebase &amp; Auth Gaps (<code>ADR-4</code> / <code>P3.9</code>):</strong> No <code>google-services.json</code>, <code>GoogleService-Info.plist</code>, or <code>firebase_options.dart</code>. Consequently, <strong>Google Sign-In</strong>, <strong>Phone Auth</strong> (<code>phone_auth_screen.dart</code> is a 16-line <code>"Coming soon"</code> stub), <strong>FCM remote push notifications</strong>, and <strong>real reminder emails</strong> (currently dev-stubbed) are non-functional.</li>
 <li><strong>Trust-Breaking Artifacts:</strong></li>
@@ -236,7 +236,7 @@
 <li><strong>940 hardcoded <code>Color(0x…)</code> literals</strong> across 29 files prevent 5 of the 7 themes from actually recoloring screens; <code>Outfit</code>/<code>PlusJakartaSans</code> lack Devanagari glyphs, causing mixed-font rendering in Hindi.</li>
 <li><code>elasticOut</code> bounce + count-up from <code>₹0</code> on every Home visit; <code>SizedBox.shrink()</code> loaders cause layout jumps.</li>
 <li><strong>Release &amp; Distribution Pending (<code>features_to_implement.txt</code> &amp; <code>FINAL-STATUS.md</code>):</strong></li>
-<li>Public Cloudflare DNS CNAMEs (<code>api.iacgenie.com</code>, <code>hisaab.iacgenie.com</code>) not yet created.</li>
+<li>Public Cloudflare DNS CNAMEs (<code>api.iacgenie.com</code>, <code>splitaro.iacgenie.com</code>) not yet created.</li>
 <li>No Play Store release keystore, store listing, Play In-App Review integration (<code>settings_screen.dart:722</code>), or App Store / TestFlight pipeline.</li>
 <li>3 open E2E <code>@known_issue</code> gaps (<code>F-1</code> post-login ErrorWidget check, <code>F-4</code> binary attachment API 500, <code>F-2</code>/<code>F-3</code> auth/reset edge cases).</li>
 </ol>
@@ -263,7 +263,7 @@
 <li><em>User pain:</em> In-app payments are siloed (Venmo in US, iDEAL/Bancontact in Benelux, UPI in India). And entering expenses still requires 6–8 form taps instead of typing or speaking <code>"Paid 1200 for cab, split with Amit and Priya"</code>.</li>
 </ol>
 <hr />
-<h2>Part 3 — Prioritized Roadmap Recommendation for Hisaab</h2>
+<h2>Part 3 — Prioritized Roadmap Recommendation for Splitaro</h2>
 <table>
 <thead>
 <tr>
@@ -276,7 +276,7 @@
 <tr>
 <td><strong>P0 (Trust &amp; Store Readiness)</strong></td>
 <td>Fix dummy OTP (<code>profile_screen.dart</code>), ban <code>Error: $e</code>, wire real Firebase config (<code>google-services.json</code>, <code>GoogleService-Info.plist</code>), create Cloudflare DNS CNAMEs, fix WCAG contrast + add <code>Semantics</code> labels, ship Play release build</td>
-<td>Hisaab Release &amp; Store Trust</td>
+<td>Splitaro Release &amp; Store Trust</td>
 </tr>
 <tr>
 <td><strong>P1 (Core Splitting Differentiators)</strong></td>
@@ -320,15 +320,15 @@
 <li><a href="https://www.fintechinsights.io/blog/fintech-bites-split-the-bill-functionality-usa">Fintech Bites: "Split the Bill" Functionality — FinTech Insights</a></li>
 <li><a href="https://www.kaiwenliu.com/billbox">Billbox UX Design Case Study — Kaiwen Liu</a></li>
 </ol>
-<h3>Hisaab Source-Code &amp; Documentation Evidence (<code>~/.hermes/git_clone_dir/Hisaab</code>)</h3>
+<h3>Splitaro Source-Code &amp; Documentation Evidence (<code>~/.hermes/git_clone_dir/Splitaro</code>)</h3>
 <ol>
 <li><code>docs/FINAL-STATUS.md</code> — Online-first architecture, ADR-1–ADR-5, test status, DNS/Firebase gaps</li>
-<li><code>docs/HISAAB_UX_AUDIT_AND_REDESIGN.md</code> — 940 color literals, 0 <code>Semantics</code>, contrast ratios, dummy OTP, stub inventory</li>
+<li><code>docs/SPLITARO_UX_AUDIT_AND_REDESIGN.md</code> — 940 color literals, 0 <code>Semantics</code>, contrast ratios, dummy OTP, stub inventory</li>
 <li><code>docs/e2e-ui-tier-plan.md</code> — 91 E2E scenarios, Appium semantics gap, <code>@known_issue</code> F1–F5</li>
 <li><code>features_to_implement.txt</code> — Pending feature checklist (Play Store publishing, Firebase, auth, support)</li>
 <li><code>api/models/expense.py</code> &amp; <code>mobile/lib/core/models/expense.dart</code> — SplitType enum (<code>EQUAL/EXACT/PERCENT/SHARES</code>), ECB FX fields</li>
 <li><code>web/src/App.tsx</code> — React 21-page router, <code>&lt;ProtectedRoute&gt;</code> auth requirement, missing web parity items</li>
-<li><code>ios/Hisaab/Sources/App/HisaabApp.swift</code> — SwiftUI shell, placeholder Add tab (<code>Color.clear</code>)</li>
+<li><code>ios/Splitaro/Sources/App/SplitaroApp.swift</code> — SwiftUI shell, placeholder Add tab (<code>Color.clear</code>)</li>
 <li><code>documentation/README.md</code> — Cross-platform feature matrix (Android vs. Web vs. iOS vs. API)</li>
 </ol>
 </main>
