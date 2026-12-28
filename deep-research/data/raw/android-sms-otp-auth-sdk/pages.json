@@ -1,0 +1,78 @@
+{
+ "title": "Android SMS/OTP auth SDK research (compact-question fallback: search-derived source list)",
+ "generated": "2026-12-28T10:08:37+05:30",
+ "pages": [
+  {
+   "title": "10 Best OTP Service Providers (pricing compared)",
+   "url": "https://authgear.com/post/best-otp-service-providers"
+  },
+  {
+   "title": "Firebase pricing",
+   "url": "https://firebase.google.com/pricing"
+  },
+  {
+   "title": "Google Identity Platform pricing",
+   "url": "https://cloud.google.com/identity-platform/pricing"
+  },
+  {
+   "title": "Twilio Verify Push Android quickstart",
+   "url": "https://www.twilio.com/docs/verify/quickstarts/push-android"
+  },
+  {
+   "title": "twilio-verify-android GitHub SDK",
+   "url": "https://github.com/twilio/twilio-verify-android"
+  },
+  {
+   "title": "Twilio Verify vs Firebase Phone Auth",
+   "url": "https://telphiconsulting.com/blog/twilio-verify-vs-firebase-auth"
+  },
+  {
+   "title": "MSG91 OTP pricing India",
+   "url": "https://msg91.com/in/pricing/otp"
+  },
+  {
+   "title": "MSG91 sendotp-android GitHub SDK",
+   "url": "https://github.com/MSG91/sendotp-android"
+  },
+  {
+   "title": "MSG91 pricing detail (DevMixa)",
+   "url": "https://devmixa.com/software/msg91/"
+  },
+  {
+   "title": "SMS OTP charges India + DLT (SignOps)",
+   "url": "https://signops.dev/blog/sms-otp-cost-india/"
+  },
+  {
+   "title": "Best SMS APIs for Developers 2026 (TextBee)",
+   "url": "https://textbee.dev/blog/best-sms-apis-for-developers"
+  },
+  {
+   "title": "5 Best Phone APIs Compared (AgentCall)",
+   "url": "https://agentcall.co/blog/5-best-phone-apis-for-developers-compared"
+  },
+  {
+   "title": "SMS & OTP Providers 2026 Twilio vs MSG91 vs AWS",
+   "url": "https://www.vibidsoft.com/sms-otp-providers"
+  },
+  {
+   "title": "SMS OTP Cost Twilio vs Firebase vs AWS (LeanOps)",
+   "url": "https://leanopstech.com/blog/sms-otp-cost/"
+  },
+  {
+   "title": "Best SMS APIs 2026 US Pricing (SignalHouse)",
+   "url": "https://signalhouse.io/blog/best-sms-api-2026"
+  },
+  {
+   "title": "DiOTP vs Firebase Phone Auth India pricing",
+   "url": "https://diotp.diorbit.com/compare/firebase-phone-auth"
+  },
+  {
+   "title": "MSG91 vs Twilio comparison",
+   "url": "https://msg91.com/compare/msg91-vs-twilio"
+  },
+  {
+   "title": "MSG91 vs Twilio vs Kaleyra (ProductGrowth)",
+   "url": "https://productgrowth.in/tools/compare/msg91-vs-twilio-vs-kaleyra/"
+  }
+ ]
+}

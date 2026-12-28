@@ -1,0 +1,39 @@
+{
+ "themes": [
+  {
+   "theme": "managed-verification-apis",
+   "members": [
+    "Twilio Verify",
+    "Vonage Verify",
+    "Plivo Verify"
+   ],
+   "evidence": "per-verification pricing + channel fees; multi-channel fallback"
+  },
+  {
+   "theme": "platform-native-auth",
+   "members": [
+    "Firebase Phone Auth",
+    "AWS End User Messaging/Pinpoint"
+   ],
+   "evidence": "tied to Google/AWS ecosystems; per-SMS or DIY billing"
+  },
+  {
+   "theme": "india-first-cpaas",
+   "members": [
+    "MSG91 SendOTP",
+    "Fast2SMS",
+    "Gupshup",
+    "Kaleyra"
+   ],
+   "evidence": "rupee slabs \u20b90.11-0.25 + DLT registration mandatory"
+  },
+  {
+   "theme": "compliance",
+   "members": [
+    "TRAI DLT (India)",
+    "A2P 10DLC (US)"
+   ],
+   "evidence": "registration lead time days-weeks; unregistered routes filtered"
+  }
+ ]
+}

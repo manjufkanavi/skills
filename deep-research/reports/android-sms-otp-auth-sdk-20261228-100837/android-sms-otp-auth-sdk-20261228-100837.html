@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android SMS/OTP Auth SDKs — Top 5</title>
+<style>
+body{background:#0d1117;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;max-width:900px;margin:0 auto;padding:2rem 1.2rem;line-height:1.6}
+h1{color:#58a6ff;border-bottom:2px solid #21262d;padding-bottom:.5rem}
+h2{color:#3fb950;margin-top:2rem}h3{color:#79c0ff}
+a{color:#58a6ff}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.9rem}
+th,td{border:1px solid #30363d;padding:.5rem .6rem;text-align:left}
+th{background:#161b22;color:#58a6ff}
+tr:nth-child(even){background:#11161d}
+code{background:#161b22;padding:.1rem .35rem;border-radius:4px;color:#ffa657}
+pre{background:#161b22;padding:1rem;border-radius:8px;overflow-x:auto}
+blockquote{border-left:3px solid #3fb950;margin-left:0;padding-left:1rem;color:#8b949e}
+strong{color:#f0f6fc}
+</style></head><body>
+<h1>SMS/OTP Authentication SDKs for Android — Top 5 (Deep Research, Dec 2026)</h1>
+<p><strong>Context:</strong> Android app needing phone-number-based auth via message sending (SMS OTP). Deliverable: top-5 shortlist of SDKs/APIs with Android support, vetted against official pricing/docs. Prices checked 28 Dec 2026 from vendor pages + independent comparisons; convert USD at ~₹90+/USD.</p>
+<h2>Verdict table</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Provider</th>
+<th>Type</th>
+<th>Android SDK</th>
+<th>Price (checked 28 Dec 2026)</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Firebase Phone Auth</strong></td>
+<td>Managed auth (Google)</td>
+<td>First-party <code>firebase-auth</code> (Kotlin)</td>
+<td>Free tier ~10 SMS/day; Blaze per-SMS: $0.01 US / <strong>$0.07 India</strong></td>
+<td>Firebase-native apps; fastest integration</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Twilio Verify</strong></td>
+<td>Managed verification API</td>
+<td>Official <code>com.twilio:twilio-verify-android</code> (push/silent) + REST</td>
+<td>$0.05/successful verification + $0.0083 US SMS ($0.0832 India intl)</td>
+<td>Global apps; multi-channel (SMS/voice/WhatsApp/email/TOTP); fraud tooling</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>MSG91 SendOTP</strong></td>
+<td>Managed OTP (India-first CPaaS)</td>
+<td>Official <code>MSG91/sendotp-android</code> SDK + free OTP widget</td>
+<td><strong>₹0.18–0.25/OTP SMS</strong> (+18% GST); email OTP ₹0.03</td>
+<td>India user bases; DLT-registered; rupee billing/GST invoices</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Vonage Verify</strong></td>
+<td>Managed verification API</td>
+<td>REST + client SDKs; Verify v2</td>
+<td>~$0.06084/verification + channel fees ($0.0086 US SMS)</td>
+<td>Multi-channel failover logic; OTP-fraud-sensitive apps</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>AWS End User Messaging (SNS/Pinpoint)</strong></td>
+<td>Low-level SMS API (DIY OTP)</td>
+<td>AWS SDK for Android (no verify lifecycle)</td>
+<td>~$0.02 all-in US; <strong>$0.004 India local route</strong>; $0.00774 US</td>
+<td>AWS-native teams wanting cheapest raw SMS + own OTP logic</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Value pick outside top 5:</strong> Plivo Verify — no verification fee, ~$0.008–0.013/US SMS (cheapest managed OTP at scale in US).</p>
+<h2>Per-provider notes</h2>
+<h3>1. Firebase Phone Auth</h3>
+<ul>
+<li>Handles entire flow: OTP generation, SMS send, code verify, session/JWT — client SDK only, minimal backend.</li>
+<li>reCAPTCHA App Check built in (abuse protection); integrates Firestore rules + Firebase user management.</li>
+<li><strong>Watch-outs:</strong> Blaze (paid) plan required for phone auth since 2024+; billed per SMS <em>sent</em> (retries bill again); India rate ~50× domestic providers; SMS-only channel; high vendor lock-in; no message-template control.</li>
+<li>Sources: firebase.google.com/pricing, cloud.google.com/identity-platform/pricing, authgear.com comparison.</li>
+</ul>
+<h3>2. Twilio Verify</h3>
+<ul>
+<li>Most complete feature set: SMS, voice, WhatsApp, email, push, TOTP, silent network auth; managed code generation, rate-limiting, retry, delivery fallback; webhooks for status.</li>
+<li>Android: <code>twilio-verify-android</code> SDK (Verify Push / silent device approval — no OTP SMS cost when push works); classic SMS-OTP via REST + Authy-style auto-read SDK exists.</li>
+<li><strong>Watch-outs:</strong> premium pricing ($0.05/verification stacks on channel fee); A2P 10DLC registration for US; India intl route expensive ($0.0832) — pair with Indian provider for IN numbers.</li>
+<li>Sources: twilio.com/docs/verify/*, github.com/twilio/twilio-verify-android, telphiconsulting.com comparison.</li>
+</ul>
+<h3>3. MSG91 SendOTP (India-first)</h3>
+<ul>
+<li>Dedicated OTP product: send/resend/verify endpoints + <strong>free OTP widget with official Android/iOS SDKs</strong> (github.com/MSG91/sendotp-android) handling UI, captcha, channel fallback (SMS/WhatsApp/voice/email).</li>
+<li>Pricing: ₹0.25 (5k pack) → ₹0.16 (9.6L pack); OTP slabs ₹0.25→₹0.18; rupee billing with GST invoices.</li>
+<li><strong>Watch-outs:</strong> TRAI <strong>DLT registration mandatory</strong> (entity + sender header + template; days not minutes); prepaid wallet non-refundable/credits expire after 1 year idle; no sandbox; global coverage weaker than Twilio.</li>
+<li>Sources: msg91.com/in/pricing/otp, devmixa.com/software/msg91, signops.dev/blog/sms-otp-cost-india.</li>
+</ul>
+<h3>4. Vonage Verify</h3>
+<ul>
+<li>Similar managed model to Twilio: multi-channel (SMS/RCS/voice/WhatsApp/email/silent), programmatic failover logic between channels.</li>
+<li>~$0.06084 per successful verification; US SMS $0.0086 (highest base rate among major US APIs but bundled verify quality is rated best for fraud-sensitive apps).</li>
+<li><strong>Watch-outs:</strong> pricing structure complex (per-destination quotes); dashboard dated; enterprise leans contract-based.</li>
+<li>Sources: vonage.com communications-apis pricing (checked Sep 2026 per textbee.dev), agentcall.co comparison.</li>
+</ul>
+<h3>5. AWS End User Messaging SNS / Pinpoint</h3>
+<ul>
+<li>Cheapest raw SMS ($0.004 India local route, ~$0.0077 US + carrier fees); you build OTP generation/expiry/retries/security yourself (or use Pinpoint campaigns).</li>
+<li>Natural fit if already on AWS (Cognito alternative: AWS Amplify + Pinpoint targeted login gives managed OTP without full SNS DIY).</li>
+<li><strong>Watch-outs:</strong> no managed verify lifecycle in bare SNS — pumping-fraud protection is your job; 10DLC registration for US; India DLT applies.</li>
+<li>Sources: AWS End User Messaging pricing list, vibidsoft.com sms-otp-providers, leanopstech.com SMS OTP cost analysis.</li>
+</ul>
+<h2>Recommendation matrix</h2>
+<ul>
+<li><strong>Already on Firebase / want zero backend:</strong> Firebase Phone Auth (budget for India rates at scale).</li>
+<li><strong>India-first users:</strong> MSG91 SendOTP (₹0.2/OTP, DLT handled via panel, free widget SDK) — or hybrid: MSG91 for IN + Twilio/Vonage for international.</li>
+<li><strong>Global + security-critical:</strong> Twilio Verify (broadest channels + fraud controls).</li>
+<li><strong>Cost-sensitive at volume (US):</strong> Plivo Verify (no platform fee) or Telnyx raw SMS ($0.004/segment) with self-built OTP.</li>
+<li><strong>AWS shop:</strong> Pinpoint/SNS + own logic, or Amplify auth flow.</li>
+</ul>
+<h2>Compliance notes (message-sending auth)</h2>
+<ul>
+<li><strong>India:</strong> TRAI DLT registration (entity, sender-ID header ≤11 chars, template approval) is mandatory before any OTP SMS; unregistered routes get filtered and break rules.</li>
+<li><strong>US:</strong> A2P 10DLC brand+campaign registration ($4.50–$46 brand, $15 campaign, ~$10/mo) — days-to-weeks lead time.</li>
+<li>Budget for <strong>resends</strong>: real cost/login ≈ 1.2× per-OTP price (20% resend rate observed).</li>
+</ul>
+<h2>References (checked 28 Dec 2026)</h2>
+<ol>
+<li>authgear.com/post/best-otp-service-providers — 10-provider pricing comparison</li>
+<li>firebase.google.com/pricing + cloud.google.com/identity-platform/pricing — Phone Auth per-SMS billing</li>
+<li>twilio.com/docs/verify/quickstarts/push-android + github.com/twilio/twilio-verify-android — official Android SDK</li>
+<li>telphiconsulting.com/blog/twilio-verify-vs-firebase-auth — head-to-head</li>
+<li>msg91.com/in/pricing/otp — official OTP slab pricing</li>
+<li>github.com/MSG91/sendotp-android — official Android SDK/widget</li>
+<li>devmixa.com/software/msg91 — MSG91 DLT + widget detail</li>
+<li>signops.dev/blog/sms-otp-cost-india — India OTP costs + DLT process</li>
+<li>vonage.com SMS pricing (via textbee.dev/blog/best-sms-apis-for-developers, checked Sep 2026)</li>
+<li>agentcall.co/blog/5-best-phone-apis-for-developers-compared — Twilio/Telnyx/Vonage/Plivo matrix</li>
+<li>vibidsoft.com/sms-otp-providers — Twilio vs MSG91 vs AWS India/US price table</li>
+<li>leanopstech.com/blog/sms-otp-cost — Twilio vs Firebase vs AWS at 50k logins/mo</li>
+<li>signalhouse.io/blog/best-sms-api-2026 — US per-segment pricing + 10DLC fees</li>
+<li>diotp.diorbit.com/compare/firebase-phone-auth — Firebase India pricing detail</li>
+</ol>
+</body></html>
