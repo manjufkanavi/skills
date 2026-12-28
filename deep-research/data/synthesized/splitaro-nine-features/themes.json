@@ -1,0 +1,99 @@
+{
+ "themes": [
+  {
+   "name": "paise-exact-allocation",
+   "claim": "Largest-remainder integer-paise allocation with stable tie-break is the settled answer for all proportional money splits (F1/F2/F7 credits).",
+   "evidence": [
+    "Betterment divmod+leftover algorithm",
+    "inletAP Hamilton's method",
+    "Wikipedia LRM"
+   ],
+   "sources": [
+    "https://www.betterment.com/engineering/penny-precise-allocation-functions",
+    "https://inlet-ap.com/docs/allocation-rounding"
+   ]
+  },
+  {
+   "name": "guest-link-security",
+   "claim": "Read-only revocable high-entropy tokens with whitelist PII serializer + 404-on-invalid; Tricount non-rotatable link is the anti-pattern; Settle Up permission levels the good precedent.",
+   "evidence": [
+    "dolio.org compare matrix",
+    "Settle Up API permission levels 30/20/10"
+   ],
+   "sources": [
+    "https://dolio.org/compare/expense-apps-without-signup"
+   ]
+  },
+  {
+   "name": "audit-log-consensus",
+   "claim": "Single append-only table, no FKs, same-transaction writes, keyset cursors, INSERT+SELECT-only role, read-time diff.",
+   "evidence": [
+    "dbplanner.io",
+    "zeroexp.dev",
+    "Pernix library design"
+   ],
+   "sources": [
+    "https://dbplanner.io/articles/audit-log-table-design",
+    "https://zeroexp.dev/library/audit-log-table-design",
+    "https://github.com/Pernix-Labs/pernix-audit-trail"
+   ]
+  },
+  {
+   "name": "otp-session-standards",
+   "claim": "OTP: 10-min TTL, single-use, 5 attempts, overwrite-on-resend, 60s cooldown, never log; sessions: visible/terminable/logbook, immediate revocation, throttled last-used.",
+   "evidence": [
+    "OWASP MFA cheat sheet",
+    "OWASP Session Management",
+    "MDN OTP"
+   ],
+   "sources": [
+    "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+   ]
+  },
+  {
+   "name": "reference-repo-bugs",
+   "claim": "iacgenie-platform has 3 disqualifying bugs for F8 port: [:8] hash-slice OTP verify (typed code unchecked), hardcoded API key default, OTP partial logging.",
+   "evidence": [
+    "Direct source audit routers/auth.py:1746, smtp2go_email_service.py:82, jwt_utils.py:445"
+   ],
+   "sources": []
+  },
+  {
+   "name": "recurring-idempotency",
+   "claim": "UNIQUE(recurring_id, occurrence_date) ledger makes materialization crash/restart-safe; month-end clamping required; pause/resume/stop chip vocabulary from EvenOut.",
+   "evidence": [
+    "Splitwise KB repeat semantics",
+    "EvenOut state chips"
+   ],
+   "sources": [
+    "https://kb.splitwise.com/balances-and-expenses/how-can-i-manage-recurring-expenses",
+    "https://evenoutapp.com/guides/splitwise-recurring-expenses"
+   ]
+  },
+  {
+   "name": "settlement-back-compat",
+   "claim": "Venmo separates claim-window (pending) from final (completed); Splitaro needs confirm lifecycle BUT auto_confirm flag default keeps frozen E2E instant-apply green.",
+   "evidence": [
+    "Venmo help articles",
+    "testcases/api + frozen scripts inspection requirement"
+   ],
+   "sources": [
+    "https://help.venmo.com/hc/en-us/articles/235171088-Cancel-Payment"
+   ]
+  },
+  {
+   "name": "kitty-ledger-separation",
+   "claim": "Track contributions vs draws separately; incomes never become expense_splits (Analytics purity); classify expense payment source.",
+   "evidence": [
+    "Splitty build log",
+    "Cashinator settle-up model",
+    "split-the-bill kitty guide"
+   ],
+   "sources": [
+    "https://alizaabi.om/writing/projects/building-splitty",
+    "https://www.cashinator.net/shared-group-fund"
+   ]
+  }
+ ]
+}

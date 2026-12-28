@@ -1,0 +1,224 @@
+[
+ {
+  "title": "Splitwise Itemize launch page",
+  "url": "https://www.splitwise.com/itemize",
+  "query": "itemized receipt splitting",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Splitwise KB split ways",
+  "url": "https://kb.splitwise.com/balances-and-expenses/what-are-different-ways-i-can-split-an-expense",
+  "query": "itemized receipt splitting",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Splitwise Itemize press release",
+  "url": "https://www.splitwise.com/press/splitwise-launches-new-feature-that-takes-the-awkwardness-out-of-splitting-the-check",
+  "query": "itemized receipt splitting",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Betterment penny-precise allocation (EXTRACTED full)",
+  "url": "https://www.betterment.com/engineering/penny-precise-allocation-functions",
+  "query": "largest remainder method",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "inletAP allocation rounding",
+  "url": "https://inlet-ap.com/docs/allocation-rounding",
+  "query": "largest remainder method",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Wikipedia largest remainder method",
+  "url": "https://en.wikipedia.org/wiki/Largest_remainder_method",
+  "query": "largest remainder method",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "jaykanjia exact bill splitting LRM",
+  "url": "https://www.jaykanjia.in/blog/largest-remainder-allocation-bill-splitting",
+  "query": "largest remainder method",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Splitwise KB recurring expenses",
+  "url": "https://kb.splitwise.com/balances-and-expenses/how-can-i-manage-recurring-expenses",
+  "query": "recurring expenses",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "EvenOut Splitwise recurring guide",
+  "url": "https://evenoutapp.com/guides/splitwise-recurring-expenses",
+  "query": "recurring expenses",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Splitwise uservoice recurring",
+  "url": "https://splitwise.uservoice.com/knowledgebase/articles/238785-how-do-i-create-a-recurring-bill",
+  "query": "recurring expenses",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Dolio expense apps without signup compare",
+  "url": "https://dolio.org/compare/expense-apps-without-signup",
+  "query": "guest share links no account",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "split-the-bill tricount web link",
+  "url": "https://split-the-bill.app/blog/tricount-without-the-app-what-a-web-link-can-do",
+  "query": "guest share links no account",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Venmo cancel payment help",
+  "url": "https://help.venmo.com/hc/en-us/articles/235171088-Cancel-Payment",
+  "query": "settlement pending confirm dispute",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Venmo pending payment help",
+  "url": "https://help.venmo.com/cs/articles/my-personal-venmo-payment-is-pending-vhel276",
+  "query": "settlement pending confirm dispute",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "FedLaws Venmo disputes analysis",
+  "url": "https://fedlaws.org/can-venmo-payments-be-reversed-disputes-chargebacks-and-scams",
+  "query": "settlement pending confirm dispute",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Split-the-bill group kitty guide",
+  "url": "https://split-the-bill.app/use-cases/manage-a-group-kitty",
+  "query": "group kitty pooled fund",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Cashinator shared group fund",
+  "url": "https://www.cashinator.net/shared-group-fund",
+  "query": "group kitty pooled fund",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Building Splitty (kitty-first)",
+  "url": "https://alizaabi.om/writing/projects/building-splitty",
+  "query": "group kitty pooled fund",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Xoricon group fund",
+  "url": "https://xoricon.com/split/group-fund",
+  "query": "group kitty pooled fund",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "DB Planner audit log table design",
+  "url": "https://dbplanner.io/articles/audit-log-table-design",
+  "query": "append-only audit log design",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "ZeroExp audit log design",
+  "url": "https://zeroexp.dev/library/audit-log-table-design",
+  "query": "append-only audit log design",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Pernix audit trail library",
+  "url": "https://github.com/Pernix-Labs/pernix-audit-trail",
+  "query": "append-only audit log design",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Weavestream audit log UI",
+  "url": "https://docs.weavestream.io/security/audit-log/",
+  "query": "append-only audit log design",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "OWASP MFA cheat sheet (OTP handling)",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html",
+  "query": "OWASP OTP email guidelines",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "OWASP Authentication cheat sheet",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+  "query": "OWASP OTP email guidelines",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "MDN OTP article",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/OTP",
+  "query": "OWASP OTP email guidelines",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "OWASP WSTG MFA section",
+  "url": "https://wstg.owasp.org/latest/08-Authentication/10-Multi-Factor_Authentication",
+  "query": "OWASP OTP email guidelines",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "OWASP Session Management cheat sheet (EXTRACTED full)",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+  "query": "OWASP session management",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "SMTP2GO send-an-email docs",
+  "url": "https://developers.smtp2go.com/docs/send-an-email",
+  "query": "SMTP2GO API v3",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "SMTP2GO OpenAPI reference",
+  "url": "https://developers.smtp2go.com/reference/send-standard-email",
+  "query": "SMTP2GO API v3",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "SMTP2GO getting started",
+  "url": "https://developers.smtp2go.com/docs/getting-started",
+  "query": "SMTP2GO API v3",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "SMTP2GO authentication docs",
+  "url": "https://developers.smtp2go.com/docs/authentication",
+  "query": "SMTP2GO API v3",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "SMTP2GO general API resources",
+  "url": "https://developers.smtp2go.com/reference/general-api-resources",
+  "query": "SMTP2GO API v3",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Splitwise KB default splits/couple shares",
+  "url": "https://kb.splitwise.com/groups/how-do-i-split-an-expense-for-a-couple-that-is-sharing-costs",
+  "query": "default splits weights",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "Splitwyze group default split",
+  "url": "https://splitwyze.com/blog/group-default-split-roommates",
+  "query": "default splits weights",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "SplitterUp default split percentages",
+  "url": "https://splitterup.app/blog/default-split-percentages",
+  "query": "default splits weights",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ },
+ {
+  "title": "SplitMyExpenses default splits",
+  "url": "https://helpcenter.splitmyexpenses.com/en/articles/1701655-default-splits",
+  "query": "default splits weights",
+  "timestamp": "2026-12-28T11:00:00+05:30"
+ }
+]

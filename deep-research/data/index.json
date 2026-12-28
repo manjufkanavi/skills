@@ -1201,5 +1201,17 @@
   "rounds": 1,
   "timestamp": "2026-12-28T10:08:37+05:30",
   "note": "Compact-question deep research: top-5 SMS/OTP auth SDKs+APIs for Android app (Firebase Phone Auth, Twilio Verify, MSG91 SendOTP, Vonage Verify, AWS EUM); official pricing/docs vetted 28 Dec 2026"
+ },
+ "splitaro-nine-features-20261228-110941": {
+  "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/splitaro-nine-features",
+  "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/splitaro-nine-features",
+  "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/splitaro-nine-features-20261228-110941",
+  "pages_count": 37,
+  "pdfs_count": 0,
+  "research_count": 0,
+  "total_queries": 10,
+  "rounds": 1,
+  "timestamp": "2026-12-28T11:09:41+05:30",
+  "note": "Lean manual fallback (web_search batches + targeted extracts); distills into splitaro/docs/research specs (splitaro@efe2e70) for the 9-feature campaign."
  }
 }
