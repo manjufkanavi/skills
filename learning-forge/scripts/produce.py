@@ -189,8 +189,8 @@ export const RemotionRoot: React.FC = () => (
       if (!Comp) throw new Error(`scenes.tsx is missing export: ${m.id}`);
       return (
         <Composition
-          key={m.id}
-          id={m.id}
+          key={m.comp}
+          id={m.comp}
           component={Comp}
           durationInFrames={m.frames}
           fps={FPS}
@@ -250,6 +250,7 @@ def render_scenes(tts_py, proj, script, scene_results, quality, work_dir):
         r = scene_results[sid]
         manifest.append({
             "id": sid,
+            "comp": sid.replace("_", "-"),  # Remotion ids allow only a-z A-Z 0-9 CJK -
             "frames": max(1, math.ceil(r["dur"] * fps)),
             "timings": [{"start": round(o["start"], 3), "end": round(o["end"], 3),
                          "text": ln["text"]} for ln, o in zip(r["lines"], r["offsets"])],
@@ -269,7 +270,7 @@ def render_scenes(tts_py, proj, script, scene_results, quality, work_dir):
         clip = out_dir / f"{sid}.mp4"
         if not clip.exists():
             progress(f"rendering {sid} ({quality}, {m['frames']} frames)...")
-            run(["npx", "remotion", "render", "src/index.ts", sid, str(clip),
+            run(["npx", "remotion", "render", "src/index.ts", m["comp"], str(clip),
                  "--log=error", "--codec=h264"], cwd=app, timeout=1800)
         clips.append((next(sc for sc in script["scenes"] if sc["id"] == sid), clip))
         progress(f"  {sid} done ({time.time()-t0:.0f}s elapsed total)")
