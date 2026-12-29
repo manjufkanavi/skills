@@ -40,6 +40,7 @@ Common DevOps operational patterns: cloudflared tunnel routing, nginx reverse pr
 | `references/nginx-docker-port-mapping.md` | Docker container port mapping trap: host-facing vs container-internal ports for nginx proxy_pass |
 | `references/multi-environment-separation-planning.md` | Workflow for planning separate dev/prod environments: clone verification, inventory, gap analysis, env abstraction design, phased rollout |
 | `references/lan-host-onboarding.md` | New LAN host onboarding (password-bootstrap via expect, netplan WiFi, tooling baseline, auth hardening order, repo runbook convention) + service-migration feasibility assessment |
+| `references/cloudflare-tunnel-routing.md` | Tunnel hostname attachment triage (1033/530 vs 502), CNAME/route-dns facts, ingress validate, TCP-tunnel raw-socket verification |
 | `n8n-deployment/` (sub-skill) | n8n v2.x deployment, workflow import via psycopg2, API key auth setup (see `skill_view(n8n-deployment)`) |
 
 ## Cloudflare Tunnel Debugging
@@ -104,16 +105,9 @@ When services become unreachable via Cloudflare tunnel:
    Wrong: `cloudflared tunnel --no-autoupdate run` (`--no-autoupdate` parsed as tunnel name)
    Right: `cloudflared --no-autoupdate tunnel run`
 
-### Tunnel 502s on One Hostname — Layer Triage (git remotes especially)
+### Tunnel Hostname Routing — Error Semantics & Triage
 
-When `git push`/HTTPS to a tunneled hostname 502s while OTHER hostnames on the same tunnel work fine:
-
-1. **Read what cloudflared is actually dialing:** `docker logs <cloudflared> --since 5m | grep 'dial tcp'`. `dial tcp [::1]:3000: connect: connection refused` means the tunnel process is UP but its ingress rule for this hostname targets an origin nothing listens on (IPv6 localhost while the service binds IPv4-only, or a stale/wrong port).
-2. **Locate where the routing rule lives:** `docker inspect <cloudflared> --format '{{json .Config.Cmd}}'`.
-   - `run` with a mounted `--config .../config.yml` → rules are in that VM file (editable).
-   - `tunnel --credentials-file ... run <tunnel-name>` (dashboard-managed, NO ingress config mounted) → public-hostname rules live in the **Cloudflare dashboard (Zero Trust → Tunnels)**, not in any VM file. Editing VM config.yml does NOTHING. Fixing requires dashboard access or a CF API token; without them, route around (step 4) instead of thrashing VM configs.
-3. **Prove the origin side independently before blaming the tunnel:** from inside the nginx/proxy container run `curl -sk https://127.0.0.1/<path> -H 'Host: <hostname>'`. A real app response (even 401/403) proves nginx + vhost + origin are healthy and isolates the fault to the tunnel rule. If that curl 404s, the vhost block is MISSING entirely (see server_name drift section) — traffic falls to the `default_server` catch-all.
-4. **Chicken-and-egg escape:** when the broken remote is the only transport for the fix itself, apply the fix directly on the target host (render the Ansible/Jinja template with a small python pass over `{{ var | default('x') }}`, back up + `sudo cp` into conf.d, `nginx -t`, `nginx -s reload`) and COMMIT the template change so the next proper Ansible run reproduces it; push commits through a working secondary remote (e.g. the GitHub mirror) meanwhile.
+Full playbook: `references/cloudflare-tunnel-routing.md` — classifying edge errors (**1033/530 = hostname NOT attached to a running tunnel**, a DNS/CNAME problem; **502 = routing works, origin dial failed**; 200 = verify payload anyway), CNAME target `<tunnel-id>.cfargotunnel.com`, why automated `cloudflared tunnel route dns` needs an origin cert.pem and `cfut_` tokens cannot create DNS records (→ hand the user exact manual CNAME steps and keep working), `ingress validate` before restart, per-hostname propagation (mixed states mid-rollout are normal), verifying `tcp://` ingress with a raw-socket protocol probe when client binaries are absent, Access-policy recommendation for exposed DB ports, and the one-hostname-502 layer triage (dashboard-managed vs config-mounted ingress, origin-proof curl, chicken-and-egg escape).
 
 ## OpenWebUI & Ollama Deployment
 
@@ -1032,6 +1026,12 @@ keycloak_admin_url: "http://127.0.0.1:{{ keycloak_port }}"
 ### Docker Container Environment Only Reads `.env` at Start Time
 
 Docker Compose reads the `.env` file **only when creating the container**, not when restarting. If you update `.env` and run `docker compose up -d <service>`, the container MUST be **recreated** (not just restarted) to pick up new env vars.
+
+**PITFALL: `sudo` strips shell exports — persist secrets in `.env`, never shell sourcing.** `sudo docker compose up` runs with a reset environment: variables exported in the calling shell (e.g. `source ~/.bash_profile` then `sudo docker compose up -d`) NEVER reach the container. A service recreated after such a command runs keyless and fails closed on every credential-dependent path (OTP emails/SMS, DB auth). Make the gitignored `.env` the single source of truth for all provider secrets (chmod 600), and have compose interpolate from it (`KEY: ${KEY:-}`); then no recreate can depend on shell state.
+
+**PITFALL: verify `.env` completeness BEFORE any force-recreate.** Merging/rewriting `.env` from a secondary source (profile files, scripts) silently drops keys that exist ONLY in the old `.env` (DB passwords, SECRET_KEY) — the service then crash-loops (`fe_sendauth: no password supplied`). Before recreating: diff the key list compose references (`grep -oE '\$\{[A-Z_]+': docker-compose.yml`) against the keys actually present in `.env`; missing key = stop and recover first. DB password recovery when lost: if `pg_hba.conf` uses `trust` on local/loopback, reset via in-container peer auth (`docker exec <db> psql -U <user> -d <db> -c "ALTER USER <user> PASSWORD '...'"`) and pin the new value in `.env` immediately.
+
+**PITFALL: after recreating a backend container, restart the reverse-proxy container.** Nginx caches the upstream container's IP at startup; a recreated backend gets a new IP and the proxy returns 502 (`connect() failed (111: Connection refused)` in its error log) even though the backend is healthy and direct-LAN calls succeed. Symptom fingerprint: backend logs show the request arriving with 200 while the client sees 502. Fix: `docker compose restart <proxy>` (from the compose project directory — bare `sudo docker compose` elsewhere fails with "no configuration file provided").
 
 ## Docker Network Connectivity Fixes
 

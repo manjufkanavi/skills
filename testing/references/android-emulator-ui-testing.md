@@ -99,3 +99,24 @@ the inference server.
   next to a discovered bug, build/install the PRE-fix artifact and retest.
   Same crash on old code ⇒ the fix is exonerated; this settles causation
   cheaply instead of archaeology.
+
+- **Flutter login screens defeat label-based targeting.** Flutter TextFields
+  often expose NO content-desc/hint in uiautomator dumps (empty strings), and
+  the submit button can sit BELOW the ScrollView fold once the soft keyboard
+  opens. Reliable recipe: (1) select fields POSITIONALLY — collect all
+  `android.widget.EditText` nodes in dump order (email = edits[0], password =
+  edits[1]); (2) after typing, if the button is missing from the dump, swipe
+  up inside the scroll view and re-dump before tapping; (3) match the button
+  by EXACT node text ("Sign In") — substring matching hits decorative copy
+  like "Sign in to continue..." first and taps the wrong node; (4) dismiss the
+  keyboard with keyevent 111 (ESCAPE), never KEYCODE_BACK — BACK on a shallow
+  screen stack exits the app to the launcher mid-flow; (5) after `pm clear`,
+  expect an onboarding interstitial (Skip/Next) before the login screen.
+
+- **Server access logs settle "did the tap fire?".** When a UI flow appears
+  stuck (dump still shows the same screen), check the API container's access
+  log for the request the tap SHOULD have sent: request present + 200 means
+  the backend worked and only the UI dump/navigation raced (re-dump after a
+  longer settle); request ABSENT means the tap landed on a dead node — fix
+  targeting, not the app. This one check prevents hours of blind driver
+  rewrites.

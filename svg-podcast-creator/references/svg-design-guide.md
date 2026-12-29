@@ -127,9 +127,10 @@ always. Declare gradients in `<defs>`:
 - Decorative clutter — every element should earn its pixels.
 - Tiny text (under ~32px) — it disappears on mobile.
 - More than ~40 words on screen total. The narration carries the detail.
-- Emoji — cairosvg has font gaps and renders them as blank boxes or tofu. Use geometric
-  shapes, or unicode symbols that render reliably in Helvetica/Arial: arrows
-  (`&#8594;`), bullets (`&#8226;`), check marks (`&#10003;`), quotes (`&#8220; &#8221;`).
+- Emoji — cairosvg has font gaps and renders them as blank boxes or tofu. Also avoid arrows
+  (`&#8594;`) — they render as missing-glyph boxes too. Safe: bullets (`&#8226;`), check marks
+  (`&#10003;`), quotes (`&#8220; &#8221;`), em dash (`&#8212;`). For directional meaning use
+  drawn polygons or the word "to" instead.
 
 ## Complete worked example — title card
 

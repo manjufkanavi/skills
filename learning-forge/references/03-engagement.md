@@ -96,4 +96,5 @@ learning platform.
   ]
 }
 ```
-Scene ids must be valid Python class names — they become the Manim classes.
+Scene ids must be valid JS/TS identifier names — they become the exported
+component names in scenes.tsx.

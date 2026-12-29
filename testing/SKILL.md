@@ -338,6 +338,32 @@ When writing test output, writing to project-local `test_results/` directories
 can fail silently if that directory doesn't exist. Always write to
 `~/.hermes/shared/test_results/` or `/tmp/` instead.
 
+### N. Destructive live-API tests must not share mutable fixtures with the suite
+
+**Symptom:** one new test file lands and the FULL suite cascades failures (401s, KeyErrors, wrong counts) across unrelated files — settlements, upi, integration, e2e — that all pass in isolation.
+
+**Cause:** session-scoped conftest fixtures hold SERVER-SIDE state (an auth token for a shared seeded user, whose sessions/rows persist). A new destructive or count-sensitive test (revoke-all-sessions, delete-everything, bulk update) mutates that shared state mid-suite; every downstream file using the fixture dies. The victims are simply the files that run AFTER the culprit alphabetically — never debug the victims.
+
+**Rules:** (1) destructive/count-sensitive tests create DEDICATED runtime users at test start and never authenticate as the shared seeded account; (2) count-sensitive assertions CALIBRATE from observed pre-state instead of hardcoded numbers — setup steps often create state themselves (e.g. signup issues a session too), so read the list endpoint first and assert `killed == active_before - 1`; (3) when a massive cross-file failure wave appears, suspect state contamination from the newest file FIRST: run it alone (green), then culprit-then-one-victim (red reproduces the cascade); (4) tests that mint/verify JWTs locally need the server's signing key in the pytest process — guard with `pytest.mark.skipif(not os.environ.get('SECRET_KEY'), reason=...)` so offline runs skip cleanly instead of failing on signature mismatch, and have deploy/battery scripts export the key from the running container at runtime (never a literal); (5) live-API test files must DEGRADE to skip when no API server is reachable (probe `API_BASE_URL/health` once per module, `pytest.mark.skipif` the module) — a dev/worker machine may have the API port occupied by an unrelated service (e.g. a local model server answering 200 on :8000), and connection-refused/timeout failures there are environmental, not regressions.
+
+### O. Wrapping frozen E2E suites in a batch gate runner
+
+When driving pre-existing E2E scripts (Playwright etc.) from one gate battery:
+1. **Read each script's header/env docs first — hardcoded BASE defaults are contracts.** Pointing a script that documents "vite dev :5199" at the prod bundle via env override can crash its dataset-build step (different fetch/redirect semantics); honor the documented target unless the header explicitly supports an override.
+2. **Wrap every suite in `timeout N` inside the runner** and record exit 124 as TIMEOUT distinctly — one hung suite (cold server, locator retry loop) must not block the whole gate.
+3. **Dev-server on-demand transform caches make first-visit routes slow.** Pre-warm by polling for HTTP 200 (not just TCP connect), and order suites so the heaviest full walk runs before locator-sensitive ones; a 30 s locator timeout on a first visit is a cold-transform artifact, not a regression.
+4. **Mid-suite 429s mean shared rate-limit budget exhaustion.** Sequential runs from one IP can drain a per-IP limit sized for abuse protection; if a legitimate high-frequency endpoint (e.g. token validation fired on every protected-page mount) shares that bucket, it is a PRODUCT bug — exempt it to the general bucket and keep credential endpoints tight.
+
+### P. Live-API gate batteries: pin TZ, reset in-process rate limiters, strip provider credentials
+
+Three environmental sources of PHANTOM regressions (or phantom PRODUCTION side effects) when a pytest/battery gate runs against a live deployed server:
+
+1. **Date-bucket assertions flip with host timezone.** Tests asserting "today's" bucket (weekly-spending series, daily aggregates) pass when host-local date == UTC date and fail in the overnight window when they diverge — income/record `created_at` lands in a different bucket than the UTC-computed "today". Symptom: a previously-green test fails only outside business hours, in isolation AND in batch. Fix: run every live-API gate with an explicit `TZ=UTC` prefix so results are reproducible at any wall-clock hour; a failure that disappears under `TZ=UTC` is environmental — record the rule, do not chase the code.
+2. **In-process sliding-window rate limiters accumulate ACROSS runs.** An app whose request/verify rate limits live in process memory (per-IP + per-identifier windows) exhausts its budget over consecutive full-suite runs — the second battery run cascades 429s on signup-heavy tests although nothing changed and the first run was green. Fix: restart the API container (`docker restart <api>`) between full-suite battery runs, or space runs beyond the limiter window. A 429 cascade that clears after a restart is not a regression — diagnose with one isolated re-run before touching code.
+
+Both failures present as "N failed vs baseline M" at the merge gate; the triage order is: isolated re-run → `TZ=UTC` re-run → service restart → only then suspect the diff.
+3. **Provider credentials in the battery environment turn mock leaks into real sends.** Gate scripts that `source` provider keys (SMS/email/push APIs) into the pytest process create a latent leak path: per-test monkeypatch fixtures protect only the tests that declare them — any request-path test missing the fixture fires a REAL message through the live key, consuming paid quotas invisibly (providers bill queued attempts even when device delivery fails). Fix: run every offline/unit battery with provider keys explicitly UNSET (`env -u SMS_API_KEY -u EMAIL_API_KEY … pytest …`) — mocked tests pass identically (they never read the key) and unmocked leaks fail closed with a configuration error instead of texting users. Verify the suite still passes keys-unset once per wave; that pass IS the proof no test depends on a live credential. When a quota-burn report arrives, pull the provider's own message-records API first: recipient patterns (sequential/synthetic numbers), burst timestamps, and per-message status distinguish test-suite traffic from real-user traffic definitively.
+
 ### M. Docker Compose Integration Test Debugging
 are editable without rebuilding.
 

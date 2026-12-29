@@ -1,0 +1,4 @@
+# Disable USB autosuspend for a Realtek RTL8821CU-class USB Wi-Fi dongle (0bda:c820).
+# NOTE: udev rules alone are NOT durable across reboots on some setups — pair with
+# usb-wifi-no-suspend.service (boot-time oneshot) and verify power/control=on after reboot.
+ACTION=="add|change|move", SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="c820", RUN+="/bin/sh -c 'echo on > /sys$env{DEVPATH}/power/control; echo 0 > /sys$env{DEVPATH}/power/autosuspend 2>/dev/null'"

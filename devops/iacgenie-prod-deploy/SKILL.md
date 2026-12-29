@@ -29,6 +29,13 @@ Historic legacy monolith compose lives at `/home/mkanavi/docker/iacgenie/docker-
 
 - All `*.iacgenie.com` 530/error 1033 = no live connector on tunnel `iacgenie-pi`. Canonical connector = **systemd** `cloudflared` unit; legacy compose's `iacgenie_cloudflared` container duplicates it → flapping/502s (keep systemd, disable the container).
 - VM unreachable at L2 from multiple LAN hosts = VM-side network/power (Realtek RTL8821CU USB Wi-Fi dongle is the documented suspect — `infra/docs/WIFI-5G-MIGRATION-GUIDE.md`). GitHub still accepts pushes; Gitea mirror push fails → silently no deploy.
+- **Origin-down triage order for a "site is down" report** (curl → 530/1033 means tunnel/origin, never app code):
+  1. Rule out your OWN uplink first: ping the default gateway + `nslookup` the domain — a healthy Mac/Pi network prevents blaming servers wrongly.
+  2. SSH directly to each origin host (homeserver .116, newvm .118): connect timeout = dead at L2.
+  3. Corroborate from a SECOND vantage point (`ssh raspberry` → ping the dead IPs, `ip neigh` shows FAILED/INCOMPLETE) before declaring hardware down.
+  4. TCP-probe known service ports (`nc -z -G 3 host 22/8001/8200`) — ICMP-only checks can mislead.
+  5. LAN sweep for DHCP relocation: `seq 1 254 | xargs -P 60 -I{} sh -c 'ping -c1 -W1 192.168.0.{} >/dev/null 2>&1 && echo UP'` — then port-probe every live neighbor on the service ports (8001/3000/8200/8080) before concluding the server vanished; a machine that rebooted may hold a new IP.
+  6. All fail → physical power-off with no remote path (no WoL MACs recorded, no VPN/Tailscale) — report plainly and hand the user the post-power-on recovery list: unseal OpenBao on newvm → verify cloudflared systemd unit → verify Splitaro containers (`restart: unless-stopped`) → `docker compose restart web` (nginx upstream-IP cache) → probe the public domain until 200.
 - Health checks: `app.iacgenie.com/` (200), `auth.iacgenie.com/realms/iacgenie/.well-known/openid-configuration` (200), `gitea.iacgenie.com/` (200). Ingress: ssh→:22, auth→:8083, app→:3002, gitea→:3000 (live `/etc/cloudflared/config.yml`). Also routed: `android.iacgenie.com` → `http://192.168.0.116:8080` (Android emulator + Playwright stack on homeserver — cross-host origin, so homeserver being down breaks it independently of newvm).
 - Keycloak "unhealthy" on the LEGACY container is cosmetic (healthcheck uses `wget`, absent in KC 26 image); canonical base compose uses bash `/dev/tcp` and reports healthy after reconcile.
 

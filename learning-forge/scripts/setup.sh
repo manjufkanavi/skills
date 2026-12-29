@@ -16,10 +16,11 @@ if [ ! -x "$SKILL_DIR/.venv/bin/python" ]; then
   fi
   "$SKILL_DIR/.venv/bin/python" -c "import sys; print('stdlib OK')"
   "$SKILL_DIR/.venv/bin/pip" install -q -U pip
-  echo "==> installing: manim kokoro-onnx onnxruntime scipy numpy"
-  "$SKILL_DIR/.venv/bin/pip" install -q manim kokoro-onnx onnxruntime scipy numpy
+  echo "==> installing: kokoro-onnx onnxruntime scipy numpy"
+  "$SKILL_DIR/.venv/bin/pip" install -q kokoro-onnx onnxruntime scipy numpy
 fi
-"$SKILL_DIR/.venv/bin/python" -c "import manim, kokoro_onnx; print('venv OK: manim', manim.__version__)"
+"$SKILL_DIR/.venv/bin/python" -c "import kokoro_onnx; print('venv OK: kokoro_onnx')"
+command -v npx >/dev/null 2>&1 || { echo "ERROR: npx not found — install Node.js (brew install node) for Remotion rendering"; exit 1; }
 
 echo "==> Kokoro weights"
 ASSETS="$SKILL_DIR/assets/kokoro"

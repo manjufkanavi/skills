@@ -160,9 +160,11 @@ def build_video(png_paths: list, durations: list, audio_wav: str,
                 output_path: str, width: int, height: int, trans: float):
     """Join scene PNGs with xfade crossfades and mux the combined audio track.
 
-    Total video duration = sum(durations) - (N-1) * trans.
-    xfade offset math: first offset = durations[0] - trans; afterwards each
-    step adds durations[i] - trans so prior transitions are accounted for.
+    Timing contract: video scene i spans [start_i, start_i + durations[i]] with
+    start_{i+1} = start_i + durations[i] - trans (crossfade overlap). The audio
+    track MUST be assembled with the same start times, otherwise narration
+    drifts ahead of the visuals by i * trans. Callers provide `audio_segments`
+    whose lengths are durations[i] - trans (all but last) and durations[-1].
     """
     n = len(png_paths)
     cmd = ["ffmpeg", "-y"]
@@ -267,7 +269,7 @@ def main():
     # Per-scene: render SVG -> PNG, synthesize narration
     png_paths = []
     durations = []
-    audio_chunks = []  # (samples, sample_rate) per scene incl. padding silence
+    scene_samples = []  # per-scene audio samples (may be empty)
     sample_rate = 24000
 
     for i, scene in enumerate(scenes):
@@ -290,21 +292,36 @@ def main():
             line += " -> silence"
 
         durations.append(scene_dur)
-        # Continuous audio track: narration followed by silence padding
-        pad_samples = int(round(padding * sr)) if narration else int(round(dur_per_scene * sr))
-        padded = np.concatenate([
-            samples if len(samples) else np.zeros(0, dtype=np.float32),
-            np.zeros(pad_samples, dtype=np.float32),
-        ]).astype(np.float32)
-        audio_chunks.append(padded)
+        scene_samples.append(samples)
         png_paths.append(png_path)
         print(line + " -> done", flush=True)
 
-    # Combined audio track -> WAV
-    combined = np.concatenate(audio_chunks)
+    # Combined audio track aligned to VIDEO timing: xfade makes scene i start at
+    # start_i = sum(durations[:i]) - i*trans, so narration must be placed at those
+    # exact times, not concatenated back-to-back (that drifts by i*trans).
+    starts = []
+    off = 0.0
+    for i, d in enumerate(durations):
+        starts.append(off)
+        off += d - trans if i < len(durations) - 1 else d
+    combined_parts = []
+    cursor = 0  # samples written so far
+    for i, samples in enumerate(scene_samples):
+        target = int(round(starts[i] * sample_rate))
+        if target > cursor:
+            combined_parts.append(np.zeros(target - cursor, dtype=np.float32))
+            cursor = target
+        if len(samples):
+            combined_parts.append(samples)
+            cursor += len(samples)
+    total_video = off
+    total_samples = int(round(total_video * sample_rate))
+    if cursor < total_samples:
+        combined_parts.append(np.zeros(total_samples - cursor, dtype=np.float32))
+    combined = np.concatenate(combined_parts) if combined_parts else np.zeros(0, dtype=np.float32)
     audio_wav = str(work_dir / "combined_audio.wav")
     sf.write(audio_wav, combined, sample_rate)
-    print(f"Combined audio: {len(combined) / sample_rate:.1f}s", flush=True)
+    print(f"Combined audio: {len(combined) / sample_rate:.1}s (video-aligned)", flush=True)
 
     # Sanity: xfade requires every input longer than the transition
     for d in durations:

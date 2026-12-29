@@ -1,6 +1,6 @@
 ---
 name: learning-forge
-description: "Use when building engaging learning videos for a learning platform (e.g. 'make a video about X', 'create a lesson on X', 'produce an explainer for the course'). Self-contained pipeline: web research → pedagogy design → engagement-driven script (hooks, re-hooks, open loops, prosody) → Manim render + Kokoro voice + music → engagement QC critic → platform pack (SRT, chapters, thumbnail, quiz, metadata). Three formats: 60s pulse, 3-6 min lesson, 10-20 min deep dive."
+description: "Use when building engaging learning videos for a learning platform (e.g. 'make a video about X', 'create a lesson on X', 'produce an explainer for the course'). Self-contained pipeline: web research → pedagogy design → engagement-driven script (hooks, re-hooks, open loops, prosody) → Remotion render + Kokoro voice + music → engagement QC critic → platform pack (SRT, chapters, thumbnail, quiz, metadata). Three formats: 60s pulse, 3-6 min lesson, 10-20 min deep dive."
 version: 1.0.0
 platforms: [linux, macos, windows]
 ---
@@ -81,17 +81,23 @@ FAIL? Fix the script, re-run. (Max 2 iterations; then relax the weakest
 constraint deliberately and note it.)
 
 ### Stage 4 — CODE + PRODUCE
-Write `projects/<slug>/script.py` (Manim CE scenes; class names MUST equal
-scene ids in script.json). Use `scripts/helpers/components.py` and the visual
-rules in `references/04-visual.md`. No LaTeX/MathTex — Text-only is the norm.
-Then:
+Write `projects/<slug>/scenes.tsx` — one exported React component per scene;
+export names MUST equal scene ids in script.json. Each component receives
+`{timings}` props (per-line start/end seconds + text, measured from TTS) and
+animates against them via `useSec()`/`reveal()` from the shared theme
+(`templates/remotion-app/src/theme.tsx`: palette, Card, Chip, CodeCard,
+SceneShell with ambient drift). Follow the visual rules in
+`references/04-visual.md`. produce.py scaffolds `work/remotion-app/` from
+`templates/remotion-app/`, injects a manifest (exact frame counts + timings),
+and renders each scene with `npx remotion render`. Then:
 ```bash
 python3 scripts/produce.py --project projects/<slug> --quality qm   # 720p30
 # qh for 1080p60 delivery master, ql for fast drafts
 ```
-produce.py: per-line Kokoro prosody → soft music bed (ducked) → Manim render →
-**no-freeze alignment** (slow push-in, never a frozen frame) → stitch →
-loudnorm −16 LUFS → `out/final.mp4` + `out/subtitles.srt` + `out/scene_offsets.json`.
+produce.py: per-line Kokoro prosody → soft music bed (ducked) → Remotion render →
+align safety net (frames are exact by construction; push-in only if a clip runs
+short) → stitch → loudnorm −16 LUFS → `out/final.mp4` + `out/subtitles.srt` +
+`out/scene_offsets.json`.
 Audio design details: `references/05-audio.md`. ffmpeg internals: `references/06-production.md`.
 
 ### Stage 5 — CRITIC (media) + Stage 6 — PACK
@@ -130,7 +136,7 @@ add it here.
 | `references/01-research.md` | stage 1 (query design, authority, TinyFish pacing, fallback) |
 | `references/02-pedagogy.md` | stage 2 (pedagogy.json construction rules) |
 | `references/03-engagement.md` | stage 3 (hooks, re-hooks, open loops, pacing, arcs) |
-| `references/04-visual.md` | stage 4 (Manim patterns, palettes, typography, 0.22 gotchas) |
+| `references/04-visual.md` | stage 4 (Remotion patterns, palettes, typography, animation kit) |
 | `references/05-audio.md` | stage 4 (Kokoro API, prosody, music, loudness, SRT) |
 | `references/06-production.md` | stage 4/6 (ffmpeg, no-freeze, platform pack, delivery sizes) |
 | `references/07-troubleshooting.md` | whenever anything breaks |

@@ -41,7 +41,15 @@ two-phase, pipelined variant where planning and execution overlap.
    file:line refs, API/schema contracts, hard constraints, baselines, verification
    gates. Verified facts make plans fast and turn the planner into a drift
    detector — it spot-checks each fact and reports discrepancies instead of
-   guessing. Pre-write ALL missions up front; they cost nothing while workers run.
+   guessing.   Pre-write ALL missions up front; they cost nothing while workers run.
+   **Mission headers go STALE as main advances** — branch/worktree/base-SHA
+   references baked into an up-front mission file are wrong by dispatch time
+   (observed: a mission header named a branch deleted waves earlier, and a
+   relayed executor nearly worked the wrong tree). The DISPATCH CONTEXT is the
+   authority: always state the current worktree path, branch, and base SHA,
+   explicitly mark them as overriding the mission header, and when relaying
+   through mini, prepend that override into the executor's task text so the
+   stale header cannot win.
    **Label every unverified suspicion as a LEAD, never as fact** — a confident
    wrong hypothesis in the mission steers the whole plan (observed: a stated
    "COUNT vs SELECT predicate mismatch" cause was disproven by the planner,
@@ -319,7 +327,14 @@ two-phase, pipelined variant where planning and execution overlap.
 - **Load flakes vs regressions.** Parallel full-suite runs produce timeout flakes
   (e.g. 5 s vitest timeouts) that pass in isolation. Before classifying a failure
   as a regression, re-run the failing suite ALONE; passing in isolation ⇒ load
-  flake — note it in the commit/summary, don't chase it. For frontend batches,
+  flake — note it in the commit/summary, don't chase it.
+  **A worker's "flaky"/"pre-existing" label is a CLAIM, not evidence.** When a
+  truncated or dying child attributes a failing test to flakiness or a baseline
+  problem, disprove it with a true-base isolation probe: check out the BASE sha
+  (side worktree) and run ONLY that test file there. Passes at base ⇒ genuinely
+  pre-existing/environmental; fails at base ⇒ the worker's own change caused it.
+  Never accept a regression-dismissal without the base-sha run, and never let a
+  capped child's final summary be the last word on gate status. For frontend batches,
   record the baseline failure set BEFORE the first edit; that recorded set is the
   zero-new-failures reference for every later run.
 - **Schema-migration cards need a live DB proof or an honest skip.** When a card

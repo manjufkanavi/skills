@@ -20,6 +20,15 @@ This matters most in campaign/batch gating where a folded baseline is diffed
 against every later run — a one-sided normalization bug looks like a regression
 on every subsequent card.
 
+**Path-prefix variant of the same trap:** baselines hand-folded from older logs
+carry RELATIVE names (`foo_test.dart: Test name`) while fresh extractions keep
+the runner's ABSOLUTE paths (`/home/.../test/foo_test.dart: Test name`). The
+sets then differ on all entries — every line "changed" — while the actual
+failure sets are identical. Before declaring FAIL_SET_DIFFERS, normalize BOTH
+sides to bare filenames (`sed -E 's|^.*/||'`) and re-diff; only a post-
+normalization difference is a real regression. When in doubt, print both sorted
+lists side by side rather than trusting a single diff verdict.
+
 ## `testWidgets(..., skip:)` is `bool?`, not a reason string
 
 Unlike package:test's `test()`, flutter_test's `skip` parameter takes a boolean;
@@ -165,3 +174,38 @@ class _CurrentUserWatcher extends ConsumerWidget {
 // harness: home: _CurrentUserWatcher(child: const SettingsScreen())
 // overrides: currentUserProvider.overrideWith((ref) => Stream.value(_me()))
 ```
+
+## `.icon` button variants render PRIVATE widget types — type finders match zero
+
+On current Flutter, `FilledButton.icon`, `FilledButton.tonalIcon`, and
+`OutlinedButton.icon` build through private `_FilledButtonWithIcon`-family
+widgets — the public `FilledButton`/`OutlinedButton` types never appear in the
+element tree for these variants (observed across two SDK versions). So
+`find.widgetWithText(FilledButton, 'Copy')`, `tester.widgetList<FilledButton>(...)`,
+and `onPressed` introspection through those types match ZERO widgets even though
+the UI renders perfectly: a type census prints `filled=0 outlined=0` while the
+label texts are all present. A "Found 0 widgets of type X" failure on a visibly
+rendered button is the private-variant signature, not a missing/disabled control.
+
+Diagnosis recipe — one throwaway probe test (run on the GATE sdk, delete before
+commit): count button types and dump the label's ancestor chain:
+
+```dart
+debugPrint('filled=${find.byType(FilledButton).evaluate().length} '
+    'outlined=${find.byType(OutlinedButton).evaluate().length}');
+final anc = find.ancestor(
+  of: find.text('Copy guest link').first,
+  matching: find.byWidgetPredicate((w) => true),
+).evaluate();
+debugPrint(anc.map((e) => e.widget.runtimeType.toString()).join(' < '));
+// chain reveals: ... < _FilledButtonWithIconChild < _FilledButtonWithIcon < ...
+```
+
+Fix: rewrite the assertions BEHAVIOR-DRIVEN so they survive SDK-internal widget
+renames — tap by text/icon, then assert observable effects: clipboard writes
+(mock the platform channel), fake-service call sequences, snackbar texts,
+status-pill transitions. Assert DISABLED state as inert behavior (tap produces
+no state change and no further API calls), never `onPressed == null`
+introspection through a type the SDK renders privately. Corollary: a child's
+"all widget tests pass" claim can describe a transient pre-commit tree state —
+re-run the file on the gate SDK against the COMMITTED code before trusting it.

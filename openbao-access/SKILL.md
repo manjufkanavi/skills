@@ -224,6 +224,15 @@ curl -s https://iacgenie.iacgenie.com/api/health | head -5
 
 > See `references/live-credential-extraction.md` for the full workflow.
 
+## Instance Topology (multiple vaults, isolated tokens)
+
+More than one OpenBao instance exists in this infra; treat them as separate trusts:
+
+- **vault.iacgenie.com** (newvm-hosted, historical primary) — root token + unseal keys in the Mac `~/.bash_profile` (`OPENBAO_*` vars).
+- **Raspberry Pi native instance** (`ssh raspberry`, listener `http://0.0.0.0:8200`, systemd `openbao.service` User=openbao, config `/var/lib/openbao/config/openbao.hcl`, auto-unseal oneshot reading 2-of-3 Shamir keys). Probe it with **HTTP, never HTTPS** — `VAULT_ADDR=https://...` fails with "server gave HTTP response to HTTPS client"; export `VAULT_ADDR=http://127.0.0.1:8200` (or `BAO_ADDR`) first.
+- **Tokens are per-instance**: a root/service token from one vault is rejected (`403 permission denied`) on the other. Never assume portability — validate with `bao token lookup` or one cheap KV read against the TARGET instance before any write.
+- **Pi root-token access barrier**: `/var/lib/openbao/init_keys.json` is owned `openbao:openbao` mode 600 — unreadable by the SSH user, and sudo on the Pi is interactive-only (sudo-rs). When a Pi-root operation is required (e.g. first `bao kv put` to seed a service secret) and no token is provisioned elsewhere, STOP and ask the user to supply the root token or run the command themselves; do not loop on token guesses or attempt re-init/rekey.
+
 ## Security Notes
 
 1. All service tokens are read-only

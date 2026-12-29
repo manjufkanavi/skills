@@ -1,0 +1,13 @@
+[Unit]
+Description=WiFi Watchdog - recover rtw88 USB WiFi disconnects
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=10
+ExecStart=/usr/local/bin/wifi-watchdog.sh
+
+[Install]
+WantedBy=multi-user.target

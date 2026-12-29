@@ -3,15 +3,21 @@
 
 Inputs (project dir):
   script.json   engagement script (scenes -> lines with prosody + visual specs)
-  script.py     Manim scene classes (class names MUST equal scene ids in script.json)
+  scenes.tsx    Remotion scene components (export names MUST equal scene ids
+                in script.json; each takes {timings} props — line start/end/text)
 
-Pipeline: TTS(prosody) -> music bed -> manim render -> align(no-freeze) -> stitch
+Pipeline: TTS(prosody) -> music bed -> remotion render -> align(no-freeze) -> stitch
           -> mix(ducked music) + loudnorm -> SRT + scene_offsets.json
 Outputs (project/out/): final.mp4, subtitles.srt, scene_offsets.json, full_narration.wav
 
+produce.py scaffolds a throwaway Remotion app in work/remotion-app/ from
+templates/remotion-app/, injects a manifest with exact per-scene frame counts
+(from TTS durations) + per-line timings as defaultProps, and renders one
+composition per scene via `npx remotion render`.
+
 Interpreter auto-detection:
-  prefers the skill-local .venv (built by scripts/setup.sh) when it has BOTH
-  manim and kokoro_onnx; otherwise splits: manim from ~/.manim-env, TTS from system python3.
+  prefers the skill-local .venv (built by scripts/setup.sh) when it has
+  kokoro_onnx; otherwise falls back to system python3. Rendering needs node/npx.
 """
 import argparse, json, math, os, re, subprocess, time, wave, array, sys
 from pathlib import Path
@@ -34,27 +40,26 @@ def probe_dur(path):
     return float(out.decode().strip())
 
 def pick_interpreters():
-    cands = [SKILL / ".venv" / "bin" / "python",
-             Path.home() / "manim-env" / "bin" / "python",
-             Path(sys.executable), Path("/usr/bin/env"), ]
-    tts_py = manim_py = None
+    """Return (tts_python). Rendering uses node/npx from PATH."""
+    cands = [SKILL / ".venv" / "bin" / "python", Path(sys.executable)]
+    tts_py = None
     for c in cands:
-        if not c.exists() or c.name == "env":
-            if c.name == "env":
-                continue
+        if not c.exists():
             continue
-        ok_m = subprocess.run([str(c), "-c", "import manim"], capture_output=True).returncode == 0
         ok_k = subprocess.run([str(c), "-c", "import kokoro_onnx"], capture_output=True).returncode == 0
-        if ok_m: manim_py = manim_py or str(c)
-        if ok_k: tts_py = tts_py or str(c)
+        if ok_k:
+            tts_py = str(c)
+            break
     if tts_py is None:
-        # fall back to plain python3 (system 3.14 has kokoro_onnx on this host)
+        # fall back to plain python3 (system python may have kokoro_onnx)
         if subprocess.run(["python3", "-c", "import kokoro_onnx"], capture_output=True).returncode == 0:
             tts_py = "python3"
-    if not manim_py or not tts_py:
-        sys.exit(f"ERROR: need interpreters. manim={'yes' if manim_py else 'NO'} tts={'yes' if tts_py else 'NO'} — run scripts/setup.sh")
-    progress(f"interpreters: manim={manim_py}  tts={tts_py}")
-    return manim_py, tts_py
+    if tts_py is None:
+        sys.exit("ERROR: no interpreter with kokoro_onnx — run scripts/setup.sh")
+    if subprocess.run(["npx", "--version"], capture_output=True).returncode != 0:
+        sys.exit("ERROR: npx not found — install Node.js (brew install node)")
+    progress(f"interpreters: tts={tts_py}  render=npx(remotion)")
+    return tts_py
 
 def split_sentences(text, maxchars=300):
     if len(text) <= maxchars: return [text]
@@ -167,20 +172,106 @@ def make_music(total_dur, out_dir):
     progress(f"music bed generated ({total_dur:.0f}s)")
     return p
 
-QMAP = {"ql": ("480p15", 15, 854, 480), "qm": ("720p30", 30, 1280, 720), "qh": ("1080p60", 60, 1920, 1080)}
+QMAP = {"ql": (15, 854, 480), "qm": (30, 1280, 720), "qh": (60, 1920, 1080)}
 
-def render_scenes(manim_py, script_py, scenes, quality, out_dir):
-    qdir, fps, w, h = QMAP[quality]
-    out_dir = Path(out_dir)
+REMOTION_TEMPLATE = SKILL / "templates" / "remotion-app"
+
+ROOT_TSX = """import React from "react";
+import {Composition} from "remotion";
+import manifest from "./manifest.json";
+import * as scenes from "./scenes";
+import {FPS, WIDTH, HEIGHT} from "./config";
+
+export const RemotionRoot: React.FC = () => (
+  <>
+    {manifest.map((m) => {
+      const Comp = (scenes as Record<string, React.FC<any>>)[m.id];
+      if (!Comp) throw new Error(`scenes.tsx is missing export: ${m.id}`);
+      return (
+        <Composition
+          key={m.id}
+          id={m.id}
+          component={Comp}
+          durationInFrames={m.frames}
+          fps={FPS}
+          width={WIDTH}
+          height={HEIGHT}
+          defaultProps={{timings: m.timings}}
+        />
+      );
+    })}
+  </>
+);
+"""
+
+INDEX_TS = """import {registerRoot} from "remotion";
+import {RemotionRoot} from "./Root";
+
+registerRoot(RemotionRoot);
+"""
+
+def scaffold_remotion_app(proj, work_dir, scenes_tsx):
+    """Create work/remotion-app from the skill template + project scenes.tsx."""
+    app = Path(work_dir) / "remotion-app"
+    src = app / "src"
+    src.mkdir(parents=True, exist_ok=True)
+    for f in ["package.json", "tsconfig.json"]:
+        dst = app / f
+        if not dst.exists():
+            dst.write_text((REMOTION_TEMPLATE / f).read_text())
+    theme_dst = src / "theme.tsx"
+    if not theme_dst.exists():
+        theme_dst.write_text((REMOTION_TEMPLATE / "src" / "theme.tsx").read_text())
+    if not scenes_tsx.exists():
+        sys.exit(f"ERROR: {scenes_tsx} missing — author Remotion scene components "
+                 "(export names MUST equal scene ids in script.json)")
+    (src / "scenes.tsx").write_text(scenes_tsx.read_text())
+    if not (app / "node_modules").exists():
+        progress("npm install (remotion scaffold)...")
+        run(["npm", "install", "--no-audit", "--no-fund", "--loglevel=error"], cwd=app)
+    return app
+
+def render_scenes(tts_py, proj, script, scene_results, quality, work_dir):
+    """Render one Remotion composition per scene at EXACT narration length.
+
+    Frame counts come from measured TTS durations, so clips match the audio
+    by construction (align step is a ~no-op safety net). Per-line timings are
+    injected as defaultProps so scenes can animate on the voice.
+    """
+    fps, w, h = QMAP[quality]
+    scenes_tsx = proj / "scenes.tsx"
+    app = scaffold_remotion_app(proj, work_dir, scenes_tsx)
+    src = app / "src"
+
+    # manifest: exact frames + line timings per scene
+    manifest = []
+    for sc in script["scenes"]:
+        sid = sc["id"]
+        r = scene_results[sid]
+        manifest.append({
+            "id": sid,
+            "frames": max(1, math.ceil(r["dur"] * fps)),
+            "timings": [{"start": round(o["start"], 3), "end": round(o["end"], 3),
+                         "text": ln["text"]} for ln, o in zip(r["lines"], r["offsets"])],
+        })
+    (src / "manifest.json").write_text(json.dumps(manifest, indent=1))
+    (src / "config.ts").write_text(
+        f"export const FPS = {fps};\nexport const WIDTH = {w};\nexport const HEIGHT = {h};\n")
+    (src / "Root.tsx").write_text(ROOT_TSX)
+    (src / "index.ts").write_text(INDEX_TS)
+
+    out_dir = Path(work_dir) / "rem"
+    out_dir.mkdir(exist_ok=True)
     clips = []
     t0 = time.time()
-    for sc in scenes:
-        sid = sc["id"]
-        clip = script_py.parent / "media" / "videos" / script_py.stem / qdir / f"{sid}.mp4"
+    for m in manifest:
+        sid = m["id"]
+        clip = out_dir / f"{sid}.mp4"
         if not clip.exists():
-            progress(f"rendering {sid} ({quality})...")
-            run([manim_py, "-m", "manim", f"-{quality}", str(script_py), sid], cwd=script_py.parent)
-        clips.append((sc, clip))
+            progress(f"rendering {sid} ({quality}, {m['frames']} frames)...")
+            run(["npx", "remotion", "render", "src/index.ts", sid, str(clip),
+                 "--log=error", "--codec=h264"], cwd=app, timeout=1800)
+        clips.append((next(sc for sc in script["scenes"] if sc["id"] == sid), clip))
         progress(f"  {sid} done ({time.time()-t0:.0f}s elapsed total)")
     return clips
 
@@ -238,21 +329,19 @@ def main():
     a = ap.parse_args()
     proj = Path(a.project).resolve()
     script = json.loads((proj / "script.json").read_text())
-    script_py = proj / "script.py"
-    if not script_py.exists(): sys.exit("ERROR: script.py (Manim scenes) missing")
     out = proj / "out"; work = proj / "work"; out.mkdir(exist_ok=True); work.mkdir(exist_ok=True)
-    qdir, fps, w, h = QMAP[a.quality]
+    fps, w, h = QMAP[a.quality]
 
-    manim_py, tts_py = pick_interpreters()
+    tts_py = pick_interpreters()
     progress("STEP 1/6 TTS (Kokoro, per-line prosody)")
     t0 = time.time()
     scene_results = synth_scenes(script, work / "tts")
     progress(f"TTS total {time.time()-t0:.0f}s")
 
-    progress("STEP 2/6 render Manim scenes")
+    progress("STEP 2/6 render Remotion scenes")
     (proj / "scene_targets.json").write_text(json.dumps(
         {sc["id"]: round(scene_results[sc["id"]]["dur"] + 0.30, 2) for sc in script["scenes"]}))
-    clips = render_scenes(manim_py, script_py, script["scenes"], a.quality, work)
+    clips = render_scenes(tts_py, proj, script, scene_results, a.quality, work)
 
     progress("STEP 3/6 align clips to narration (no-freeze push-in)")
     aligned, starts, cum = [], [], 0.0

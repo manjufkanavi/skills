@@ -71,6 +71,26 @@ cd /Users/manjunathkanavi/.nanobot/workspace/git_clone_dir && /Users/manjunathka
 
 ---
 
+### F. Supervised two-phase pattern (plan → approve → execute) — PROVEN
+For non-trivial coding missions run agy in TWO phases so a supervisor reviews the plan before edits land:
+1. **Plan phase**: write the mission/prompt to a FILE (never inline `-p '...'` — shell mangles quotes and truncates), then run via a Python runner (`subprocess.run([AGY, '-p', prompt_text, '--model', m, '--mode', 'plan', '--dangerously-skip-permissions', '--add-dir', worktree])`) with a timeout cap and stdout markers (`AGY_EXIT=`, elapsed). Plan mode writes `implementation_plan.md` under `~/.gemini/antigravity-cli/brain/<id>/` and ENDS BY ASKING approval of its design decisions — that question is the handoff point, not a stall.
+2. **Supervisor review**: read the plan tail; adjudicate every design decision it raises (chaining/ordering/semantics); write an approval prompt file that APPROVES each decision explicitly, adds any scope corrections, restates the hard rules (worktree-only, commit-via-`git commit -F <file>`, never push, no secret literals, frozen-contract list), and demands a structured final report (STATUS/SHA/files/test results/deferred items).
+3. **Execute phase**: same runner with `--mode accept-edits` PLUS `--continue` (resumes the project-scoped conversation so the plan context carries over — verified working across phases).
+4. **Harvest by repo state, never by narrative**: judge completion with `git log --oneline -2` + `git status --porcelain` in the worktree; verify the worker's claims independently (py_compile / build / targeted tests / grep for redaction-corruption markers) before merging. Worker summaries are self-reports.
+Typical timings on gemini-4-hydrogen-high: plan ~130-170s, accept-edits implementation ~200-400s for a full backend or UI task — budget runner timeouts ≥3300s and run as a background job with completion notification.
+
+---
+
+### G. Parallel lanes with a local subagent + surgical fast path
+
+agy runs on Google's CLOUD Gemini models, so it consumes ZERO local GPU/memory. That makes it the ideal second lane whenever a local Splash/Ollama subagent is already busy with a heavy task: run agy in its OWN separate git worktree (`--add-dir <worktree>`) concurrently with the local child and you get true parallelism with no contention. The coordinator still merges serially (one worktree → main at a time) and verifies each lane independently.
+
+For SMALL surgical changes (single-line removals, a locator/type swap, a config tweak), SKIP plan mode entirely: write a fully-specified prompt FILE containing (a) the exact file + line anchor, (b) what must be preserved intact (routes, i18n keys, sibling links), (c) the exact verification commands with their expected baselines, and (d) an explicit "do NOT commit — leave the change uncommitted; the coordinator owns git". Then run `--mode accept-edits` directly. Verified: a sidebar-item removal completed in ~42s with agy self-running build/lint/vitest/key-parity and returning structured JSON gate results.
+
+agy's JSON self-report is still a self-report — audit the actual `git diff` (scope + the one intended line) and re-run the stated gates yourself before merging. Never merge on agy's narrative alone.
+
+---
+
 ## 3. Recommended Workflows for Nanobot
 
 1. **Target Workspace**: Always execute `agy` commands with `cwd=/Users/manjunathkanavi/.nanobot/workspace/git_clone_dir` or with `--add-dir /Users/manjunathkanavi/.nanobot/workspace/git_clone_dir`.
