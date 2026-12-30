@@ -28,11 +28,12 @@ Jarvis is the principal orchestrator role (`~/.hermes/profiles/jarvis`, persona 
 
 ## Core Orchestration Workflow (End-to-End)
 
-### Phase 0 — Understand Task, Full Codebase & Expected Outcomes
+### Phase 0 — Understand Task, Discover Profiles & Pin Expected Outcomes
 1. **Parse the objective:** Extract scope, target repo(s), deploy target (e.g., `homeserver` docker-compose / Android emulator / web), and constraints.
-2. **Explore the full codebase (read-only):** Map architecture, routers/services/UI modules, existing `.agent/personas/*` and `AGENTS.md`, locked ADRs, frozen E2E contracts, and test suites.
-3. **Measure clean baselines:** Capture exact passing/failing test **name sets** (never raw counts alone), lint/typecheck error signatures, and current HEAD SHAs across Mac and `homeserver`.
-4. **Pin expected outcomes:** Write concrete, falsifiable acceptance criteria and verification gates (build, deploy, test, and visual checks) before writing any plan.
+2. **Discover available Hermes profiles & personas:** Run `scripts/jarvis_kanban.py discover-profiles` (and `hermes profile list`) plus read `<repo>/.agent/personas/*` to map every specialist profile (`*-ux`, `*-ui`, `*-frontend`, `*-backend`, `*-qa`, `*-devops`, `*-security`, `*-docs`, `*-pm`, `*-marketing`, `*-architect`, fallback `jarvis`).
+3. **Explore the full codebase (read-only):** Map architecture, routers/services/UI modules, existing `.agent/personas/*` and `AGENTS.md`, locked ADRs, frozen E2E contracts, and test suites.
+4. **Measure clean baselines:** Capture exact passing/failing test **name sets** (never raw counts alone), lint/typecheck error signatures, and current HEAD SHAs across Mac and `homeserver`.
+5. **Pin expected outcomes:** Write concrete, falsifiable acceptance criteria and verification gates (build, deploy, test, and visual checks) before writing any plan.
 
 ### Phase 1 — Master Plan via Claude Code Plan Mode
 Use headless Claude Code in read-only plan mode (`scripts/jarvis_lanes.py plan`) pointing at local Splash (`http://127.0.0.1:8000`) or homeserver Darkbloom (`https://api.darkbloom.dev`):
@@ -41,31 +42,32 @@ Use headless Claude Code in read-only plan mode (`scripts/jarvis_lanes.py plan`)
 - Resolve open decisions yourself (unless irreversible/high-stakes) and record them as explicit `SUPERVISOR DECISIONS`.
 - Decompose the master plan into small, atomic, file-disjoint tasks with explicit scopes, dependencies, and verification commands.
 
-### Phase 2 — Fresh Kanban Board on `homeserver`
+### Phase 2 — Fresh Kanban Board on `homeserver` (Profile-Assigned)
 Create a dedicated, task-relevant board on `homeserver` (`ssh homeserver '~/.local/bin/hermes kanban ...'`) and load all tasks atomically using `scripts/jarvis_kanban.py`:
 1. `boards create <slug>` + `boards rename <slug> "<Task Title>"`.
-2. Bulk-create all tasks in ONE script invocation with `--initial-status blocked` (prevents the 60s gateway dispatcher on `homeserver` from racing and claiming cards mid-setup) and `--body-file` (copied/piped cleanly to `homeserver`, avoiding shell quoting traps).
-3. Wire dependencies via `link <parent_id> <child_id>`.
-4. Persist `<workdir>/cards_map.json` mapping task keys to `t_<hex>` IDs.
+2. **Assign every task to its relevant Hermes profile (`--assignee <profile>`):** Route UX research/design tasks to `*-ux`, Flutter/React UI tasks to `*-ui`/`*-frontend`, API/DB tasks to `*-backend`, E2E/test tasks to `*-qa`, infra/CI/deploy tasks to `*-devops`, security tasks to `*-security`, documentation to `*-docs`, PM/PRD to `*-pm`/`*-product`, marketing/ASO to `*-marketing`, architecture to `*-architect`, and general orchestration to `jarvis` (`jarvis_kanban.py bootstrap --repo <path>` auto-resolves role/domain hints to real profiles).
+3. Bulk-create all tasks in ONE script invocation with `--initial-status blocked` (prevents the 60s gateway dispatcher on `homeserver` from racing and claiming cards mid-setup) and `--body-file` (copied/piped cleanly to `homeserver`, avoiding shell quoting traps).
+4. Wire dependencies via `link <parent_id> <child_id>`.
+5. Persist `<workdir>/cards_map.json` mapping task keys to `t_<hex>` IDs and assigned profiles.
 
 ### Phase 3 — Execution Modes
 
 #### Mode A: Standard Single-Task Loop (Default / Coupled Tasks)
 For sequential tasks or edits touching shared build artifacts (e.g., `mobile/`):
-1. **Plan (`claude -p --permission-mode plan`)**: Produce/spot-check the exact file-level plan (skip only for trivial mechanical codemods with exact mapping tables).
-2. **Execute (`mini --exit-immediately -t ...`)**: Run `mini-swe-agent` from repo root via `scripts/jarvis_lanes.py mini`, leaving git untouched (`"Do NOT commit/push"`).
+1. **Plan (`claude -p --permission-mode plan`)**: Run with `--profile <assigned_profile>` (`jarvis_lanes.py plan --profile ...`) so planning inherits that profile's `SOUL.md` and `.agent/personas/<role>` quality bars (skip only for trivial mechanical codemods with exact mapping tables).
+2. **Execute (`mini --exit-immediately -t ...` or `hermes -p <assigned_profile>`)**: Run `mini-swe-agent` via `scripts/jarvis_lanes.py mini --profile <assigned_profile>` (or `hermes-lane --profile <assigned_profile>`) from repo root, leaving git untouched (`"Do NOT commit/push"`).
 3. **Verify**: Run build, deploy (if server/UI changed), and tests; diff failure NAME sets against baseline; run red/green stash proof on behavior fixes; run visual QA if UI changed.
 4. **Commit & Push**: Stage exact changed paths (`git add <paths>`, never blind `-A` on dirty trees), scan diff for `***` redactor masks or secret literals, commit via `git commit -F <msgfile>` with `Kanban: <task_id>` trailer, push (`origin` + `gitea` if configured), verify `git ls-remote`.
-5. **Close Card**: `hermes kanban --board <slug> complete <id> --force --summary "..."` citing commit SHA and actual gate output.
+5. **Close Card**: `hermes kanban --board <slug> complete <id> --force --summary "..."` citing commit SHA, assigned profile, and actual gate output.
 
 #### Mode B: 3 Concurrent Agents (Bigger / File-Disjoint Tasks)
-When tasks are large and shardable into file-disjoint waves, use `scripts/jarvis_lanes.py dispatch` to launch **3 concurrent lanes** over isolated git worktrees (`~/.hermes/worktrees/wt-lane{1,2,3}`):
+When tasks are large and shardable into file-disjoint waves, use `scripts/jarvis_lanes.py dispatch` to launch **3 concurrent lanes** over isolated git worktrees (`~/.hermes/worktrees/wt-lane{1,2,3}`), injecting the task's assigned Hermes profile (`SOUL.md` + `.agent/personas/<role>`) into every lane:
 
 | Lane | Path | Planner | Executor | Notes |
 |---|---|---|---|---|
-| **Lane 1** | Hermes Agent Subagent | Claude Code (`--permission-mode plan`) | `mini-swe-agent` (`mini`) | Uses `delegate_task` (inside Hermes) or `hermes -p jarvis chat -q ... --oneshot` |
-| **Lane 2** | `agy` CLI | `agy --mode plan` | `agy --mode accept-edits --continue` | Runs on Google Cloud Gemini (`gemini-4-hydrogen-high` / `gemini-helium-high`); zero local GPU contention |
-| **Lane 3** | `freebuff` TUI | `/plan <prompt>` inside PTY | Execution prompt inside PTY | Driven via `pty.fork()`, **DeepSeek model enforced** (`deepseek/deepseek-v4-flash` or `deepseek-v4-pro`) |
+| **Lane 1** | Hermes Agent Subagent | Claude Code (`--permission-mode plan`) | `mini-swe-agent` (`mini`) | Uses `delegate_task` or `hermes -p <assigned_profile> chat --query-file ... --oneshot` (or Claude+mini with `<assigned_profile>` context) |
+| **Lane 2** | `agy` CLI | `agy --mode plan` | `agy --mode accept-edits --continue` | Runs on Google Cloud Gemini (`gemini-4-hydrogen-high` / `gemini-helium-high`) with `<assigned_profile>` role context; zero local GPU contention |
+| **Lane 3** | `freebuff` TUI | `/plan <prompt>` inside PTY | Execution prompt inside PTY | Driven via `pty.fork()`, **DeepSeek model enforced** (`deepseek/deepseek-v4-flash` or `deepseek-v4-pro`) + `<assigned_profile>` role context |
 
 **3-Lane Safety Rules:**
 - **Pre-dispatch smoke probe:** Run a 30–45s probe per lane before dispatching a wave. If any lane (especially `freebuff` PTY on ad/session limits) fails or stalls twice, mark it `DEGRADED` in `STATE.json` and redistribute its tasks to surviving lanes — never stall the campaign.
@@ -91,8 +93,9 @@ Use `scripts/jarvis_vision.py` whenever a task alters UI, needs screenshot under
 
 | File | Purpose |
 |---|---|
-| `scripts/jarvis_kanban.py` | Manage `homeserver` Kanban boards & tasks (`create-board`, `bulk-load`, `list`, `complete`, `stats`) safely over SSH |
-| `scripts/jarvis_lanes.py` | Run single lanes (`plan`, `mini`, `agy`, `freebuff`) or 3-lane concurrent `dispatch` with smoke checks & DeepSeek pinning |
+| `scripts/jarvis_profiles.py` | Discover local/remote Hermes profiles, route tasks to specialist profiles, and load `SOUL.md` + `.agent/personas/*` context |
+| `scripts/jarvis_kanban.py` | Discover profiles and manage `homeserver` Kanban boards & tasks (`discover-profiles`, `bootstrap`, `list`, `complete`, `stats`) safely over SSH |
+| `scripts/jarvis_lanes.py` | Run profile-aware single lanes (`plan`, `mini`, `hermes-lane`, `agy`, `freebuff`) or 3-lane concurrent `dispatch` with smoke checks & DeepSeek pinning |
 | `scripts/jarvis_vision.py` | Visual + pixel-level QA (`agy`, Darkbloom API via `homeserver ~/.bash_profile`, PIL pixel metrics & zoom crops) |
 | `scripts/jarvis_report.py` | Build self-contained HTML summary page and deliver to Telegram via `hermes send` |
 | `references/jarvis-persona.md` | Full 20-year-experienced Jarvis persona spec (also linked from `~/.hermes/.agent/personas/jarvis.md`) |
@@ -103,13 +106,18 @@ Use `scripts/jarvis_vision.py` whenever a task alters UI, needs screenshot under
 ## Quick Start Commands
 
 ```bash
-# 1. Create a fresh Kanban board on homeserver & load tasks from JSON
+# 0. Discover available specialist Hermes profiles first
+python3 ~/.hermes/skills/jarvis/scripts/jarvis_kanban.py discover-profiles
+
+# 1. Create a fresh Kanban board on homeserver & assign tasks to relevant Hermes profiles
 python3 ~/.hermes/skills/jarvis/scripts/jarvis_kanban.py bootstrap \
+  --repo ~/.hermes/git_clone_dir/splitaro \
   --slug splitaro_auth_v2 --name "Splitaro Auth V2" --tasks-json /tmp/tasks.json
 
-# 2. Run Claude Code plan mode on a mission file
+# 2. Run Claude Code plan mode using the assigned specialist profile context
 python3 ~/.hermes/skills/jarvis/scripts/jarvis_lanes.py plan \
-  --repo ~/.hermes/git_clone_dir/splitaro --mission /tmp/mission.md --out /tmp/plan.md
+  --repo ~/.hermes/git_clone_dir/splitaro --profile splitaro-backend \
+  --mission /tmp/mission.md --out /tmp/plan.md
 
 # 3. Run 3 concurrent lanes (Hermes+Claude+mini | agy | freebuff DeepSeek) across worktrees
 python3 ~/.hermes/skills/jarvis/scripts/jarvis_lanes.py dispatch \

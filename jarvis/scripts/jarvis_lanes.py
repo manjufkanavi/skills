@@ -26,6 +26,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from jarvis_profiles import load_profile_context, resolve_profile_for_task
+
 PATH_PREFIX = os.path.expanduser("~/.local/bin") + ":/opt/homebrew/bin:" + os.environ.get("PATH", "")
 DEFAULT_WORKTREE_ROOT = os.path.expanduser("~/.hermes/worktrees")
 FREEBUFF_SETTINGS = Path(os.path.expanduser("~/.config/manicode/settings.json"))
@@ -74,6 +76,13 @@ def build_claude_env(base_url: str = "http://127.0.0.1:8000", model: str | None 
     return env
 
 
+def _inject_profile_header(text: str, profile: str | None, repo: str | None) -> str:
+    if not profile:
+        return text
+    ctx = load_profile_context(profile, repo=repo)
+    return f"=== ROLE PROFILE ASSIGNMENT ===\n{ctx}\n=== END ROLE PROFILE ===\n\n{text}"
+
+
 def run_claude_plan(
     repo: str,
     mission_file: str,
@@ -82,9 +91,10 @@ def run_claude_plan(
     timeout_sec: int = 900,
     base_url: str = "http://127.0.0.1:8000",
     model: str | None = None,
+    profile: str | None = None,
 ) -> dict[str, Any]:
     """Run headless `claude -p --permission-mode plan` with alarm cap & plan extraction."""
-    mission_text = Path(mission_file).read_text()
+    mission_text = _inject_profile_header(Path(mission_file).read_text(), profile, repo)
     plans_dir = Path(os.path.expanduser("~/.claude/plans"))
     before_mtimes = {
         p: p.stat().st_mtime for p in plans_dir.glob("*.md")
@@ -161,9 +171,10 @@ def run_mini_exec(
     prompt_file: str,
     log_file: str,
     timeout_sec: int = 1800,
+    profile: str | None = None,
 ) -> dict[str, Any]:
     """Execute a self-contained prompt via mini-swe-agent."""
-    prompt_text = Path(prompt_file).read_text()
+    prompt_text = _inject_profile_header(Path(prompt_file).read_text(), profile, repo)
     env = dict(os.environ)
     env["PATH"] = PATH_PREFIX
     env.pop("PYTHONPATH", None)
@@ -205,6 +216,51 @@ def _unwrap_agy_output(raw: str) -> str:
     return txt
 
 
+def run_hermes_profile_lane(
+    repo: str,
+    mission_file: str,
+    log_file: str,
+    profile: str = "jarvis",
+    timeout_sec: int = 1800,
+) -> dict[str, Any]:
+    """Execute a task via Hermes CLI scoped to the relevant specialist profile (`hermes -p <profile>`)."""
+    mission_text = Path(mission_file).read_text()
+    wrapped_prompt = (
+        f"Acting as Hermes profile `{profile}`, execute this task inside `{repo}`:\n"
+        "1. Run Claude Code in read-only plan mode (`claude -p --permission-mode plan`) to produce an exact plan.\n"
+        "2. Execute the plan using `mini` (`mini-swe-agent` via `--exit-immediately -t`).\n"
+        "3. Verify tests/checks and report exact file diffs and gate output. Do NOT git push.\n\n"
+        + mission_text
+    )
+    query_path = Path(log_file).with_suffix(".query.md")
+    query_path.parent.mkdir(parents=True, exist_ok=True)
+    query_path.write_text(wrapped_prompt)
+
+    env = dict(os.environ)
+    env["PATH"] = PATH_PREFIX
+    env.pop("PYTHONPATH", None)
+    t0 = time.time()
+    cmd = [
+        "perl", "-e", f"alarm {timeout_sec}; exec @ARGV",
+        "hermes", "-p", profile, "chat", "--query-file", str(query_path),
+        "--oneshot", "-Q", "--in", repo, "--yolo",
+    ]
+    proc = subprocess.run(cmd, cwd=repo, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout_sec + 30)
+    elapsed = round(time.time() - t0, 2)
+    Path(log_file).write_text(
+        f"HERMES_PROFILE={profile}\nHERMES_EXIT={proc.returncode}\nELAPSED={elapsed}s\n--- STDOUT ---\n{proc.stdout}\n--- STDERR ---\n{proc.stderr}\n"
+    )
+    status = subprocess.run(["git", "-C", repo, "status", "--porcelain"], capture_output=True, text=True).stdout.strip()
+    return {
+        "ok": proc.returncode == 0,
+        "profile": profile,
+        "exit_code": proc.returncode,
+        "elapsed": elapsed,
+        "dirty_files": status.splitlines(),
+        "log_file": log_file,
+    }
+
+
 def run_agy_lane(
     repo: str,
     mission_file: str,
@@ -212,11 +268,12 @@ def run_agy_lane(
     model: str = "gemini-4-hydrogen-high",
     skip_plan: bool = False,
     timeout_sec: int = 1800,
+    profile: str | None = None,
 ) -> dict[str, Any]:
     """Run agy CLI in two-phase (plan -> accept-edits --continue) or direct accept-edits."""
     if model not in VALID_AGY_MODELS:
         raise ValueError(f"Unsupported agy model {model!r}; valid: {VALID_AGY_MODELS}")
-    mission_text = Path(mission_file).read_text()
+    mission_text = _inject_profile_header(Path(mission_file).read_text(), profile, repo)
     env = dict(os.environ)
     env["PATH"] = PATH_PREFIX
     env.pop("PYTHONPATH", None)
@@ -298,8 +355,10 @@ def run_freebuff_pty(
     two_phase_plan: bool = True,
     timeout_sec: int = 900,
     settle_sec: int = 20,
+    profile: str | None = None,
 ) -> dict[str, Any]:
     """Drive interactive freebuff TUI via PTY with DeepSeek model pinned and non-blocking SIGKILL teardown."""
+    prompt_text = _inject_profile_header(prompt_text, profile, repo)
     pinned = pin_freebuff_deepseek_model(model)
     freebuff_bin = shutil.which("freebuff", path=PATH_PREFIX) or "/opt/homebrew/bin/freebuff"
 
@@ -532,26 +591,50 @@ def cmd_dispatch(args: argparse.Namespace) -> int:
 
     def run_one_task(lane_id: str, wt: str, t: dict[str, Any]) -> dict[str, Any]:
         tid = t.get("key") or t.get("kanban_id") or "task"
+        assigned_profile = resolve_profile_for_task(
+            explicit_profile=t.get("assignee") or t.get("profile"),
+            role_hint=t.get("role"),
+            title=t.get("title", ""),
+            body=t["prompt"],
+            files=t.get("files"),
+            repo=args.repo,
+        )
         mission_path = run_dir / f"{tid}_mission.md"
-        mission_body = t["prompt"] + f"\n\nWORKTREE ROOT: {wt}\nDo NOT git push. Leave verified changes in {wt}.\n"
+        mission_body = t["prompt"] + f"\n\nWORKTREE ROOT: {wt}\nASSIGNED PROFILE: {assigned_profile}\nDo NOT git push. Leave verified changes in {wt}.\n"
         mission_path.write_text(mission_body)
         log_base = run_dir / f"{tid}_{lane_id}"
 
         if lane_id == "lane1":
-            plan_res = run_claude_plan(
-                repo=wt,
-                mission_file=str(mission_path),
-                out_plan=f"{log_base}_plan.md",
-                log_file=f"{log_base}_plan.log",
-                timeout_sec=int(t.get("plan_timeout", 600)),
-            )
-            exec_prompt_path = run_dir / f"{tid}_exec.md"
-            plan_ptr = plan_res.get("out_plan") or str(mission_path)
-            exec_prompt_path.write_text(
-                f"Read plan {plan_ptr} first, then implement precisely in {wt}.\n\n{mission_body}\n"
-                "End with: echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\n"
-            )
-            res = run_mini_exec(repo=wt, prompt_file=str(exec_prompt_path), log_file=f"{log_base}_mini.log", timeout_sec=int(t.get("timeout", 1800)))
+            if t.get("lane1_mode", args.lane1_mode) == "hermes-cli":
+                res = run_hermes_profile_lane(
+                    repo=wt,
+                    mission_file=str(mission_path),
+                    log_file=f"{log_base}_hermes.log",
+                    profile=assigned_profile,
+                    timeout_sec=int(t.get("timeout", 1800)),
+                )
+            else:
+                plan_res = run_claude_plan(
+                    repo=wt,
+                    mission_file=str(mission_path),
+                    out_plan=f"{log_base}_plan.md",
+                    log_file=f"{log_base}_plan.log",
+                    timeout_sec=int(t.get("plan_timeout", 600)),
+                    profile=assigned_profile,
+                )
+                exec_prompt_path = run_dir / f"{tid}_exec.md"
+                plan_ptr = plan_res.get("out_plan") or str(mission_path)
+                exec_prompt_path.write_text(
+                    f"Read plan {plan_ptr} first, then implement precisely in {wt}.\n\n{mission_body}\n"
+                    "End with: echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\n"
+                )
+                res = run_mini_exec(
+                    repo=wt,
+                    prompt_file=str(exec_prompt_path),
+                    log_file=f"{log_base}_mini.log",
+                    timeout_sec=int(t.get("timeout", 1800)),
+                    profile=assigned_profile,
+                )
         elif lane_id == "lane2":
             res = run_agy_lane(
                 repo=wt,
@@ -560,6 +643,7 @@ def cmd_dispatch(args: argparse.Namespace) -> int:
                 model=t.get("agy_model", "gemini-4-hydrogen-high"),
                 skip_plan=bool(t.get("skip_plan", False)),
                 timeout_sec=int(t.get("timeout", 1800)),
+                profile=assigned_profile,
             )
         else:
             res = run_freebuff_pty(
@@ -569,10 +653,11 @@ def cmd_dispatch(args: argparse.Namespace) -> int:
                 model=t.get("deepseek_model", "deepseek/deepseek-v4-flash"),
                 two_phase_plan=not bool(t.get("skip_plan", False)),
                 timeout_sec=int(t.get("timeout", 900)),
+                profile=assigned_profile,
             )
         audit = _audit_worktree(wt, base_ref)
         status = "OK" if res.get("ok") and audit["redactor_masks"] == 0 else "FAIL"
-        entry = {"lane": lane_id, "worktree": wt, "status": status, "result": res, "audit": audit}
+        entry = {"lane": lane_id, "profile": assigned_profile, "worktree": wt, "status": status, "result": res, "audit": audit}
         with lock:
             state["tasks"][tid] = entry
         save_state()
@@ -605,19 +690,29 @@ def build_parser() -> argparse.ArgumentParser:
     pl.add_argument("--log", default="/tmp/jarvis_claude_plan.log")
     pl.add_argument("--base-url", default="http://127.0.0.1:8000")
     pl.add_argument("--model")
+    pl.add_argument("--profile", help="Hermes specialist profile whose SOUL/persona guides planning")
     pl.add_argument("--timeout", type=int, default=900)
 
     mn = sub.add_parser("mini", help="Run mini-swe-agent on a prompt file")
     mn.add_argument("--repo", required=True)
     mn.add_argument("--prompt", required=True)
     mn.add_argument("--log", default="/tmp/jarvis_mini_exec.log")
+    mn.add_argument("--profile", help="Hermes specialist profile whose SOUL/persona guides execution")
     mn.add_argument("--timeout", type=int, default=1800)
+
+    hm = sub.add_parser("hermes-lane", help="Run Hermes CLI directly using the assigned specialist profile (-p <profile>)")
+    hm.add_argument("--repo", required=True)
+    hm.add_argument("--mission", required=True)
+    hm.add_argument("--profile", default="jarvis")
+    hm.add_argument("--log", default="/tmp/jarvis_hermes_lane.log")
+    hm.add_argument("--timeout", type=int, default=1800)
 
     ag = sub.add_parser("agy", help="Run agy CLI plan + execute")
     ag.add_argument("--repo", required=True)
     ag.add_argument("--mission", required=True)
     ag.add_argument("--log", default="/tmp/jarvis_agy.log")
     ag.add_argument("--model", default="gemini-4-hydrogen-high")
+    ag.add_argument("--profile", help="Hermes specialist profile whose SOUL/persona guides execution")
     ag.add_argument("--skip-plan", action="store_true")
     ag.add_argument("--timeout", type=int, default=1800)
 
@@ -626,6 +721,7 @@ def build_parser() -> argparse.ArgumentParser:
     fb.add_argument("--prompt", required=True, help="Path to prompt file")
     fb.add_argument("--log", default="/tmp/jarvis_freebuff.log")
     fb.add_argument("--model", default="deepseek/deepseek-v4-flash")
+    fb.add_argument("--profile", help="Hermes specialist profile whose SOUL/persona guides execution")
     fb.add_argument("--skip-plan", action="store_true")
     fb.add_argument("--timeout", type=int, default=900)
 
@@ -637,6 +733,7 @@ def build_parser() -> argparse.ArgumentParser:
     dp.add_argument("--spec", required=True)
     dp.add_argument("--state", required=True)
     dp.add_argument("--worktree-root", default=DEFAULT_WORKTREE_ROOT)
+    dp.add_argument("--lane1-mode", choices=["claude-mini", "hermes-cli"], default="claude-mini")
     dp.add_argument("--skip-smoke", action="store_true")
     return p
 
@@ -644,20 +741,24 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = build_parser().parse_args()
     if args.cmd == "plan":
-        res = run_claude_plan(args.repo, args.mission, args.out, args.log, args.timeout, args.base_url, args.model)
+        res = run_claude_plan(args.repo, args.mission, args.out, args.log, args.timeout, args.base_url, args.model, args.profile)
         print(json.dumps(res, indent=2))
         return 0 if res["ok"] else 1
     if args.cmd == "mini":
-        res = run_mini_exec(args.repo, args.prompt, args.log, args.timeout)
+        res = run_mini_exec(args.repo, args.prompt, args.log, args.timeout, args.profile)
+        print(json.dumps(res, indent=2))
+        return 0 if res["ok"] else 1
+    if args.cmd == "hermes-lane":
+        res = run_hermes_profile_lane(args.repo, args.mission, args.log, args.profile, args.timeout)
         print(json.dumps(res, indent=2))
         return 0 if res["ok"] else 1
     if args.cmd == "agy":
-        res = run_agy_lane(args.repo, args.mission, args.log, args.model, args.skip_plan, args.timeout)
+        res = run_agy_lane(args.repo, args.mission, args.log, args.model, args.skip_plan, args.timeout, args.profile)
         print(json.dumps(res, indent=2))
         return 0 if res["ok"] else 1
     if args.cmd == "freebuff":
         text = Path(args.prompt).read_text() if os.path.isfile(args.prompt) else args.prompt
-        res = run_freebuff_pty(args.repo, text, args.log, args.model, not args.skip_plan, args.timeout)
+        res = run_freebuff_pty(args.repo, text, args.log, args.model, not args.skip_plan, args.timeout, profile=args.profile)
         print(json.dumps(res, indent=2))
         return 0 if res["ok"] else 1
     if args.cmd == "smoke":

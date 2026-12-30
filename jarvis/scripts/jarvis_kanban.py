@@ -15,6 +15,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from jarvis_profiles import list_local_profiles, resolve_profile_for_task
+
 DEFAULT_HOST = os.environ.get("JARVIS_KANBAN_HOST", "homeserver")
 REMOTE_HERMES = os.environ.get("JARVIS_REMOTE_HERMES", "~/.local/bin/hermes")
 
@@ -210,18 +212,54 @@ print(json.dumps({
 """
 
 
+def cmd_discover_profiles(args: argparse.Namespace) -> int:
+    local = list_local_profiles()
+    remote_res = run_kanban_cmd(["assignees", "--json"], host=args.host)
+    remote = []
+    if remote_res.returncode == 0 and remote_res.stdout.strip():
+        try:
+            remote = json.loads(remote_res.stdout)
+        except Exception:
+            remote = []
+    print(json.dumps({
+        "local_profiles": local,
+        "remote_host": args.host,
+        "remote_assignees": remote,
+    }, indent=2))
+    return 0
+
+
 def cmd_bootstrap(args: argparse.Namespace) -> int:
     tasks = json.loads(Path(args.tasks_json).read_text())
     if not isinstance(tasks, list):
         raise ValueError("tasks JSON must be a list of task objects")
+    enriched_tasks: list[dict[str, Any]] = []
+    for t in tasks:
+        item = dict(t)
+        resolved = resolve_profile_for_task(
+            explicit_profile=item.get("assignee") or item.get("profile"),
+            role_hint=item.get("role"),
+            title=item.get("title", ""),
+            body=item.get("body", ""),
+            files=item.get("files"),
+            repo=args.repo,
+            default_profile=args.default_assignee,
+        )
+        item["assignee"] = resolved
+        enriched_tasks.append(item)
+
     payload = {
         "hermes_bin": REMOTE_HERMES if args.host != "local" else "hermes",
         "slug": args.slug,
         "name": args.name,
-        "tasks": tasks,
+        "tasks": enriched_tasks,
         "replace": args.replace,
     }
     res = run_remote_python(BOOTSTRAP_SCRIPT, payload, host=args.host, timeout=180)
+    res["assignments"] = {
+        (t.get("key") or f"task_{i+1}"): t["assignee"]
+        for i, t in enumerate(enriched_tasks)
+    }
     if args.out_map:
         out_path = Path(args.out_map)
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -289,10 +327,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--host", default=DEFAULT_HOST, help="SSH host (default: homeserver; use 'local' for Mac)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    b = sub.add_parser("bootstrap", help="Create fresh board and atomically load blocked tasks + links")
+    dp = sub.add_parser("discover-profiles", help="Discover local Hermes profiles and remote Kanban assignees")
+
+    b = sub.add_parser("bootstrap", help="Create fresh board and atomically load profile-assigned blocked tasks + links")
     b.add_argument("--slug", required=True)
     b.add_argument("--name", required=True)
-    b.add_argument("--tasks-json", required=True, help="JSON list of {key,title,body,priority,parents,...}")
+    b.add_argument("--tasks-json", required=True, help="JSON list of {key,title,body,assignee/role,priority,parents,...}")
+    b.add_argument("--repo", help="Target repo path to infer project profile prefix (e.g. splitaro/iacgenie)")
+    b.add_argument("--default-assignee", default="jarvis", help="Fallback Hermes profile when no specialist matches")
     b.add_argument("--out-map", help="Write resulting cards_map JSON here")
     b.add_argument("--replace", action="store_true", help="Delete existing board with same slug first")
 
@@ -325,6 +367,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
+    if args.cmd == "discover-profiles":
+        return cmd_discover_profiles(args)
     if args.cmd == "bootstrap":
         return cmd_bootstrap(args)
     if args.cmd == "list":

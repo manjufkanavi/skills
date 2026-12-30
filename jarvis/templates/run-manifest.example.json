@@ -39,6 +39,7 @@
     {
       "id": "t_a1b2c3d4",
       "title": "Enforce strict E.164 phone normalization across API & web",
+      "assignee": "splitaro-backend",
       "lane": "lane-1",
       "status": "done",
       "commit_sha": "4f8e21a",

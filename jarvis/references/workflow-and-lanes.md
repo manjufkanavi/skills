@@ -49,7 +49,23 @@ mini --exit-immediately -t "$(cat /tmp/exec_prompt.md)"
 
 ---
 
-## 4. `homeserver` Kanban Board Protocol
+## 4. `homeserver` Kanban Board Protocol & Specialist Assignment
+
+### Profile Discovery & Routing (Step 0)
+Before creating tasks, run `python3 ~/.hermes/skills/jarvis/scripts/jarvis_kanban.py discover-profiles` (and `hermes profile list`) to read all local `~/.hermes/profiles/*` and `homeserver` Kanban assignees:
+- **UX Research / Design:** `splitaro-ux`, `iacgenie-ux`
+- **UI / Flutter / React Frontend:** `splitaro-ui`, `iacgenie-ui`, `iacgenie-frontend`
+- **Backend / API / DB Migrations:** `splitaro-backend`, `iacgenie-backend`
+- **QA / Tests / E2E:** `splitaro-qa`, `iacgenie-qa`
+- **DevOps / CI / Docker / Deploy:** `splitaro-devops`, `iacgenie-devops`
+- **Security / Threat Model / AuthZ:** `iacgenie-security`
+- **Documentation:** `iacgenie-docs`
+- **Product / PRD / Backlog:** `splitaro-pm`, `iacgenie-product`
+- **Marketing / ASO:** `splitaro-marketing`
+- **Architecture / ADRs:** `splitaro-architect`, `iacgenie-architect`
+- **General Orchestration Fallback:** `jarvis`
+
+`jarvis_kanban.py bootstrap --repo <path>` resolves each task's `assignee` / `role` / domain automatically using `scripts/jarvis_profiles.py` and creates every card with `--assignee <resolved_profile>`. Never assign to a nonexistent profile when relying on autonomous dispatch.
 
 ### Atomic Bootstrap (Avoid the 60s Dispatcher Race)
 `homeserver`'s gateway runs an active Kanban dispatcher that auto-claims `ready` and `todo` cards within ~60s.
@@ -78,20 +94,23 @@ git -C <repo> worktree add -B feat/lane3 ~/.hermes/worktrees/wt-lane3 origin/mai
   - Exact baseline failure NAME sets & lint error signatures
   - `"Do NOT push; leave clean commit or uncommitted diff for coordinator merge gate."`
 
-### Path 1 — Hermes Agent Subagent (Claude Plan + `mini` Execute)
-- **Inside a running Hermes session:** Use `delegate_task` with `goal` + full self-contained `context` instructing the child to run `claude -p --permission-mode plan` (read-only) then `mini --exit-immediately -t ...` in `wt-lane1`. Set `group` uniformly if joining all lanes together.
-- **From CLI / Python orchestrator (`jarvis_lanes.py`):** Invoke `hermes -p jarvis chat --query-file <mission_file> --oneshot -Q --in <wt-lane1>` (or direct sequential `plan()` → `mini()` inside the Lane 1 worker thread).
+### Path 1 — Hermes Agent Subagent (Relevant Profile + Claude Plan + `mini` Execute)
+- **Inside a running Hermes session:** Use `delegate_task` with `goal` + full self-contained `context` including the assigned profile's `SOUL.md` + `.agent/personas/<role>` instructions, instructing the child to run `claude -p --permission-mode plan` (read-only) then `mini --exit-immediately -t ...` in `wt-lane1`.
+- **From CLI / Python orchestrator (`jarvis_lanes.py`):**
+  - `--lane1-mode hermes-cli` invokes `hermes -p <assigned_profile> chat --query-file <mission_file> --oneshot -Q --in <wt-lane1> --yolo` directly using that specialist Hermes profile!
+  - `--lane1-mode claude-mini` (default) injects the assigned profile's `SOUL.md` + repo persona context into `run_claude_plan(..., profile=assigned_profile)` and `run_mini_exec(..., profile=assigned_profile)`.
 
-### Path 2 — `agy` CLI (Cloud Gemini Plan + Execute)
+### Path 2 — `agy` CLI (Cloud Gemini Plan + Execute with Role Context)
 - **Valid models (verify via `agy models`):** `gemini-4-hydrogen-high` (deep coding), `gemini-helium-high` / `gemini-helium-low`. Never pass `--effort` when the model slug already includes effort.
+- **Profile injection:** Pass `--profile <assigned_profile>` (automatic in `dispatch`) so `agy` plans and executes wearing that specialist profile's `SOUL.md` and `.agent/personas/<role>` rules.
 - **Two-phase complex task:**
   1. `agy --dangerously-skip-permissions --model gemini-4-hydrogen-high --mode plan --add-dir <wt-lane2> -p "<mission_text>"`
   2. Read stdout / `implementation_plan.md`, append supervisor decisions, then:
      `agy --dangerously-skip-permissions --model gemini-4-hydrogen-high --mode accept-edits --continue --add-dir <wt-lane2> -p "<approval_and_exec_prompt>"`
 - **Surgical fast path:** Skip `--mode plan` and invoke `--mode accept-edits` directly with exact line anchors, frozen contracts, and verification commands.
 
-### Path 3 — `freebuff` Coding Terminal UI (DeepSeek Model Enforced)
-- `freebuff` (`/opt/homebrew/bin/freebuff`) is an interactive Bun TUI (`~/.config/manicode/freebuff`) with no non-interactive `-p` flag; it MUST be driven via a PTY (`pty.fork()`).
+### Path 3 — `freebuff` Coding Terminal UI (DeepSeek Model Enforced + Role Context)
+- `freebuff` (`/opt/homebrew/bin/freebuff`) is an interactive Bun TUI (`~/.config/manicode/freebuff`) with no non-interactive `-p` flag; it MUST be driven via a PTY (`pty.fork()`). Pass `--profile <assigned_profile>` (automatic in `dispatch`) so the TUI receives the assigned specialist role context.
 - **DeepSeek Model Pinning (MANDATORY):**
   Before spawning `freebuff`, update `~/.config/manicode/settings.json` atomically so:
   - `"freebuffModel": "deepseek/deepseek-v4-flash"` (or `"deepseek/deepseek-v4-pro"` / `"deepseek/deepseek-v4-flash-fast"` if configured)

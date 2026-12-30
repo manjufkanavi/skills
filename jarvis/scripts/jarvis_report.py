@@ -47,6 +47,8 @@ def merge_manifest_with_board(manifest: dict[str, Any], board_tasks: list[dict[s
         base = dict(existing.get(tid, {}))
         base.setdefault("id", tid)
         base.setdefault("title", bt.get("title", tid))
+        if bt.get("assignee") and not base.get("assignee"):
+            base["assignee"] = bt["assignee"]
         base["status"] = bt.get("status", base.get("status", "unknown"))
         if bt.get("result") and not base.get("verification"):
             base["verification"] = bt["result"]
@@ -116,11 +118,13 @@ def render_html(manifest: dict[str, Any]) -> str:
     for t in tasks:
         files_html = ", ".join(f"<code>{_esc(f)}</code>" for f in t.get("files", [])) or "<span class='muted'>—</span>"
         sha = t.get("commit_sha") or "—"
+        assignee = t.get("assignee") or t.get("profile") or "jarvis"
         st = str(t.get("status", "unknown")).lower()
         task_rows.append(
             f"""<tr data-status="{_esc(st)}">
   <td><code>{_esc(t.get('id', '—'))}</code></td>
   <td><strong>{_esc(t.get('title', 'Untitled'))}</strong><div class="files-sub">{files_html}</div></td>
+  <td><code>{_esc(assignee)}</code></td>
   <td><code>{_esc(t.get('lane', '—'))}</code></td>
   <td>{_status_badge(t.get('status', 'unknown'))}</td>
   <td><code>{_esc(sha)}</code></td>
@@ -309,7 +313,7 @@ def render_html(manifest: dict[str, Any]) -> str:
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>Card ID</th><th>Task &amp; Files</th><th>Lane</th><th>Status</th><th>Commit</th><th>Verification Evidence</th></tr>
+          <tr><th>Card ID</th><th>Task &amp; Files</th><th>Profile</th><th>Lane</th><th>Status</th><th>Commit</th><th>Verification Evidence</th></tr>
         </thead>
         <tbody id="taskBody">{"".join(task_rows)}</tbody>
       </table>
