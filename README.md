@@ -27,6 +27,7 @@ A curated collection of skills for [Hermes Agent](https://hermes-agent.nousresea
 | **hermes-model-switcher** | Switch between local models: list oMLX options, check RAM constraints. |
 | **html-to-pdf** | Convert HTML files to PDF using WeasyPrint for reliable document generation. |
 | **image_gen** | Image editing and compositing using mflux with FLUX.2 Klein models. |
+| **jarvis** | Agentic orchestrator role & harness: codebase exploration, Claude Code plan mode, homeserver Kanban, 3 concurrent execution lanes (Hermes+mini, agy CLI, freebuff DeepSeek), pixel-level visual QA, and HTML+Telegram reporting. |
 | **infographic-show** | Generate narrated MP4 infographic videos from SVG scenes using a self-correcting loop. |
 | **infographic-video** | Generate infographic-style videos from structured scenes; SVG cards or AI-composited real images. |
 | **infographic-video-image** | Generate infographic videos entirely from AI-generated images (Flux2-klein-9B via mflux) with text overlays. |

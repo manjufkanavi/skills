@@ -1,0 +1,78 @@
+{
+  "campaign_name": "Splitaro Auth Hardening & UX Polish",
+  "repo": "/Users/manjunathkanavi/.hermes/git_clone_dir/splitaro",
+  "branch": "main",
+  "base_sha": "1f48e51",
+  "head_sha": "a1b2c3d",
+  "homeserver_board": {
+    "slug": "splitaro_auth_v2",
+    "name": "Splitaro Auth V2"
+  },
+  "started_at": "2026-12-30T18:30:00+05:30",
+  "finished_at": "2026-12-30T19:45:00+05:30",
+  "orchestrator": "jarvis",
+  "execution_mode": "3-lane-concurrent",
+  "lanes": [
+    {
+      "id": "lane-1",
+      "type": "Hermes Subagent (Claude Plan + mini Execute)",
+      "model": "unsloth/Qwen4-35B-A3B-MLX-4bit",
+      "status": "ACTIVE",
+      "tasks_completed": 3
+    },
+    {
+      "id": "lane-2",
+      "type": "agy CLI (Plan + Execute)",
+      "model": "gemini-4-hydrogen-high",
+      "status": "ACTIVE",
+      "tasks_completed": 3
+    },
+    {
+      "id": "lane-3",
+      "type": "freebuff TUI (DeepSeek PTY)",
+      "model": "deepseek/deepseek-v4-flash",
+      "status": "ACTIVE",
+      "tasks_completed": 2
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t_a1b2c3d4",
+      "title": "Enforce strict E.164 phone normalization across API & web",
+      "lane": "lane-1",
+      "status": "done",
+      "commit_sha": "4f8e21a",
+      "files": ["api/utils/phone.py", "web/src/utils/phoneFormat.ts"],
+      "verification": "pytest test_phone_norm.py 18/18 PASS; vitest 100/100 PASS"
+    }
+  ],
+  "verification_gates": [
+    {
+      "gate": "Backend Pytest (TZ=UTC)",
+      "command": "TZ=UTC pytest testcases/api/",
+      "result": "PASS",
+      "details": "0 new failures vs baseline (3 pinned)"
+    },
+    {
+      "gate": "Web Typecheck & Vitest",
+      "command": "npx tsc -b && npx vitest run",
+      "result": "PASS",
+      "details": "0 TS errors; 100/100 vitest"
+    },
+    {
+      "gate": "Homeserver Deploy & Health",
+      "command": "docker compose up -d --build api web && restart web",
+      "result": "PASS",
+      "details": "HEAD=a1b2c3d verified; /health 200; served bundle hash matched"
+    }
+  ],
+  "visual_checks": [
+    {
+      "screen": "Phone Login & OTP Boxes",
+      "backend": "Darkbloom (qwen4-35b-a3b) + PIL pixel audit",
+      "verdict": "PASS",
+      "notes": "Contrast 11.4:1, digit center offset <= 1px, all 6 boxes uniform"
+    }
+  ],
+  "notes": "All cards verified independently and closed on homeserver board splitaro_auth_v2."
+}
