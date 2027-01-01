@@ -1213,5 +1213,15 @@
   "rounds": 1,
   "timestamp": "2026-12-28T11:09:41+05:30",
   "note": "Lean manual fallback (web_search batches + targeted extracts); distills into splitaro/docs/research specs (splitaro@efe2e70) for the 9-feature campaign."
+ },
+ "sub10b-coding-agentic-top10": {
+  "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/sub10b-coding-agentic-models",
+  "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/sub10b-coding-agentic-top10-20270102-033508",
+  "pages_count": 324,
+  "pdfs_count": 0,
+  "total_queries": 41,
+  "rounds": 1,
+  "timestamp": "2027-01-02T03:35:08+05:30",
+  "note": "Top 10 sub-10B coding+agentic models from 324-site TinyFish corpus; Qwen3.5-9B #1, Ornith 1.5 9B best agent, MiniCPM5-2B LCB 69.1 @2.5B"
  }
 }

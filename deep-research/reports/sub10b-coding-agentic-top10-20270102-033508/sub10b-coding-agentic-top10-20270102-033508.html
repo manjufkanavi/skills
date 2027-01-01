@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 10 Coding &amp; Agentic Models Under 10B — Jan 2027</title>
+<style>
+body{background:#0d1117;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.65;max-width:900px;margin:0 auto;padding:32px 20px}
+h1{color:#58a6ff;border-bottom:2px solid #21262d;padding-bottom:12px;font-size:1.9em}
+h2{color:#3fb950;margin-top:2em;border-bottom:1px solid #21262d;padding-bottom:6px}
+h3{color:#d2a8ff;margin-top:1.6em}
+strong{color:#79c0ff}
+a{color:#58a6ff}
+hr{border:none;border-top:1px solid #21262d;margin:2em 0}
+code{background:#161b22;padding:2px 6px;border-radius:6px;color:#ffa657;font-size:.9em}
+blockquote{border-left:4px solid #3fb950;margin:1em 0;padding:.5em 1em;background:#161b22;border-radius:0 8px 8px 0}
+em{color:#8b949e}
+li{margin:.3em 0}
+</style></head><body>
+<h1>Top 10 Coding &amp; Agentic Models Under 10B Parameters (Jan 2027)</h1>
+<p><strong>Research run:</strong> 2027-01-02 · <strong>Corpus:</strong> 324 unique websites scraped via TinyFish search+fetch (41 queries) · Sources include HuggingFace, arXiv, GitHub, BenchLM, Artificial Analysis aggregators, OpenWeightsBench, labellerr, betterclaw, n1n.ai, qualiteg journal, aider.chat, plus vendor model cards.</p>
+<p><strong>Scope:</strong> open-weight models with <strong>&lt;10B total parameters</strong>, ranked on <em>coding</em> (LiveCodeBench, SWE-bench Verified/Pro, HumanEval+, MBPP+, BigCodeBench, EvalPlus, Aider polyglot) and <em>agentic</em> (BFCL v4, τ²-Bench, Terminal-Bench, "Works With Agents") benchmarks. Evidence tiers: ✅ CONFIRMED (model card/paper), 🔶 community/independent harness, ⚠️ vendor self-reported only.</p>
+<hr />
+<h2>The Top 10</h2>
+<h3>1. Qwen3.5-9B (Alibaba, Apache 2.0) — the sub-10B class king</h3>
+<ul>
+<li>MMLU-Pro <strong>82.5%</strong>, GPQA Diamond <strong>81.7%</strong> — top-tier of ALL open models a year ago; beats previous-gen Qwen3-30B on most benchmarks at ⅓ the size ✅ (model card, labellerr roundup)</li>
+<li><strong>BFCL-V4 66.1</strong>, <strong>τ²-Bench 79.1</strong> — best-in-class agentic tool use at this size ✅ (Qwen card)</li>
+<li>Qualiteg ECI small category: 0.7485, reasoning-enabled 🔶</li>
+<li>Gated DeltaNet hybrid, natively multimodal, 128K–262K ctx, ~6 GB at Q4. Best all-rounder; weakest area is raw SWE-bench (53.2) unless fine-tuned.</li>
+</ul>
+<h3>2. Ornith 1.5 9B (Ornith AI, MIT) — best sub-10B coding AGENT</h3>
+<ul>
+<li>Qwen3.5-9B base, RL fine-tuned for agentic coding ⚠️ vendor runs (5-run averaged): <strong>SWE-bench Verified 70.6</strong> (vs 53.2 base), <strong>Terminal-Bench 2.1 46.2</strong> (vs 21.3 base)</li>
+<li>Independent benchgap estimate 73.4% 🔶; Qualiteg small cat #4 (0.6909) 🔶</li>
+<li>Community consensus pick for local coding agents on 8 GB VRAM (<code>ornith-1.5:9b</code>, 6.55 GB, MIT). Thinking-before-answer model.</li>
+</ul>
+<h3>3. Qwen3.5-4B (Alibaba, Apache 2.0) — small-category ECI leader</h3>
+<ul>
+<li><strong>Qualiteg small category #1: 0.7352</strong> 🔶 — ahead of every other sub-10B model on that independent board</li>
+<li>OpenWeightsBench coding composite <strong>82.1/100</strong> 🔶; same architecture family as the 9B (multimodal, thinking mode)</li>
+<li>Fits 8 GB cards whole even at 64K context (~5.5 GB with cache). The efficiency champion.</li>
+</ul>
+<h3>4. MiniCPM5-2B (OpenBMB, Apache 2.0) — absurd capability per byte</h3>
+<ul>
+<li><strong>LiveCodeBench v6 69.1</strong>, <strong>SWE-bench Verified 46.4</strong>, AIME 2026 86.5 ✅ (model card) — frontier-adjacent numbers from a <strong>2.5B</strong> model in ~1.5 GB</li>
+<li>Training data released (UltraData). Terminal-Bench only 8.6% ⚠️ — strong single-shot code, weaker long-horizon terminal agents.</li>
+</ul>
+<h3>5. Seed-Coder-8B (ByteDance) — strongest pure code-completion 8B</h3>
+<ul>
+<li>Paper (arXiv 2506.03268): leads the ~8B family across EvalPlus/HumanEval+/MBPP+/BigCodeBench; Instruct scores 84.8/78.7/85.2 on its headline suites ✅ (paper tables)</li>
+<li>Data-curation-at-scale recipe ("let the code model curate data for itself"). Best pick for completion/refactor workloads; not an agent specialist.</li>
+</ul>
+<h3>6. IBM Granite 4.1 8B (Apache 2.0) — enterprise codegen + tool calling</h3>
+<ul>
+<li><strong>HumanEval 87.2%</strong> — highest in every sub-10B roundup ✅/⚠️ (labellerr; IBM card lineage: granite-4.0-h-small scored 76–84 pass@1)</li>
+<li>Beats IBM's old 32B MoE on most production benchmarks; 131K ctx (512K ext.), 12 languages, RAG/tool-calling tuned</li>
+<li>Caveat: agentic weakness — Terminal-Bench 20.6% ⚠️ (IBM's own run). Generation ≠ agent.</li>
+</ul>
+<h3>7. Gemma 4 E4B (Google, Apache 2.0) — the agent/edge pick</h3>
+<ul>
+<li>OpenWeightsBench coding <strong>88.5/100</strong> 🔶; tool-use category 85.0 on same backend vs Gemma 3 12B's 100 🔶</li>
+<li>Runs at ~5 GB at 4-bit, native audio input, 128K ctx; built for constrained-hardware agents</li>
+<li>Predecessor Gemma 3 4B IT still respected: HumanEval 71.3%, GSM8K 89.2% ✅.</li>
+</ul>
+<h3>8. SmolLM3 3B (Hugging Face, Apache 2.0) — agent-execution gold medalist</h3>
+<ul>
+<li><strong>n1n.ai "Works With Agents" round 2: 93.3 — #1 overall</strong>, beating Claude Sonnet 4 and GPT-5 variants on agentic coding execution 🔶 (independent 32-model benchmark)</li>
+<li>Best 3B model on HF's own suite; /think mode, 64K ctx, ~2 GB. Hypothesis: small models keep "tool-call purity" that over-reasoned big models lose.</li>
+</ul>
+<h3>9. Phi-4-mini (Microsoft, MIT) — reasoning-dense runner-up</h3>
+<ul>
+<li><strong>Works With Agents: 90.0 — #2 overall</strong> 🔶; ARC-Challenge <strong>83.7%</strong> (highest in size class), GSM8K 88.6% ✅</li>
+<li>3.8B params, ~2.5 GB Q4, 128K ctx. The reasoning/edge all-rounder; Phi-4-mini-reasoning adds CoT.</li>
+</ul>
+<h3>10. Qwen3-8B (Alibaba, Apache 2.0) — proven legacy + RL-upgrade path</h3>
+<ul>
+<li>LiveCodeBench ~40.6–46.7 🔶 (ultrabench/sota2); BenchGecko 37.6 — leads its small-model board</li>
+<li>RLVR fine-tune <strong>X-Coder-RL-Qwen3-8B hits 64.0 on LiveCodeBench</strong> ✅ — evidence the base rewards agentic post-training more than any new flagship refresh</li>
+<li>Huge fine-tune ecosystem; dual think/no-think mode; still the safe default if you can't take Qwen3.5.</li>
+</ul>
+<hr />
+<h2>Honorable mentions</h2>
+<ul>
+<li><strong>Qwen2.5-Coder-7B</strong> — dated (2024, 32K ctx) but still the go-to for FIM editor autocomplete ✅</li>
+<li><strong>Yi-Coder-9B</strong> — only sub-10B model &gt;20% pass rate on its hard repo-level eval; 70.3% avg accuracy ✅ (HF blog)</li>
+<li><strong>GLM-4-9B</strong> — HumanEval 71.8 ✅ but superseded two generations over</li>
+<li><strong>LFM2.5 8B-A1B</strong> (Liquid) — fastest tool-call latency at this size, thin benchmark coverage</li>
+<li><strong>DeepSeek-R1-Distill-Qwen-7B</strong> — best math CoT (GSM8K 92.8) but not a coder/agent</li>
+</ul>
+<h2>Key findings</h2>
+<ol>
+<li><strong>The sub-10B ceiling moved up violently in 2026.</strong> Qwen3.5-9B's GPQA 81.7 was top-5 open-source territory six months ago; MiniCPM5-2B posts LiveCodeBench 69.1 at 1.5 GB.</li>
+<li><strong>Agentic ≠ generative.</strong> Granite 4.1 8B tops HumanEval (87.2) yet scores 20.6 on Terminal-Bench; Ornith 1.5 9B and Qwen3.5 win agents via RL post-training, not pretraining scale.</li>
+<li><strong>Independent harnesses disagree with vendor cards.</strong> On n1n's agent benchmark a 3B model (SmolLM3) beat frontier API models; treat ⚠️ vendor SWE-bench numbers (Ornith 70.6) as directional until independently reproduced.</li>
+<li><strong>RL fine-tunes beat model refreshes at this size.</strong> X-Coder-RL (+23 pts LCB on Qwen3-8B) and OmniCoder-9B (+61% relative Terminal-Bench) show the biggest sub-10B gains come from trajectory/RLVR training on established bases.</li>
+</ol>
+<h2>References (top sources)</h2>
+<p>huggingface.co blog/model cards (Qwen3.5, MiniCPM5, Ornith, X-Coder, Yi-Coder) · arxiv.org 2506.03268 (Seed-Coder), 2503.17793 (Ling-Coder-Lite evals) · benchlm.ai (Terminal-Bench, BFCL-v4, tau-bench boards) · openweightsbench.com · labellerr.com sub-10B roundup · awesomeagents.ai small-model leaderboard · betterclaw.io 8GB-VRAM guide · explore.n1n.ai Works-With-Agents round 2 · journal.qualiteg.com ECI rankings · ultrabench.ai · sota2.com · benchgap.net · aider.chat leaderboards · benchmarklist.com</p>
+<hr><p style="color:#8b949e;font-size:.85em">Deep research run 2027-01-02 · 324 unique websites via TinyFish · evidence tiers: ✅ confirmed / 🔶 independent harness / ⚠️ vendor-reported</p>
+</body></html>

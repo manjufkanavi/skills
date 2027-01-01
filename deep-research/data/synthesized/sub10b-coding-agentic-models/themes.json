@@ -1,0 +1,35 @@
+{
+ "run": "sub10b-coding-agentic-top10-20270102-033508",
+ "themes": [
+  {
+   "theme": "Qwen3.5 small series dominates sub-10B class",
+   "evidence": [
+    "MMLU-Pro 82.5 / GPQA 81.7 (9B)",
+    "BFCL-V4 66.1, TAU2 79.1",
+    "Qualiteg small cat #1 Qwen3.5-4B 0.7352"
+   ]
+  },
+  {
+   "theme": "RL post-training beats pretraining scale for agents",
+   "evidence": [
+    "Ornith 1.5 9B SWE-bench V 70.6 vs base 53.2 (vendor)",
+    "X-Coder-RL-Qwen3-8B LCB 64.0",
+    "OmniCoder-9B +61% Terminal-Bench relative"
+   ]
+  },
+  {
+   "theme": "Generative coding and agentic ability diverge",
+   "evidence": [
+    "Granite 4.1 8B HumanEval 87.2 but Terminal-Bench 20.6",
+    "MiniCPM5-2B LCB 69.1 but TB 8.6"
+   ]
+  },
+  {
+   "theme": "Small models win some independent agent harnesses",
+   "evidence": [
+    "SmolLM3 3B #1 n1n Works-With-Agents 93.3",
+    "Phi-4-mini #2 at 90.0"
+   ]
+  }
+ ]
+}
