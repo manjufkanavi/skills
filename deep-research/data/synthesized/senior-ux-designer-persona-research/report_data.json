@@ -1,0 +1,694 @@
+{
+  "slug": "senior-ux-designer-persona-research",
+  "total_pages": 360,
+  "per_query_counts": {
+    "q1_app_users_journeys": 50,
+    "q2_competitive_ux_research": 51,
+    "q3_aesthetic_mobile_web_ux": 51,
+    "q4_ux_design_artifacts": 54,
+    "q5_beautiful_ux_macro_interactions": 53,
+    "q6_icons_branding_themes": 50,
+    "q7_ai_ux_persona_prompting": 51
+  },
+  "themes": {
+    "q1_app_users_journeys": {
+      "expectation": "1. Understands app, users and user journeys",
+      "query": "user journey mapping information architecture JTBD mental models UX discovery",
+      "page_count": 50,
+      "top_sources": [
+        {
+          "title": "Journey Mapping 101",
+          "url": "https://www.nngroup.com/articles/journey-mapping-101/",
+          "score": 110
+        },
+        {
+          "title": "raw.githubusercontent.com/jpoindexter/design-and-ai-skills/main/design-system-skills/information-architecture-and-nav...",
+          "url": "https://raw.githubusercontent.com/jpoindexter/design-and-ai-skills/main/design-system-skills/information-architecture-and-navigation/SKILL.md",
+          "score": 70
+        },
+        {
+          "title": "What Is a user journey mapping and why is it Important?",
+          "url": "https://slick.global/what-is-a-user-journey-mapping-and-why-is-it-important/",
+          "score": 70
+        },
+        {
+          "title": "Personas, Journey Maps, and Jobs-to-be-Done — lesson — OmniAtlas",
+          "url": "https://omniatlas.ai/subjects/personas-journey-maps-and-jtbd/learn",
+          "score": 70
+        },
+        {
+          "title": "Jobs To Be Done for UX Research | Beginner’s Guide to JTBD",
+          "url": "https://www.sivoinsights.com/blog/using-jobs-to-be-done-jtbd-in-ux-research-a-practical-guide",
+          "score": 70
+        },
+        {
+          "title": "UX Discovery: User Journey Map vs. User Flow vs. Task Flow",
+          "url": "https://openfieldx.com/ux-discovery-activities-user-journey-mapping/",
+          "score": 70
+        },
+        {
+          "title": "User Journey Mapping: What It Is and How to Do It?",
+          "url": "https://indeemo.com/resources/blog/what-is-user-journey-mapping",
+          "score": 70
+        },
+        {
+          "title": "Information Architecture Research: The Complete Guide (2026)",
+          "url": "https://www.koji.so/docs/information-architecture-research-guide",
+          "score": 70
+        },
+        {
+          "title": "Information Architecture UX: Design, Benefits, Principles & Tools",
+          "url": "https://www.lyssna.com/blog/information-architecture-in-ux/",
+          "score": 70
+        },
+        {
+          "title": "Journey Mapping for AI Agents: Designing Empathetic Interactions in the Age of Intelligence :: UXmatters",
+          "url": "https://www.uxmatters.com/mt/archives/2026/04/journey-mapping-for-ai-agents-designing-empathetic-interactions-in-the-age-of-intelligence.php",
+          "score": 70
+        },
+        {
+          "title": "The User Journey Map Begins With Epic Storytelling | Easy Agile",
+          "url": "https://www.easyagile.com/blog/user-journey-map",
+          "score": 70
+        },
+        {
+          "title": "6 Customer Journey Map Examples: How UX Pros Do It",
+          "url": "https://cxl.com/blog/customer-journey-mapping-examples/",
+          "score": 70
+        },
+        {
+          "title": "Customer Journey Map in UX Design",
+          "url": "https://uxplaybook.org/uxglossary/customer-journey-map",
+          "score": 70
+        },
+        {
+          "title": "What is UX Journey Mapping? - Qualtrics",
+          "url": "https://www.qualtrics.com/articles/customer-experience/ux-journey-map/",
+          "score": 70
+        },
+        {
+          "title": "User journey map. UX customer journey map | The Story",
+          "url": "https://thestory.is/en/process/strategy-phase/user-journey/",
+          "score": 70
+        },
+        {
+          "title": "Jobs to be done (JTBD): what it is, with examples",
+          "url": "https://ux.center/en/guides/jobs-to-be-done/",
+          "score": 67
+        },
+        {
+          "title": "Jobs To Be Done: How To Make Things People Really Want",
+          "url": "https://blinkux.com/ideas/jobs-to-be-done-how-to-make-things-people-really-want",
+          "score": 66
+        },
+        {
+          "title": "Jobs to be done – Design",
+          "url": "https://webiano.digital/knowledge-base/design/ux-design/jobs-to-be-done/",
+          "score": 65
+        }
+      ]
+    },
+    "q2_competitive_ux_research": {
+      "expectation": "2. Researches UX flows and modern designs of similar apps and picks best",
+      "query": "UX competitive analysis benchmarking mobile web user flows design teardown",
+      "page_count": 51,
+      "top_sources": [
+        {
+          "title": "The Step-by-Step Guide to UX Competitive Analysis",
+          "url": "https://baymard.com/blog/competitive-analysis-ux",
+          "score": 84
+        },
+        {
+          "title": "UX Benchmarking: Compare the Experience, Not Just the Feature List",
+          "url": "https://www.uxsignalstudio.com/blog/ux-benchmarking-competitive-analysis",
+          "score": 70
+        },
+        {
+          "title": "Guide to UX Competitive Analysis in 2026 – Plerdy",
+          "url": "https://www.plerdy.com/blog/guide-to-ux-competitive-analysis/",
+          "score": 70
+        },
+        {
+          "title": "UX competitive analysis, step by step | Lazarev.agency",
+          "url": "https://www.lazarev.agency/articles/ux-competitive-analysis",
+          "score": 70
+        },
+        {
+          "title": "UX Competitive Analysis: Study Rivals Without Copying",
+          "url": "https://webdesignuiux.com/ux-competitive-analysis/",
+          "score": 70
+        },
+        {
+          "title": "Competitor Analysis in UX Design",
+          "url": "https://uxplaybook.org/uxglossary/competitor-analysis",
+          "score": 70
+        },
+        {
+          "title": "UX Competitive Analysis: Guide + Template (2027) | Wandr",
+          "url": "https://www.wandr.studio/blog/ux-competitive-analysis",
+          "score": 70
+        },
+        {
+          "title": "Enhance User Flow – A Guide to UX Analysis | Toptal®",
+          "url": "https://www.toptal.com/designers/ux/guide-to-ux-analysis",
+          "score": 67
+        },
+        {
+          "title": "Competitive analysis tools for UX: 14 that help, and the one thing they can’t tell you",
+          "url": "https://www.equal.design/blog/competitive-analysis-tools-for-ux",
+          "score": 65
+        },
+        {
+          "title": "Benchmark Your Website’s UX in 5 Steps + Metrics to Measure | Loop11",
+          "url": "https://www.loop11.com/benchmark-your-websites-ux-in-5-steps-metrics-to-measure/",
+          "score": 64
+        },
+        {
+          "title": "UX competitive analysis for mobile apps: a worked example with 12 calorie counters",
+          "url": "https://www.mobileappdesign.io/blog/ux-competitive-analysis",
+          "score": 62
+        },
+        {
+          "title": "The Ultimate Guide to UX Research and Analysis",
+          "url": "https://thriveagency.com/news/the-ultimate-guide-to-ux-research-and-analysis/",
+          "score": 60
+        },
+        {
+          "title": "What Is a UX Competitive Analysis & How To Conduct One (2026) - Shopify",
+          "url": "https://www.shopify.com/blog/competitive-analysis-ux",
+          "score": 59
+        },
+        {
+          "title": "Designing to Win: How UX Researchers Can Run Competitive Analysis That Actually Shifts the Roadmap…",
+          "url": "https://medium.com/@Atrams/designing-to-win-how-ux-researchers-can-run-competitive-analysis-that-actually-shifts-the-roadmap-70d14a5c71ef",
+          "score": 59
+        },
+        {
+          "title": "UX Competitive Analysis: Matrix and Steps | ux.center",
+          "url": "https://ux.center/en/guides/ux-competitive-analysis/",
+          "score": 54
+        },
+        {
+          "title": "Competitive Analysis in UX Design: What For, When, and How To?",
+          "url": "https://www.eleken.co/blog-posts/competitive-analysis-in-ux-design-process-methods-and-concerns",
+          "score": 54
+        },
+        {
+          "title": "Competitive UX Benchmarking: Know Where You Stand, Then Win | René Manikofski",
+          "url": "https://www.neworx.de/competitive-ux-benchmarking-guide/",
+          "score": 52
+        },
+        {
+          "title": "UX competitive analysis template, with a worked example | coExploro",
+          "url": "https://coexploro.com/guides/ux-competitive-analysis",
+          "score": 52
+        }
+      ]
+    },
+    "q3_aesthetic_mobile_web_ux": {
+      "expectation": "3. Visually striking modern aesthetic UX for mobile (Android) and web",
+      "query": "Material 3 Expressive Android web UI visual hierarchy typography color contrast",
+      "page_count": 51,
+      "top_sources": [
+        {
+          "title": "Start building with Material 3 Expressive",
+          "url": "https://m3.material.io/blog/building-with-m3-expressive",
+          "score": 110
+        },
+        {
+          "title": "Material Design 3 in Compose  |  Jetpack Compose  |  Android Developers",
+          "url": "https://developer.android.com/develop/ui/compose/designsystems/material3",
+          "score": 110
+        },
+        {
+          "title": "Benefits of expressive design  |  Wear  |  Android Developers",
+          "url": "https://developer.android.com/design/ui/wear/guides/get-started/benefits",
+          "score": 106
+        },
+        {
+          "title": "Material 3 Expressive: Building on the failures of flat design",
+          "url": "https://uxdesign.cc/material-3-expressive-building-on-the-failures-of-flat-design-d7a9bb627298",
+          "score": 92
+        },
+        {
+          "title": "Usability – Material Design 3",
+          "url": "https://m3.material.io/foundations/usability/applying-m-3-expressive",
+          "score": 91
+        },
+        {
+          "title": "Typography – Material Design 3",
+          "url": "https://m3.material.io/styles/typography/applying-type",
+          "score": 82
+        },
+        {
+          "title": "Material 3 & Material 3 Expressive",
+          "url": "https://saglitz.com/design/material-3",
+          "score": 70
+        },
+        {
+          "title": "Material 3 Expressive UI Design Prompt for AI Tools",
+          "url": "https://designforai.dev/style/material-3-expressive",
+          "score": 70
+        },
+        {
+          "title": "Material 3 Expressive",
+          "url": "https://designforai.dev/style/material-3-expressive.md",
+          "score": 70
+        },
+        {
+          "title": "Material 3 Expressive deep dive: All you need to know about Android's big design upgrade",
+          "url": "https://www.androidauthority.com/google-material-3-expressive-features-changes-availability-supported-devices-3556392/",
+          "score": 70
+        },
+        {
+          "title": "Expressive Design: Google's UX Research - Google Design",
+          "url": "https://design.google/library/expressive-material-design-google-research",
+          "score": 70
+        },
+        {
+          "title": "How Google Designs Their UI: A Material Design Breakdown (2026)",
+          "url": "https://superdesign.dev/blog/material-design-system",
+          "score": 70
+        },
+        {
+          "title": "Material 3 Expressive: Google’s Android redesign explained",
+          "url": "https://mefmobile.org/googles-material-3-expressive-redesign-brings-bolder-color-motion-and-personalization-to-android/",
+          "score": 70
+        },
+        {
+          "title": "Material 3 Expressive: Rethinking Emotion, Accessibility & Modern UX 🎨📱",
+          "url": "https://medium.com/antigua-mobile/material-3-expressive-rethinking-emotion-accessibility-modern-ux-9f4c888d87c9",
+          "score": 70
+        },
+        {
+          "title": "android-skills/skills/material-3-expressive/SKILL.md at main · Albermonte/android-skills",
+          "url": "https://github.com/albermonte/android-skills/blob/main/skills/material-3-expressive/SKILL.md",
+          "score": 70
+        },
+        {
+          "title": "Google announces Material 3 Expressive, a colorful evolution of Android design",
+          "url": "https://www.positioniseverything.net/google-announces-material-3-expressive-a-colorful-evolution-of-android-design.md",
+          "score": 70
+        },
+        {
+          "title": "Material 3 Expressive: What Google’s Android redesign changes",
+          "url": "https://sekin.in/googles-material-3-expressive-brings-bolder-color-motion-and-personalization-to-android/",
+          "score": 70
+        },
+        {
+          "title": "raw.githubusercontent.com/Heyairu/MonoAshi-FE/main/MATERIAL_DESIGN_3_GUIDELINES.md",
+          "url": "https://raw.githubusercontent.com/Heyairu/MonoAshi-FE/main/MATERIAL_DESIGN_3_GUIDELINES.md",
+          "score": 70
+        }
+      ]
+    },
+    "q4_ux_design_artifacts": {
+      "expectation": "4. Delivers UX design artifacts",
+      "query": "UX design deliverables wireframes design tokens W3C DTCG state matrix handoff",
+      "page_count": 54,
+      "top_sources": [
+        {
+          "title": "UX Deliverables: Glossary",
+          "url": "https://www.nngroup.com/articles/ux-deliverables-glossary/",
+          "score": 110
+        },
+        {
+          "title": "Design Tokens specification reaches first stable version | Design Tokens Community Group",
+          "url": "https://www.w3.org/community/design-tokens/2025/10/28/design-tokens-specification-reaches-first-stable-version/",
+          "score": 81
+        },
+        {
+          "title": "Design Tokens Resolver Module 2025.10",
+          "url": "https://www.designtokens.org/tr/drafts/resolver/",
+          "score": 72
+        },
+        {
+          "title": "UX Deliverables Explained: Wireframes, Prototypes & User Flows",
+          "url": "https://agency.uxplanet.org/blog/ux-deliverables/",
+          "score": 70
+        },
+        {
+          "title": "Design guidelines · Jessica Monteiro",
+          "url": "https://www.jessmonteiro.com/guidelines.html",
+          "score": 70
+        },
+        {
+          "title": "UX Deliverables: A Complete List for Product Teams | Hertiv blog",
+          "url": "https://www.hertiv.com/blog/ux-deliverables-list",
+          "score": 70
+        },
+        {
+          "title": "sumi/skills/design-systems-architecture/SKILL.md at main · phazurlabs/sumi",
+          "url": "https://github.com/phazurlabs/sumi/blob/main/skills/design-systems-architecture/SKILL.md",
+          "score": 70
+        },
+        {
+          "title": "Design Tokens: Bringing consistency to your design workflow",
+          "url": "https://www.designsystemscollective.com/design-tokens-bringing-consistency-to-your-design-workflow-5aba863ec13a",
+          "score": 70
+        },
+        {
+          "title": "Diretrizes de design · Jessica Monteiro",
+          "url": "https://www.jessmonteiro.com/guidelines.html?lang=pt",
+          "score": 70
+        },
+        {
+          "title": "tasteful-frontend/SKILL.md at master · d-wwei/tasteful-frontend",
+          "url": "https://github.com/d-wwei/tasteful-frontend/blob/master/SKILL.md",
+          "score": 70
+        },
+        {
+          "title": "Glossary for designers who code with AI: 25 terms (2026)",
+          "url": "https://uxhero.design/en/glossary",
+          "score": 70
+        },
+        {
+          "title": "Design Tokens & the W3C DTCG Format · UI/UX Atlas",
+          "url": "https://uiuxatlas.com/lessons/design-systems/design-tokens-and-the-w3c-dtcg-format/",
+          "score": 70
+        },
+        {
+          "title": "Design Tokens Explained for UI/UX Designers",
+          "url": "https://inspireca.design/blog/design-tokens-explained-for-ui-ux-designers",
+          "score": 70
+        },
+        {
+          "title": "UI/UX Design for Software Products | CodeYep",
+          "url": "https://codeyep.com/services/ui-ux-design/",
+          "score": 70
+        },
+        {
+          "title": "Design System Audit: Checks, Deliverables, When to Hire",
+          "url": "https://agency.uxplanet.org/blog/design-system-audit/",
+          "score": 70
+        },
+        {
+          "title": "Ilir Ivezaj on Building Design Systems",
+          "url": "https://ilirivezaj.com/design/design-systems",
+          "score": 70
+        },
+        {
+          "title": "Design Tokens: Bringing consistency to your design workflow",
+          "url": "https://www.designsystemscollective.com/design-tokens-bringing-consistency-to-your-design-workflow-5aba863ec13a?gi=ce384fcc647e",
+          "score": 70
+        },
+        {
+          "title": "authoring-design-system — SKILL.md — Agent Skill",
+          "url": "https://agskills.dev/bm629/agent-skills/authoring-design-system",
+          "score": 70
+        }
+      ]
+    },
+    "q5_beautiful_ux_macro_interactions": {
+      "expectation": "5a. Beautiful user experience and macro interactions",
+      "query": "UI macro interactions page transitions shared element motion choreography UX",
+      "page_count": 53,
+      "top_sources": [
+        {
+          "title": "Shared element transitions in Compose  |  Jetpack Compose  |  Android Developers",
+          "url": "https://developer.android.com/develop/ui/compose/animation/shared-elements",
+          "score": 110
+        },
+        {
+          "title": "Layout Animation | React FLIP & Shared Element | Motion for React",
+          "url": "https://motion.dev/docs/react-layout-animations",
+          "score": 110
+        },
+        {
+          "title": "View animations | Layout and page transitions | Motion",
+          "url": "https://motion.dev/docs/animate-view",
+          "score": 110
+        },
+        {
+          "title": "Delightful UI Animations With Shared Element Transitions API (Part 2) — Smashing Magazine",
+          "url": "https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part2/",
+          "score": 110
+        },
+        {
+          "title": "View animations",
+          "url": "https://motion.dev/docs/animate-view.md",
+          "score": 110
+        },
+        {
+          "title": "Enhance your UI animations and transitions - WWDC24 - Videos - Apple Developer",
+          "url": "https://developer.apple.com/videos/play/wwdc2024/10145/",
+          "score": 110
+        },
+        {
+          "title": "Delightful UI Animations With Shared Element Transitions API (Part 1) — Smashing Magazine",
+          "url": "https://www.smashingmagazine.com/2022/10/ui-animations-shared-element-transitions-api-part1/",
+          "score": 100
+        },
+        {
+          "title": "The Role of Animation and Motion in UX",
+          "url": "https://www.nngroup.com/articles/animation-purpose-ux/",
+          "score": 73
+        },
+        {
+          "title": "How Designers and Developers can use Shared Element Transitions to Improve UX",
+          "url": "https://sep.com/blog/shared-element-transitions/",
+          "score": 70
+        },
+        {
+          "title": "Enter/Exit & Shared Element Transitions (View Transitions API) · UI/UX Atlas",
+          "url": "https://uiuxatlas.com/lessons/motion/enterexit-and-shared-element-transitions/",
+          "score": 70
+        },
+        {
+          "title": "Shared element transitions · Motion and Interaction · Study · Marcus Andrey",
+          "url": "https://marcusandrey.com/study/motion/shared-element-transitions.html",
+          "score": 70
+        },
+        {
+          "title": "Screen Choreography",
+          "url": "https://screen-choreography.dev/api/transitions.html",
+          "score": 70
+        },
+        {
+          "title": "25 Micro-Interaction Examples That Improve UX",
+          "url": "https://inspireca.design/blog/micro-interaction-examples-that-improve-ux",
+          "score": 70
+        },
+        {
+          "title": "Material Motion with MDC",
+          "url": "https://medium.com/androiddevelopers/material-motion-with-mdc-c1f09bb90bf9",
+          "score": 70
+        },
+        {
+          "title": "animation-principles/docs/01-by-domain/page-transitions.md at main · dylantarre/animation-principles",
+          "url": "https://github.com/dylantarre/animation-principles/blob/main/docs/01-by-domain/page-transitions.md",
+          "score": 70
+        },
+        {
+          "title": "Motion — UI Craft docs",
+          "url": "https://ui-craft.smoothui.dev/docs/motion",
+          "score": 70
+        },
+        {
+          "title": "motion-design-skill/skills/motion-design/patterns/multi-element.md at main · LottieFiles/motion-design-skill",
+          "url": "https://github.com/LottieFiles/motion-design-skill/blob/main/skills/motion-design/patterns/multi-element.md",
+          "score": 70
+        },
+        {
+          "title": "micro-interaction Skill - iart-ai | UI Skills",
+          "url": "https://www.ui-skills.com/skills/iart-ai/micro-interaction",
+          "score": 70
+        }
+      ]
+    },
+    "q6_icons_branding_themes": {
+      "expectation": "5b. Deep expertise in icons, branding, and themes",
+      "query": "custom iconography grid SVG system brand identity multi-theme color tokens",
+      "page_count": 50,
+      "top_sources": [
+        {
+          "title": "System icons",
+          "url": "https://m2.material.io/design/iconography/system-icons.html",
+          "score": 110
+        },
+        {
+          "title": "Splash screens  |  Views  |  Android Developers",
+          "url": "https://developer.android.com/develop/ui/views/launch/splash-screen",
+          "score": 100
+        },
+        {
+          "title": "Document Structure — SVG 2",
+          "url": "https://www.w3.org/TR/SVG2/struct.html",
+          "score": 73
+        },
+        {
+          "title": "Designing design systems: Constructing an icon system",
+          "url": "https://adobe.design/ideas/designing-design-systems-constructing-an-icon-system",
+          "score": 70
+        },
+        {
+          "title": "Brand Iconography: How to Design an Icon Set That Matches Your Brand",
+          "url": "https://medium.com/@mehmetkirlangic/brand-iconography-how-to-design-an-icon-set-that-matches-your-brand-0424e0807f0e",
+          "score": 70
+        },
+        {
+          "title": "raw.githubusercontent.com/ArnavPuri/designskills/main/skills/icon-design/SKILL.md",
+          "url": "https://raw.githubusercontent.com/ArnavPuri/designskills/main/skills/icon-design/SKILL.md",
+          "score": 70
+        },
+        {
+          "title": "PatternFly • Theming",
+          "url": "https://www.patternfly.org/foundations-and-styles/theming/",
+          "score": 70
+        },
+        {
+          "title": "Crafting Your Own Icons: A Comprehensive Guide",
+          "url": "https://techyorker.com/crafting-your-own-icons-a-comprehensive-guide/",
+          "score": 70
+        },
+        {
+          "title": "Brand Iconography: Build a Memorable Brand Identity",
+          "url": "https://www.brandedagency.com/blog/brand-iconography",
+          "score": 70
+        },
+        {
+          "title": "design-and-ai-skills/design-system-skills/iconography-and-imagery/SKILL.md at main · jpoindexter/design-and-ai-skills",
+          "url": "https://github.com/jpoindexter/design-and-ai-skills/blob/main/design-system-skills/iconography-and-imagery/SKILL.md",
+          "score": 70
+        },
+        {
+          "title": "Sharbh Visual Design System (./brand/) — Sharbh",
+          "url": "https://sharbh.dev/docs/guides/design-system/",
+          "score": 70
+        },
+        {
+          "title": "Eight Multi-Brand Design Systems Elevating Global Brand Consistency",
+          "url": "https://www.supernova.io/blog/eight-multi-brand-design-systems-elevating-global-brand-consistency",
+          "score": 70
+        },
+        {
+          "title": "The Many Faces of Themeable Design Systems",
+          "url": "https://bradfrost.com/blog/post/the-many-faces-of-themeable-design-systems/",
+          "score": 70
+        },
+        {
+          "title": "Multi-brand theming: one component library, many brands",
+          "url": "https://www.pegasusdesignsystem.com/blog/multi-brand-theming",
+          "score": 70
+        },
+        {
+          "title": "What Is a Multi-Brand Design System? A Practitioner's Guide",
+          "url": "https://uithings.com/what-is-multi-brand-design-system",
+          "score": 70
+        },
+        {
+          "title": "Adaptive SVGs with CSS Custom Properties: Build Responsive Icons That Scale",
+          "url": "https://www.svggenie.com/blog/adaptive-svg-css-custom-properties",
+          "score": 70
+        },
+        {
+          "title": "Iconography in brand guidelines: building a consistent icon system",
+          "url": "https://whatifdesign.co/feeds/blog/iconography-guidelines",
+          "score": 70
+        },
+        {
+          "title": "SVG Line Icons in Slides, Figma and React: 5 Rules for Size, Stroke and Dark-Mode Colour",
+          "url": "https://dev.to/pudir/svg-line-icons-in-slides-figma-and-react-5-rules-for-size-stroke-and-dark-mode-colour-9l2",
+          "score": 64
+        }
+      ]
+    },
+    "q7_ai_ux_persona_prompting": {
+      "expectation": "Prompt engineering AI Senior UX Designer persona & anti-slop discipline",
+      "query": "system prompt UX UI designer AI persona design critique anti-slop prompting",
+      "page_count": 51,
+      "top_sources": [
+        {
+          "title": "How to de-slopify your designs",
+          "url": "https://uxdesign.cc/how-to-de-slopify-your-designs-4c40c57c1dc9?gi=1666d6ce414e",
+          "score": 100
+        },
+        {
+          "title": "Design AI user experiences  |  web.dev",
+          "url": "https://web.dev/learn/ai/ux-patterns",
+          "score": 77
+        },
+        {
+          "title": "GitHub - sahilypatel/anti-slop: One markdown file that makes your AI agent stop designing slop. Measured on 519 of the best websites.",
+          "url": "https://github.com/sahilypatel/anti-slop",
+          "score": 70
+        },
+        {
+          "title": "rakitui-ai/ENHANCED_PROMPTS.md at master · madebyaris/rakitui-ai",
+          "url": "https://github.com/madebyaris/rakitui-ai/blob/master/ENHANCED_PROMPTS.md",
+          "score": 70
+        },
+        {
+          "title": "AI Prompts for Designers | AI UX Playground",
+          "url": "https://aiuxplayground.com/prompts/for-designers",
+          "score": 70
+        },
+        {
+          "title": "anti-slop-design/SKILL.md at main · wwewtech/anti-slop-design",
+          "url": "https://github.com/wwewtech/anti-slop-design/blob/main/SKILL.md",
+          "score": 70
+        },
+        {
+          "title": "raw.githubusercontent.com/sahilypatel/anti-slop/main/README.md",
+          "url": "https://raw.githubusercontent.com/sahilypatel/anti-slop/main/README.md",
+          "score": 70
+        },
+        {
+          "title": "UX Persona Template: Research-Backed, One Flow (Free)",
+          "url": "https://mdcrafter.com/prompts/generate-ux-user-personas",
+          "score": 70
+        },
+        {
+          "title": "36+ ChatGPT Prompts for UX & Product Designers — Research, Flows, Copy, Critique",
+          "url": "https://promptcorrectly.com/prompts-for/ux-design",
+          "score": 70
+        },
+        {
+          "title": "AI Personas: How to Create, Validate & Use AI-Generated UX Personas (2026)",
+          "url": "https://www.uxpin.com/studio/blog/ai-personas/",
+          "score": 70
+        },
+        {
+          "title": "Unslop: Claude Skill to Fix AI-Looking UI (Live Demo)",
+          "url": "https://awesomeclaude.ai/unslop",
+          "score": 70
+        },
+        {
+          "title": "Aided Prompt Understanding: UX Design Patterns to Build AI Prompting Skills",
+          "url": "https://www.uxtigers.com/post/prompt-understanding",
+          "score": 68
+        },
+        {
+          "title": "Prompting Is A Design Act: How To Brief, Guide And Iterate With AI — Smashing Magazine",
+          "url": "https://www.smashingmagazine.com/2025/08/prompting-design-act-brief-guide-iterate-ai/",
+          "score": 65
+        },
+        {
+          "title": "20 Prompts to Fix an Ugly AI-Generated Website (2026)",
+          "url": "https://promptsrush.com/blog/prompts-improve-ugly-ai-generated-website",
+          "score": 65
+        },
+        {
+          "title": "raw.githubusercontent.com/marvinrez/ux-wise-agent/main/SKILL.md",
+          "url": "https://raw.githubusercontent.com/marvinrez/ux-wise-agent/main/SKILL.md",
+          "score": 61
+        },
+        {
+          "title": "AI Prompts for UX/UI Designers: 25+ Templates (2027)",
+          "url": "https://aiagentskit.com/blog/ai-prompts-ux-ui-designers/",
+          "score": 60
+        },
+        {
+          "title": "universal-design-system/docs/research/ai-slop-anti-patterns-2026.md at main · Dxlxz/universal-design-system",
+          "url": "https://github.com/Dxlxz/universal-design-system/blob/main/docs/research/ai-slop-anti-patterns-2026.md",
+          "score": 60
+        },
+        {
+          "title": "30 Best ChatGPT Prompts for UX Designers (2026) | AI Academy",
+          "url": "https://academy.techpresso.co/prompts/chatgpt-prompts-ux-designers",
+          "score": 60
+        }
+      ]
+    }
+  }
+}

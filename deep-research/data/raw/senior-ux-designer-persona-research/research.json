@@ -1,0 +1,79 @@
+{
+  "note": "Web practitioner, design-system, Android M3, and AI prompt-engineering corpus via TinyFish search+fetch",
+  "queries": [
+    {
+      "id": "q1_app_users_journeys",
+      "expectation": "1. Understands app, users and user journeys",
+      "query": "user journey mapping information architecture JTBD mental models UX discovery",
+      "fallbacks": [
+        "product discovery user flows jobs to be done ux mapping guide",
+        "mapping complex user journeys edge cases onboarding ux architecture"
+      ]
+    },
+    {
+      "id": "q2_competitive_ux_research",
+      "expectation": "2. Researches UX flows and modern designs of similar apps and picks best",
+      "query": "UX competitive analysis benchmarking mobile web user flows design teardown",
+      "fallbacks": [
+        "UX teardown product benchmarking analyzing competitor onboarding flows",
+        "comparative UX pattern research best in class web mobile apps"
+      ]
+    },
+    {
+      "id": "q3_aesthetic_mobile_web_ux",
+      "expectation": "3. Visually striking modern aesthetic UX for mobile (Android) and web",
+      "query": "Material 3 Expressive Android web UI visual hierarchy typography color contrast",
+      "fallbacks": [
+        "modern web app visual hierarchy typography spatial rhythm WCAG contrast",
+        "Android Material Design 3 mobile UI aesthetic best practices"
+      ]
+    },
+    {
+      "id": "q4_ux_design_artifacts",
+      "expectation": "4. Delivers UX design artifacts",
+      "query": "UX design deliverables wireframes design tokens W3C DTCG state matrix handoff",
+      "fallbacks": [
+        "UI component state matrix edge cases empty loading error handoff spec",
+        "DESIGN.md design tokens architecture developer handoff UX documentation"
+      ]
+    },
+    {
+      "id": "q5_beautiful_ux_macro_interactions",
+      "expectation": "5a. Beautiful user experience and macro interactions",
+      "query": "UI macro interactions page transitions shared element motion choreography UX",
+      "fallbacks": [
+        "macro vs micro interactions UI motion choreography screen transitions",
+        "creating emotional delight memorable user experience motion curves UX"
+      ]
+    },
+    {
+      "id": "q6_icons_branding_themes",
+      "expectation": "5b. Deep expertise in icons, branding, and themes",
+      "query": "custom iconography grid SVG system brand identity multi-theme color tokens",
+      "fallbacks": [
+        "designing consistent icon system optical grid keylines adaptive icons",
+        "multi-theme design system dark mode tonal palette brand personality UI"
+      ]
+    },
+    {
+      "id": "q7_ai_ux_persona_prompting",
+      "expectation": "Prompt engineering AI Senior UX Designer persona & anti-slop discipline",
+      "query": "system prompt UX UI designer AI persona design critique anti-slop prompting",
+      "fallbacks": [
+        "prompt engineering AI UI UX design anti generic rules verification loop",
+        "LLM system prompt product designer workflow rubric structured output"
+      ]
+    }
+  ],
+  "per_query_counts": {
+    "q1_app_users_journeys": 50,
+    "q2_competitive_ux_research": 51,
+    "q3_aesthetic_mobile_web_ux": 51,
+    "q4_ux_design_artifacts": 54,
+    "q5_beautiful_ux_macro_interactions": 53,
+    "q6_icons_branding_themes": 50,
+    "q7_ai_ux_persona_prompting": 51
+  },
+  "total_unique_pages": 360,
+  "timestamp": "2027-01-02T08:01:29.523434+00:00"
+}
