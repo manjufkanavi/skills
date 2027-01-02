@@ -1,0 +1,437 @@
+{
+  "q1_app_screen_purpose_ux_qa": {
+    "expectation": "1-2. Understands app, screen purpose, and UX heuristic inspection in QA",
+    "query": "UX QA testing heuristic evaluation understanding app flows screen purpose mobile web",
+    "page_count": 53,
+    "top_sources": [
+      {
+        "title": "How to Use Heuristic Evaluation to Find UX Issues Fast",
+        "url": "https://baymard.com/blog/heuristic-evaluation-find-ux-issues",
+        "score": 110
+      },
+      {
+        "title": "agentic-super-skills/skills_library/review-ux-ui/SKILL.md at master · roohe/agentic-super-skills",
+        "url": "https://github.com/roohe/agentic-super-skills/blob/master/skills_library/review-ux-ui/SKILL.md",
+        "score": 110
+      },
+      {
+        "title": "Heuristic Evaluations: How to Conduct",
+        "url": "https://www.nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/",
+        "score": 110
+      },
+      {
+        "title": "agent-almanac/skills/review-ux-ui/SKILL.md at main · pjt222/agent-almanac",
+        "url": "https://github.com/pjt222/agent-almanac/blob/main/skills/review-ux-ui/SKILL.md",
+        "score": 110
+      },
+      {
+        "title": "raw.githubusercontent.com/pjt222/agent-almanac/main/skills/review-ux-ui/SKILL.md",
+        "url": "https://raw.githubusercontent.com/pjt222/agent-almanac/main/skills/review-ux-ui/SKILL.md",
+        "score": 110
+      },
+      {
+        "title": "raw.githubusercontent.com/NeverSight/skills_feed/refs/heads/main/data/skills-md/pjt222/development-guides/review-ux-u...",
+        "url": "https://raw.githubusercontent.com/NeverSight/skills_feed/refs/heads/main/data/skills-md/pjt222/development-guides/review-ux-ui/SKILL.md",
+        "score": 110
+      },
+      {
+        "title": "auxi-all-in/.claude/skills/auxi-qa-ux.md at main · auxi-wardrobe/auxi-all-in",
+        "url": "https://github.com/auxi-wardrobe/auxi-all-in/blob/main/.claude/skills/auxi-qa-ux.md",
+        "score": 110
+      },
+      {
+        "title": "product-rubric/rubrics/product-design/usability-heuristics-review.md at main · productrubric/product-rubric",
+        "url": "https://github.com/productrubric/product-rubric/blob/main/rubrics/product-design/usability-heuristics-review.md",
+        "score": 104
+      },
+      {
+        "title": "Heuristic Evaluation: How to Run One (10 Heuristics)",
+        "url": "https://myuxacademy.com/blog/heuristic-evaluation-ux-design/",
+        "score": 70
+      },
+      {
+        "title": "Heuristic Evaluation: Steps, Severity Ratings and Nielsen's 10",
+        "url": "https://uxcrush.com/heuristic-evaluation",
+        "score": 70
+      },
+      {
+        "title": "Heuristic Evaluation in UX: Steps, Example and Severity",
+        "url": "https://ux.center/en/guides/heuristic-evaluation/",
+        "score": 70
+      },
+      {
+        "title": "Heuristic Evaluation: The Complete UX Review Guide",
+        "url": "https://www.koji.so/docs/heuristic-evaluation-guide",
+        "score": 70
+      },
+      {
+        "title": "Heuristic Evaluation in UX Design | Complete Guide",
+        "url": "https://www.yujdesigns.com/blog/heuristic-evaluation-ux-design/",
+        "score": 70
+      },
+      {
+        "title": "Reading 20: Heuristic Evaluation",
+        "url": "https://web.mit.edu/6.813/www/sp16/classes/20-heuristic-evaluation/",
+        "score": 70
+      },
+      {
+        "title": "Heuristic Evaluation: Nielsen's 10 Principles & Examples",
+        "url": "https://www.softwareevaluation.de/en/methods/heuristic-evaluation-by-nielsen/",
+        "score": 70
+      },
+      {
+        "title": "Heuristic evaluation: how to run one, with a real example - UX Audits",
+        "url": "https://uxrobot.ai/ux-audits/guides/heuristic-evaluation/",
+        "score": 70
+      }
+    ]
+  },
+  "q2_screenshot_pixel_visual_testing": {
+    "expectation": "3a. Screenshot capture and pixel-level visual regression inspection (Android & Web)",
+    "query": "automated visual testing screenshot pixel diff alignment overlap Android web QA",
+    "page_count": 54,
+    "top_sources": [
+      {
+        "title": "Compose Preview Screenshot Testing  |  Android Studio  |  Android Developers",
+        "url": "https://developer.android.com/studio/preview/compose-screenshot-testing",
+        "score": 110
+      },
+      {
+        "title": "GitHub - RevylAI/visual-regression: Automated visual regression testing for mobile apps. Capture screenshots from two builds via Revyl CLI, pixel-diff them, catch UI changes before they ship.",
+        "url": "https://github.com/RevylAI/visual-regression",
+        "score": 110
+      },
+      {
+        "title": "GitHub - Ankita-Singhh/ai-visual-testing-framework: AI-powered visual regression testing framework built with Playwright, TypeScript, Pixelmatch, and Claude Vision.",
+        "url": "https://github.com/Ankita-Singhh/ai-visual-testing-framework",
+        "score": 110
+      },
+      {
+        "title": "visual-testing/docs/v11-migration.md at main · webdriverio/visual-testing",
+        "url": "https://github.com/webdriverio/visual-testing/blob/main/docs/v11-migration.md",
+        "score": 110
+      },
+      {
+        "title": "Screenshot testing  |  Test your app on Android  |  Android Developers",
+        "url": "https://developer.android.com/training/testing/ui-tests/screenshot",
+        "score": 110
+      },
+      {
+        "title": "Best Mobile Visual Testing Tools for 2026 | Percy",
+        "url": "https://percy.io/blog/best-mobile-visual-testing-tools",
+        "score": 100
+      },
+      {
+        "title": "Platform - Eyes",
+        "url": "https://applitools.com/platform/eyes/",
+        "score": 93
+      },
+      {
+        "title": "Visual Testing - Percy | Visual testing as a service",
+        "url": "https://percy.io/visual-testing",
+        "score": 73
+      },
+      {
+        "title": "Visual Testing & UI Review Tools | AT*SQA",
+        "url": "https://atsqa.org/tools/visual-testing?srsltid=AY6E9611yQr7XbakqnxLRhRuOp2Gw1W0uXOhNWhN_fsb97bK78IMSsqn",
+        "score": 70
+      },
+      {
+        "title": "Top 10 Visual Testing Tools | TestDino",
+        "url": "https://testdino.com/blog/visual-testing-tools",
+        "score": 70
+      },
+      {
+        "title": "Visual testing",
+        "url": "https://rasmusjosefsson.github.io/agent-qa/docs/visual-testing.md",
+        "score": 70
+      },
+      {
+        "title": "Visual Regression Testing: Catch UI Bugs Automatically (2026)",
+        "url": "https://helpmetest.com/blog/visual-regression-testing/",
+        "score": 70
+      },
+      {
+        "title": "Screenshot Testing: Automate Visual UI Verification (2026)",
+        "url": "https://helpmetest.com/blog/screenshot-testing/",
+        "score": 70
+      },
+      {
+        "title": "Screenshot Testing: The Complete Guide (2026) | Delta-QA",
+        "url": "https://delta-qa.com/en/blog/screenshot-testing-complete-guide/",
+        "score": 70
+      },
+      {
+        "title": "Visual Regression Testing: Catch UI Bugs Automatically",
+        "url": "https://scriptshub.net/resources/blogs/visual-regression-testing/",
+        "score": 70
+      },
+      {
+        "title": "Stop Paying for Pixel Diffs: Building an Autonomous Visual QA Agent with Playwright and Gemini Vision",
+        "url": "https://dev.to/reigen/stop-paying-for-pixel-diffs-building-an-autonomous-visual-qa-agent-with-playwright-and-gemini-562j",
+        "score": 70
+      }
+    ]
+  },
+  "q3_color_theme_contrast_alignment_bugs": {
+    "expectation": "3b. Identifying UX bugs: color, dark/light theme, alignment, and use-case mismatches",
+    "query": "UI visual bug taxonomy WCAG color contrast dark mode theme leakage alignment clipping",
+    "page_count": 52,
+    "top_sources": [
+      {
+        "title": "How to Test Dark Mode in Apps and Websites | BrowserStack",
+        "url": "https://www.browserstack.com/guide/how-to-test-apps-in-dark-mode",
+        "score": 110
+      },
+      {
+        "title": "accessibility-skills/skills/color-contrast/SKILL.md at main · mgifford/accessibility-skills",
+        "url": "https://github.com/mgifford/accessibility-skills/blob/main/skills/color-contrast/SKILL.md",
+        "score": 110
+      },
+      {
+        "title": "accessibility-skills/skills/color-contrast/SKILL.md at faf566b8e1a4833631a7414e8fc78731ce8efe56 · mgifford/accessibility-skills",
+        "url": "https://github.com/mgifford/accessibility-skills/blob/HEAD/skills/color-contrast/SKILL.md",
+        "score": 110
+      },
+      {
+        "title": "prompt-kit/ux-review/SKILL.md at main · atelier-ws/prompt-kit",
+        "url": "https://github.com/atelier-ws/prompt-kit/blob/main/ux-review/SKILL.md",
+        "score": 110
+      },
+      {
+        "title": "qaskills/seed-skills/dark-mode-bug-finder/SKILL.md at main · PramodDutta/qaskills",
+        "url": "https://github.com/PramodDutta/qaskills/blob/main/seed-skills/dark-mode-bug-finder/SKILL.md",
+        "score": 100
+      },
+      {
+        "title": "raw.githubusercontent.com/LucSena/how-to-build-software/main/skills/design-foundations/SKILL.md",
+        "url": "https://raw.githubusercontent.com/LucSena/how-to-build-software/main/skills/design-foundations/SKILL.md",
+        "score": 95
+      },
+      {
+        "title": "WCAG 2.2 AA in Dark Mode: Contrast & Playwright · Haze UI",
+        "url": "https://hazeui.com/guides/wcag-22-aa-contrast-dark-mode-ui-checklist/",
+        "score": 70
+      },
+      {
+        "title": "Visual Bugs: 12 Common Types and How to Detect Them | OverlayQA",
+        "url": "https://overlayqa.com/blog/visual-bugs/",
+        "score": 70
+      },
+      {
+        "title": "Dark Mode Testing for Mobile Apps: 12 Bug Categories, WCAG Rules & Automation",
+        "url": "https://www.drizz.dev/post/dark-mode-testing-mobile-apps",
+        "score": 70
+      },
+      {
+        "title": "Dark Mode and Theme Switching Testing Checklist",
+        "url": "https://qapractices.com/checklists/dark-mode-theme-switching-testing-checklist/",
+        "score": 70
+      },
+      {
+        "title": "Visual Regression & Theme Testing — Accessible Data Interfaces",
+        "url": "https://accessible-data-interfaces.com/testing-accessibility-for-data-uis/visual-regression-and-theme-testing/",
+        "score": 70
+      },
+      {
+        "title": "Typography Accessibility Testing",
+        "url": "https://developerux.com/2026/10/18/how-to-test-typography-accessibility-responsive-design/",
+        "score": 70
+      },
+      {
+        "title": "Testing Dark Mode Contrast in CI — Accessible Data Interfaces",
+        "url": "https://accessible-data-interfaces.com/testing-accessibility-for-data-uis/visual-regression-and-theme-testing/testing-dark-mode-contrast-in-ci/",
+        "score": 70
+      },
+      {
+        "title": "Dark mode and visual testing | Delta-QA",
+        "url": "https://delta-qa.com/en/blog/dark-mode-visual-testing-guide/",
+        "score": 70
+      },
+      {
+        "title": "Color Contrast: Infographics and UI Accessibility - User Experience",
+        "url": "https://uxpamagazine.org/color-contrast-infographics-and-ui-accessibility/",
+        "score": 70
+      },
+      {
+        "title": "UI Consistency Checker: Tokens, WCAG Contrast",
+        "url": "https://interlab.app/en/tools/ui-consistency",
+        "score": 70
+      }
+    ]
+  },
+  "q4_vlm_screenshot_critique_prompting": {
+    "expectation": "3c. Prompting multimodal AI / CLI vision models for pixel-level UI critique",
+    "query": "VLM LLM screenshot UI critique prompt engineering visual bug detection",
+    "page_count": 54,
+    "top_sources": [
+      {
+        "title": "GitHub - neil-ji/spark-e2e: ui e2e testing driven by vlm",
+        "url": "https://github.com/neil-ji/spark-e2e",
+        "score": 110
+      },
+      {
+        "title": "GitHub - MartinCastroAlvarez/ui-review-agent: Browser agent that reviews web UIs like a QA engineer: Playwright screenshots on mobile/tablet/desktop × light/dark, deterministic layout + axe-core + visual-regression checks, optional local VLM on ollama, HTML/JSON/JUnit reports. 100% local.",
+        "url": "https://github.com/MartinCastroAlvarez/ui-review-agent",
+        "score": 110
+      },
+      {
+        "title": "Exploring the Capabilities of Vision-Language Models to Detect Visual Bugs in HTML5 <canvas> Applications",
+        "url": "https://arxiv.org/html/2501.09236v1",
+        "score": 100
+      },
+      {
+        "title": "arxiv.org/pdf/2501.09236",
+        "url": "https://arxiv.org/pdf/2501.09236",
+        "score": 100
+      },
+      {
+        "title": "arxiv.org/pdf/2412.16829v1",
+        "url": "https://arxiv.org/pdf/2412.16829v1",
+        "score": 100
+      },
+      {
+        "title": "MIRAGE: Context-Aware Prompt Injection against Mobile GUI Agents via User-Generated Content",
+        "url": "https://arxiv.org/html/2605.28116v1",
+        "score": 98
+      },
+      {
+        "title": "ViBR: Automated Bug Replay from Video-based Reports using Vision-Language Models",
+        "url": "https://arxiv.org/html/2604.19905v1",
+        "score": 96
+      },
+      {
+        "title": "How Far Can VLMs Go for Visual Bug Detection?Studying 19,738 Keyframes from 41 Hours of Gameplay Videos",
+        "url": "https://arxiv.org/html/2603.22706",
+        "score": 95
+      },
+      {
+        "title": "How Far Can VLMs Go for Visual Bug Detection?Studying 19,738 Keyframes from 41 Hours of Gameplay Videos",
+        "url": "https://arxiv.org/html/2603.22706v1",
+        "score": 95
+      },
+      {
+        "title": "How Far Can VLMs Go for Visual Bug Detection? Studying 19,738 Keyframes from 41 Hours of Gameplay Videos",
+        "url": "https://arxiv.org/pdf/2603.22706",
+        "score": 91
+      },
+      {
+        "title": "VisualRepair: Dynamic Tool Calling and Region Focusing for Visual Software Issue Repair",
+        "url": "https://arxiv.org/pdf/2607.14075",
+        "score": 82
+      },
+      {
+        "title": "Why Your VLM Prompts Are Backwards (And How to Fix It)",
+        "url": "https://blog.gopenai.com/why-your-vlm-prompts-are-backwards-and-how-to-fix-it-4ad0c8fad429",
+        "score": 82
+      },
+      {
+        "title": "Framework and Benchmark for Code-Driven Agentic Testing in Web Development",
+        "url": "https://arxiv.org/html/2609.00081v1",
+        "score": 81
+      },
+      {
+        "title": "ScreenProof: Where Is This Screen Wrong?Finding UI Faults Without a Reference",
+        "url": "https://arxiv.org/html/2611.10234",
+        "score": 80
+      },
+      {
+        "title": "GitHub - aidriventesting/ui-assertion-vlm-benchmark: Lightweight benchmark to evaluate Vision-Language Models for screenshot-based UI assertions with calibration & reliability metrics (FPR/coverage).",
+        "url": "https://github.com/aidriventesting/ui-assertion-vlm-benchmark",
+        "score": 74
+      },
+      {
+        "title": "GitHub - 17jlee/VLM_UI_testing: A proof-of-concept for VLM-based UI testing implemented with Swift for XCTests.",
+        "url": "https://github.com/17jlee/VLM_UI_testing",
+        "score": 73
+      }
+    ]
+  },
+  "q5_ux_qa_json_feedback_handoff": {
+    "expectation": "4. Structured JSON feedback handoff from QA to UX Designer",
+    "query": "UI bug report JSON schema design QA developer designer feedback triage severity",
+    "page_count": 52,
+    "top_sources": [
+      {
+        "title": "Bug Severity vs Priority in Testing | BrowserStack",
+        "url": "https://www.browserstack.com/guide/bug-severity-vs-priority",
+        "score": 110
+      },
+      {
+        "title": "Bug Report Template: Customer Form, Triage Block, and Example | Feedboard",
+        "url": "https://feedboard.io/templates/bug-report-template",
+        "score": 70
+      },
+      {
+        "title": "How to Write a Bug Report (and Triage Defects) · Julia Pottinger",
+        "url": "https://juliapottinger.com/how-to-write-bug-reports-and-triage-defects/",
+        "score": 70
+      },
+      {
+        "title": "Bug triage: how to prioritize your bug backlog effectively",
+        "url": "https://ybug.io/blog/bug-triage",
+        "score": 70
+      },
+      {
+        "title": "Bug Report Structured Output Prompt | Prompt Playbook",
+        "url": "https://inferensys.com/prompts/context-engineering-and-prompt-assembly/output-format-and-schema-constraint-embedding/bug-report-structured-output-prompt",
+        "score": 70
+      },
+      {
+        "title": "Bug Prioritization Framework + Free Triage Template",
+        "url": "https://annoture.com/blog/how-to-prioritize-bugs-a-practical-framework-for-qa-teams",
+        "score": 70
+      },
+      {
+        "title": "Bug Triage: Process, Severity vs Priority, Template | AFFiNE",
+        "url": "https://affine.pro/blog/bug-triage",
+        "score": 70
+      },
+      {
+        "title": "Bug Report Ingestion and Structuring Prompt Template | Prompt Playbook",
+        "url": "https://inferensys.com/prompts/code-review-and-bug-triage-prompts/bug-report-triage-and-classification-prompts/bug-report-ingestion-and-structuring-prompt-template",
+        "score": 70
+      },
+      {
+        "title": "Bug Report Template: Write Reports That Get Fixed Fast",
+        "url": "https://www.screensnap.pro/blog/bug-report-template",
+        "score": 70
+      },
+      {
+        "title": "The Comprehensive Guide to Bug Triage Processes in Engineering Teams 🐞",
+        "url": "https://sidmustafa.substack.com/p/the-comprehensive-guide-to-bug-triage",
+        "score": 70
+      },
+      {
+        "title": "Bug Report Template: What Developers Actually Need | OverlayQA",
+        "url": "https://overlayqa.com/blog/bug-report-template/",
+        "score": 70
+      },
+      {
+        "title": "How to Report UI Bugs Effectively | OverlayQA",
+        "url": "https://overlayqa.com/blog/how-to-report-ui-bugs/",
+        "score": 70
+      },
+      {
+        "title": "Bug Triage Process: Priority Matrix and Workflow",
+        "url": "https://ardura.consulting/blog/bug-triage-process-priority-matrix/",
+        "score": 70
+      },
+      {
+        "title": "What is Bug Triage? Complete Guide to Defect Triage & Meetings",
+        "url": "https://helloskillio.com/bug-triage-in-software-testing/",
+        "score": 70
+      },
+      {
+        "title": "Bug Report Template: 5 Free Templates for Dev Teams",
+        "url": "https://quackback.io/blog/bug-report-template",
+        "score": 68
+      },
+      {
+        "title": "10 Bug Report Templates to Boost Your QA Process",
+        "url": "https://featurask.com/blog/10-bug-report-templates-to-boost-your-qa-process",
+        "score": 67
+      }
+    ]
+  }
+}

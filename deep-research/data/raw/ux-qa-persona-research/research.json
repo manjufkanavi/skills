@@ -1,0 +1,59 @@
+{
+  "note": "UX QA visual testing, VLM screenshot critique, and JSON defect-handoff corpus via TinyFish search+fetch",
+  "queries": [
+    {
+      "id": "q1_app_screen_purpose_ux_qa",
+      "expectation": "1-2. Understands app, screen purpose, and UX heuristic inspection in QA",
+      "query": "UX QA testing heuristic evaluation understanding app flows screen purpose mobile web",
+      "fallbacks": [
+        "UI UX quality assurance checklist screen purpose hierarchy user flow validation",
+        "QA visual design review heuristics mobile android web app usability bugs"
+      ]
+    },
+    {
+      "id": "q2_screenshot_pixel_visual_testing",
+      "expectation": "3a. Screenshot capture and pixel-level visual regression inspection (Android & Web)",
+      "query": "automated visual testing screenshot pixel diff alignment overlap Android web QA",
+      "fallbacks": [
+        "mobile android screenshot visual regression testing layout bounds overlap QA",
+        "playwright visual comparison pixel testing layout shift responsive verification"
+      ]
+    },
+    {
+      "id": "q3_color_theme_contrast_alignment_bugs",
+      "expectation": "3b. Identifying UX bugs: color, dark/light theme, alignment, and use-case mismatches",
+      "query": "UI visual bug taxonomy WCAG color contrast dark mode theme leakage alignment clipping",
+      "fallbacks": [
+        "dark mode visual bugs contrast failure layout overlap design QA checklist",
+        "mobile android UI design defects spacing alignment touch target contrast audit"
+      ]
+    },
+    {
+      "id": "q4_vlm_screenshot_critique_prompting",
+      "expectation": "3c. Prompting multimodal AI / CLI vision models for pixel-level UI critique",
+      "query": "VLM LLM screenshot UI critique prompt engineering visual bug detection",
+      "fallbacks": [
+        "multimodal AI GUI testing screenshot defect detection prompt rubric",
+        "vision language model UI evaluation visual regression hallucination mitigation"
+      ]
+    },
+    {
+      "id": "q5_ux_qa_json_feedback_handoff",
+      "expectation": "4. Structured JSON feedback handoff from QA to UX Designer",
+      "query": "UI bug report JSON schema design QA developer designer feedback triage severity",
+      "fallbacks": [
+        "structured JSON schema visual defect report automated UI evaluation",
+        "design QA workflow severity classification P0 P1 handoff to UX designer"
+      ]
+    }
+  ],
+  "per_query_counts": {
+    "q1_app_screen_purpose_ux_qa": 53,
+    "q2_screenshot_pixel_visual_testing": 54,
+    "q3_color_theme_contrast_alignment_bugs": 52,
+    "q4_vlm_screenshot_critique_prompting": 54,
+    "q5_ux_qa_json_feedback_handoff": 52
+  },
+  "total_unique_pages": 265,
+  "timestamp": "2027-01-02T08:31:39.520706+00:00"
+}

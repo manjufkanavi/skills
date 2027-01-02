@@ -1235,5 +1235,27 @@
     "rounds": 1,
     "timestamp": "2027-01-02T13:35:00+05:30",
     "note": "360-website TinyFish research (50-54 unique sites per query across 7 queries) grounding the 5-pillar Senior UX Designer AI persona & prompt engineering system."
+  },
+  "best-llama-cpp-cpu-only-inference-config-for-lfm2-5-vl-3b-gguf-q4-k-m-vision": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/best-llama-cpp-cpu-only-inference-config-for-lfm2-5-vl-3b-gguf-q4-k-m-vision",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/best-llama-cpp-cpu-only-inference-config-for-lfm2-5-vl-3b-gguf-q4-k-m-vision",
+    "pages_count": 67,
+    "pdfs_count": 0,
+    "research_count": 14,
+    "total_queries": 77,
+    "rounds": 3,
+    "timestamp": "2027-01-02T09:48:58.865733+00:00"
+  },
+  "ux-qa-persona-research": {
+    "raw_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/raw/ux-qa-persona-research",
+    "synthesized_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/data/synthesized/ux-qa-persona-research",
+    "report_path": "/Users/manjunathkanavi/.hermes/git_clone_dir/skills/deep-research/reports/ux-qa-persona-research-20270102-184500",
+    "pages_count": 265,
+    "pdfs_count": 0,
+    "research_count": 0,
+    "total_queries": 5,
+    "rounds": 1,
+    "timestamp": "2027-01-02T18:45:00+05:30",
+    "note": "265-website TinyFish research (52-54 unique sites per query across 5 queries) grounding the Visual UX QA Engineer persona, agy CLI pixel critique, and JSON defect handoff schema."
   }
 }

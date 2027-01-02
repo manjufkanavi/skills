@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Research: Visual UX QA Agent Role (265-Site Corpus)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface-2: #1f242d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --ok: #3fb950;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px 20px 80px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+  }
+  main { max-width: 960px; margin: 0 auto; }
+  h1, h2, h3, h4 { color: #f0f6fc; line-height: 1.25; margin-top: 2em; margin-bottom: 0.6em; }
+  h1 { margin-top: 0; font-size: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.45em; }
+  h2 { font-size: 1.45rem; border-bottom: 1px solid var(--border); padding-bottom: 0.3em; color: var(--accent); }
+  h3 { font-size: 1.15rem; color: var(--ok); }
+  p, li { max-width: 75ch; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0.15em 0.4em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+  }
+  pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow-x: auto; }
+  pre code { background: none; border: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 1.2em 0; background: var(--surface); border: 1px solid var(--border); font-size: 0.94rem; }
+  th, td { padding: 10px 12px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: var(--surface-2); color: #f0f6fc; font-weight: 600; }
+  blockquote { margin: 1em 0; padding: 0.6em 1em; border-left: 3px solid var(--accent); background: var(--surface); color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Deep Research Report: Engineering a Visual UX QA Agent Role (<code>ux-qa</code>) for Web &amp; Android</h1>
+<p><strong>Research Date:</strong> 2027-01-02 · <strong>Corpus:</strong> 265 unique, substantive websites (<code>≥ 500</code> chars each; 0 malformed URLs) scraped via serialized TinyFish Search &amp; Fetch across <strong>5 targeted UX QA queries</strong> (52–54 unique sites per query).</p>
+<table>
+<thead>
+<tr>
+<th>Query ID</th>
+<th>UX QA Expectation / Dimension</th>
+<th style="text-align: right;">Unique Sites</th>
+<th style="text-align: right;">Unique Domains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>q1_app_screen_purpose_ux_qa</code></td>
+<td>1–2. App &amp; screen purpose comprehension, heuristics, IA</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: right;">49</td>
+</tr>
+<tr>
+<td><code>q2_screenshot_pixel_visual_testing</code></td>
+<td>3a. Android &amp; Web screenshot capture and pixel-level inspection</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">47</td>
+</tr>
+<tr>
+<td><code>q3_color_theme_contrast_alignment_bugs</code></td>
+<td>3b. Color, dark/light theme, alignment, and contrast defects</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">46</td>
+</tr>
+<tr>
+<td><code>q4_vlm_screenshot_critique_prompting</code></td>
+<td>3c. Multimodal VLM / CLI (<code>agy</code>) screenshot critique prompting</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">33</td>
+</tr>
+<tr>
+<td><code>q5_ux_qa_json_feedback_handoff</code></td>
+<td>4. Structured JSON defect handoff &amp; severity triage to UX Designer</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">46</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>5 Queries (≥50 unique sites each)</strong></td>
+<td style="text-align: right;"><strong>265</strong></td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Executive Synthesis: Why Standard Functional QA Misses Visual &amp; UX Defects</h2>
+<p>Synthesizing 265 QA engineering studies, academic VLM benchmarks (<code>ScreenProof</code> <code>arXiv:2611.10234</code>, <code>CATTest</code> <code>arXiv:2609.00081</code>, <code>VisualRepair</code> <code>arXiv:2607.14075</code>, <code>HTML5 Canvas VLM Bugs</code> <code>arXiv:2501.09236</code>), open-source visual QA agents (<code>MartinCastroAlvarez/ui-review-agent</code>, <code>atelier-ws/prompt-kit/ux-review</code>, <code>neil-ji/spark-e2e</code>, <code>PramodDutta/dark-mode-bug-finder</code>, <code>auxi-qa-ux</code>), and practitioner guides (<code>OverlayQA</code>, <code>Drizz Labs</code>, <code>Haze UI</code>, <code>NN/g</code>, <code>Baymard</code>, <code>Inferensys</code>) reveals four critical lessons for designing an autonomous <strong>UX QA Engineer</strong> persona:</p>
+<ol>
+<li><strong>Functional E2E Tests Are Blind to Rendered UX (<code>OverlayQA</code>, <code>Delta-QA</code>, <code>ScriptsHub</code>):</strong> A button can exist in the DOM/view tree and trigger <code>onClick</code> while overlapping sticky nav, rendering dark text on a dark surface, truncating critical labels, or violating the screen's primary job. Users form aesthetic and trust impressions in <strong>50 ms</strong> (<code>Lindgaard et al.</code>) and cite visual design in <strong>46.1%</strong> of credibility comments (<code>Stanford</code>).</li>
+<li><strong>Pure VLM Vision Critics Hallucinate Without Grounding (<code>ScreenProof</code>, <code>aidriventesting</code>, <code>MartinCastroAlvarez</code>):</strong> Across <code>ScreenProof</code>, frontier VLM judges flagged <strong>18–62% false alarms</strong> on clean real mobile screenshots and caught isolated foreign icons only <strong>5–19%</strong> of the time. Reliable UX QA must pair <strong>deterministic checks first</strong> (DOM bounds / <code>uiautomator</code> / PIL contrast &amp; pixel-diff) → <strong>image-first context-anchored VLM critique</strong> (<code>agy</code> CLI) → <strong>pixel/DOM adjudication</strong> before flagging regressions.</li>
+<li><strong>VLM Prompt Ordering &amp; Context Matter Measurably (<code>GoPenAI</code>, <code>agy-vision</code>, <code>Inferensys</code>):</strong> Placing the screenshot <strong>before</strong> prompt text improves VLM visual accuracy by <strong>13–18% (<code>p &lt; 0.01</code>)</strong> (<code>GoPenAI</code>). Supplying explicit screen context (app name, screen purpose, theme, viewport width/dp, locale, data state) eliminates generic filler and unlocks concrete dp/px and WCAG judgments.</li>
+<li><strong>Handoff Delays Come From Unstructured Bug Prose (<code>OverlayQA</code>, <code>Julia Pottinger</code>, <code>Inferensys</code>):</strong> Incomplete visual bug reports burn <strong>25–40 minutes</strong> per defect in back-and-forth clarification. Enforcing a strict, machine-validated <strong>JSON feedback schema</strong> separating <strong>severity (<code>P0–P3</code>)</strong> from <strong>priority</strong>, binding <strong>bounding boxes + expected vs actual specs</strong>, and guarding against fabricated repro steps (<code>[INFERRED]</code> + confidence score) lets the UX Designer act immediately.</li>
+</ol>
+<hr />
+<h2>Pillar-by-Pillar Concrete Findings</h2>
+<h3>1. Understanding the App &amp; Screen Purpose (<code>q1</code>, 53 sites)</h3>
+<ul>
+<li><strong>Ground Before Screenshotting (<code>atelier-ws/ux-review</code>, <code>auxi-qa-ux.md</code>):</strong> Before touching pixels, load the app's design-token source of truth, router/screen inventory, target user job (JTBD), primary CTA (&lt;2s focal clarity), and frozen selector/copy contracts. Confirm build/APK freshness so stale builds are never audited.</li>
+<li><strong>Multi-Pass Heuristic &amp; Purpose Audit (<code>nngroup.com</code>, <code>baymard.com</code>, <code>productrubric</code>):</strong> Because a single unstructured pass misses ~65% of usability issues (<code>NN/g</code>), run dedicated passes:</li>
+<li><em>Screen Purpose &amp; Use-Case Fit:</em> Does layout hierarchy, CTA wording, empty/error state, and interaction weight match what the user came to this screen to do?</li>
+<li><em>Nielsen's 10 + Mobile Ergonomics:</em> System status visibility, error prevention on destructive actions, thumb-zone reachability, dead controls (missing tap handlers), and exit/back continuity.</li>
+<li><em>State Matrix Coverage:</em> Verify Populated, Empty, Loading, Error, Permission-Denied/Offline, and Extreme-Text states—never audit happy path alone.</li>
+</ul>
+<h3>2. Android &amp; Web Screenshot Capture &amp; Pixel Verification (<code>q2</code>, 54 sites)</h3>
+<ul>
+<li><strong>Matrix Coverage (<code>ui-review-agent</code>, <code>developer.android.com</code>, <code>ScriptsHub</code>):</strong> Capture across Web breakpoints (<code>360/390px</code> mobile, <code>768px</code> tablet, <code>1280/1440px</code> desktop) and Android device profiles (<code>360dp</code> / <code>412dp</code> density passes), across <strong>light + dark + custom themes</strong>, <strong>200% zoom / 320px reflow</strong>, and <strong>locales/RTL</strong>.</li>
+<li><strong>Deterministic Integrity &amp; Geometry Gates (<code>jarvis_vision.py</code>, <code>RevylAI</code>, <code>ScriptsHub</code>):</strong></li>
+<li>Reject 0-byte or blank/solid captures (<code>stddev &lt; 2.0</code>) before invoking <code>agy</code> CLI.</li>
+<li>Run deterministic DOM/uiautomator checks first (<code>scrollWidth &gt; clientWidth</code> overflow, clipped text boxes, overlapping rects, <code>&lt;24×24px</code> web / <code>&lt;48×48dp</code> Android touch targets, IME/safe-area overlap).</li>
+<li>Use zoomed crops (<code>3×</code> nearest-neighbor on small controls like icons, badges, OTP boxes) when sending fine geometry to <code>agy</code> CLI so downscaling does not hide pixel defects (<code>jarvis_vision.py</code>).</li>
+<li>Use PIL <code>ImageChops.difference</code> + region sampling to adjudicate before/after changes instead of trusting raw pixel-diff percentages (which false-positive on font antialiasing) or ungrounded VLM regression claims (<code>webdriverio</code> pixelmatch 8 OKLab HyAB notes; <code>android-flutter-ui-audit-campaign</code>).</li>
+</ul>
+<h3>3. Defect Taxonomy: Color, Theme, Alignment &amp; Use-Case Mismatch (<code>q3</code>, 52 sites)</h3>
+<ul>
+<li><strong>Color &amp; Contrast Defects (<code>Haze UI</code>, <code>mgifford/color-contrast</code>, <code>OverlayQA</code>):</strong></li>
+<li>WCAG 2.2 AA floors: <code>≥4.5:1</code> body/placeholder text (<code>1.4.3</code>), <code>≥3:1</code> large text (<code>≥24px</code> / <code>≥18.66px bold</code>), UI controls, borders, and <code>:focus-visible</code> outlines (<code>1.4.11</code>).</li>
+<li>Alpha-composited pill/badge washouts (e.g., <code>/22</code> tint dropping contrast to <code>4.11:1</code> against cards—<code>Haze UI</code> keeps chip tints ≤<code>/14</code> and alert panels ≤<code>/10</code>).</li>
+<li>Color-only status indicators missing icon/text redundancy; off-token hardcoded hex drift (<code>#666</code> vs semantic token).</li>
+<li><strong>Theme Defects (<code>drizz.dev</code> 12 mobile dark-mode categories, <code>PramodDutta/dark-mode-bug-finder</code>, <code>qapractices.com</code>):</strong></li>
+<li>Hardcoded hex/color literals leaking light surfaces/dark text (<code>#333</code> on dark background), invisible placeholders, disabled-state contrast collapse, un-themed third-party/payment/dialog views, PNG white-halo transparency artifacts, status-bar icon non-inversion, muddy chart palettes, vibrating oversaturated red/green alerts on dark surfaces, white-flash FOUC on load, and OS-vs-app theme override conflicts.</li>
+<li><strong>Alignment &amp; Pixel Geometry Defects (<code>OverlayQA</code>, <code>ScreenProof</code>, <code>developerux.com</code>):</strong></li>
+<li>4px/4dp grid drift, unequal sibling card padding, label-to-input baseline offset, z-index collisions (dropdowns/menus clipped behind sticky bars), text truncation (<code>...</code>) or mid-word breaks, horizontal overflow, border-radius drift across sibling components, mixed/foreign icon styles, blurry <code>1×</code> raster assets, and IME/navigation-bar overlap.</li>
+<li><strong>App Use-Case Mismatch Defects (<code>auxi-qa-ux.md</code>, <code>ux-audit</code>):</strong></li>
+<li>Misleading or buried primary CTA (<code>"Settle Up"</code> routing to generic list), celebratory/bouncy motion on serious payment handoffs, destructive confirms lacking guardrails or wrongly styled as primary action, empty states lacking next-step guidance, raw exceptions leaked to users, wrong currency/locale formatting (e.g., missing Indian grouping or tabular figures), and dead clickable affordances.</li>
+</ul>
+<h3>4. Prompting <code>agy</code> CLI for Pixel-Level Critique (<code>q4</code>, 54 sites)</h3>
+<ul>
+<li><strong>Image-First + Rich Context (<code>GoPenAI</code>, <code>agy-vision/batch-ui-audit.md</code>):</strong> Place <code>@/abs/path/screen.png</code> (and zoomed crop if applicable) with explicit <code>CONTEXT:</code> (<code>app</code>, <code>screen</code>, <code>purpose</code>, <code>theme</code>, <code>width</code>, <code>locale</code>, <code>data_state</code>).</li>
+<li><strong>Four Fixed Inspection Lenses + Severity Gate:</strong> Prompt <code>agy</code> across (1) <em>Color &amp; Contrast</em>, (2) <em>Theme Integrity</em>, (3) <em>Alignment, Spacing &amp; Pixel Geometry</em>, (4) <em>App Use-Case &amp; Hierarchy Fit</em>, plus Accessibility/State completeness.</li>
+<li><strong>Anti-Hallucination &amp; Convergence Guardrails (<code>jarvis_vision.py</code>, <code>agy-vision</code>, <code>ScreenProof</code>):</strong></li>
+<li>Never describe an expected defect in the prompt ("check if button is still misaligned") — ask neutral, measurable questions.</li>
+<li>Enforce <code>--json-schema</code> (or unwrapped strict JSON output) with explicit P0–P3 definitions so findings don't suffer severity inflation or open-ended nitpick loops.</li>
+<li>Verify every VLM-flagged defect against PIL pixel measurements or DOM/uiautomator bounds (<code>adjudication_status</code>) before emitting it to the UX Designer.</li>
+<li>On <code>agy</code> quota exhaustion (429), fall back transparently to Darkbloom vision (<code>qwen4-35b-a3b</code>, resized <code>≤768px</code> JPEG, system-role JSON enforcement) paired with PIL adjudication.</li>
+</ul>
+<h3>5. Structured JSON Feedback Handoff to UX Designer (<code>q5</code>, 52 sites)</h3>
+<ul>
+<li><strong>Actionable 8+ Field Defect Record (<code>OverlayQA</code>, <code>Julia Pottinger</code>, <code>Inferensys</code>):</strong> Every JSON defect object delivers: <code>id</code>, <code>category</code>, <code>severity</code> (<code>P0–P3</code>), <code>priority</code> (<code>immediate|high|medium|low</code>), <code>screen_element</code> (<code>component</code>, <code>selector_or_semantics_id</code>, <code>bbox_px</code>), <code>heuristic_or_wcag</code>, <code>expected_spec</code>, <code>actual_observed</code>, <code>evidence</code> (<code>screenshot_path</code>, <code>crop_path</code>, <code>adjudication_status</code>, <code>measured_values</code>), <code>confidence</code>, <code>reproduction_steps</code> (with <code>[INFERRED]</code> marker if reconstructed), and <code>ux_designer_recommendation</code> (exact <code>before -&gt; after</code> token/layout/flow change).</li>
+<li><strong>Schema Validation Gate:</strong> Validate JSON structure and enum constraints before handing off to <code>senior-ux-designer</code> / <code>splitaro-ux</code>.</li>
+</ul>
+<hr />
+<h2>Authoritative References (Selected from 265-Site Corpus)</h2>
+<ol>
+<li><code>ScreenProof</code> — <em>Target-Free UI Screenshot Critique &amp; False-Alarm Calibration</em> (<code>arxiv.org/html/2611.10234</code>)</li>
+<li><code>CATTest</code> &amp; <code>VisualRepair</code> — <em>Agentic GUI Testing &amp; Region Focusing</em> (<code>arxiv.org/html/2609.00081v1</code>, <code>arxiv.org/pdf/2607.14075</code>)</li>
+<li><code>GoPenAI</code> — <em>Image-First vs Text-First VLM Prompting Benchmark (+13–18%)</em> (<code>blog.gopenai.com/why-your-vlm-prompts-are-backwards-and-how-to-fix-it-4ad0c8fad429</code>)</li>
+<li><code>MartinCastroAlvarez/ui-review-agent</code> — <em>Deterministic Layout/Axe/Pixel Checks + VLM Second</em> (<code>github.com/MartinCastroAlvarez/ui-review-agent</code>)</li>
+<li><code>atelier-ws/prompt-kit/ux-review</code> — <em>5-Gate Grounded UX Review &amp; JSON Verdict</em> (<code>github.com/atelier-ws/prompt-kit/blob/main/ux-review/SKILL.md</code>)</li>
+<li><code>Drizz Labs</code> — <em>12 Categories of Dark Mode Mobile Bugs</em> (<code>drizz.dev/post/dark-mode-testing-mobile-apps</code>)</li>
+<li><code>OverlayQA</code> — <em>12 Common Visual Bugs &amp; 8-Field Developer/Designer Bug Schema</em> (<code>overlayqa.com/blog/visual-bugs/</code>, <code>overlayqa.com/blog/bug-report-template/</code>)</li>
+<li><code>Haze UI</code> — <em>WCAG 2.2 AA Contrast &amp; Alpha-Compositing Guards in Dark Mode</em> (<code>hazeui.com/guides/wcag-22-aa-contrast-dark-mode-ui-checklist/</code>)</li>
+<li><code>PramodDutta/qaskills</code> — <em>Dark Mode Bug Finder Skill</em> (<code>github.com/PramodDutta/qaskills/blob/main/seed-skills/dark-mode-bug-finder/SKILL.md</code>)</li>
+<li><code>auxi-wardrobe/auxi-qa-ux</code> — <em>Mobile Heuristic &amp; State-Coverage QA Playbook</em> (<code>github.com/auxi-wardrobe/auxi-all-in/blob/main/.claude/skills/auxi-qa-ux.md</code>)</li>
+<li><code>Inferensys</code> — <em>Structured Output Bug Report Guardrails (Severity &amp; Repro Fabrication)</em> (<code>inferensys.com/prompts/context-engineering-and-prompt-assembly/output-format-and-schema-constraint-embedding/bug-report-structured-output-prompt</code>)</li>
+<li><code>Android Developers</code> — <em>Screenshot Testing &amp; Compose Preview Testing</em> (<code>developer.android.com/training/testing/ui-tests/screenshot</code>, <code>.../compose-screenshot-testing</code>)</li>
+<li><code>Nielsen Norman Group</code> &amp; <code>Baymard Institute</code> — <em>Heuristic Evaluation Methodology &amp; Severity</em> (<code>nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/</code>, <code>baymard.com/blog/heuristic-evaluation-find-ux-issues</code>)</li>
+<li><code>Accessible Data Interfaces</code> — <em>Testing Dark Mode Contrast &amp; Text Spacing in CI</em> (<code>accessible-data-interfaces.com/.../testing-dark-mode-contrast-in-ci/</code>)</li>
+<li><code>BrowserStack</code>, <code>Julia Pottinger</code>, <code>Ardura Consulting</code> — <em>Bug Severity vs Priority Triage &amp; Reproduction</em> (<code>browserstack.com/guide/bug-severity-vs-priority</code>, <code>juliapottinger.com/how-to-write-bug-reports-and-triage-defects/</code>)</li>
+</ol>
+</main>
+</body>
+</html>
