@@ -60,6 +60,7 @@ A curated collection of skills for [Hermes Agent](https://hermes-agent.nousresea
 | **retrieval-engineering** | Build, evaluate, and optimize hybrid retrieval pipelines. |
 | **security** | Security workflows: secrets management, audits, compliance patterns. |
 | **security-audit** | Model-driven vulnerability assessment and security auditing workflows. |
+| **senior-ux-designer** | Principal Web & Android UX Designer & Researcher skill: JTBD, journeys, competitive flow teardowns, M3 Expressive + Web aesthetics, macro interactions, iconography, branding, multi-theme W3C DTCG tokens, prototypes, WCAG 2.2 AA verification, and Splitaro-tuned profile adaptation. |
 | **service-replacement** | Replace or migrate legacy services with modern alternatives safely. |
 | **social-media** | Social media content creation, scheduling, and management workflows. |
 | **software-development** | Software engineering: debugging, architecture, testing best practices. |
