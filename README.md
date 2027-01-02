@@ -68,6 +68,7 @@ A curated collection of skills for [Hermes Agent](https://hermes-agent.nousresea
 | **telegram-bot** | Telegram Bot development and management: polling, updates, handlers. |
 | **testing** | Test orchestration: run, classify, and report test results efficiently. |
 | **theloop** | Generate and refine SVG or markdown artifacts via a self-correcting loop. |
+| **ux-qa** | Principal Visual & UX QA Engineer skill: understands app & screen purpose, runs deterministic pixel/DOM checks + image-first `agy` CLI critique (color, theme, alignment, use-case mismatch), and delivers schema-validated JSON feedback to UX Designer (incl. Splitaro-tuned profile). |
 | **ux_design** | Responsive, print-friendly presentation decks (phone → laptop → desktop) across 8 color/font themes. |
 | **video-gen** | Text-to-video generation using Wan 2.1 1.3B via ComfyUI; produces short MP4s from text prompts. |
 | **vite** | Modern frontend build & deploy: Vite, ESM imports, best practices. |

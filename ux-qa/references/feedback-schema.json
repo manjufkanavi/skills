@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UXQADefectFeedbackReport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "app",
+    "platform",
+    "build_ref",
+    "screen",
+    "context",
+    "artifacts",
+    "adjudication_backend",
+    "summary",
+    "findings"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "app": { "type": "string", "minLength": 1 },
+    "platform": { "type": "string", "enum": ["android", "web", "ios"] },
+    "build_ref": { "type": "string", "minLength": 1 },
+    "screen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "route", "purpose", "primary_cta"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "route": { "type": "string", "minLength": 1 },
+        "purpose": { "type": "string", "minLength": 1 },
+        "primary_cta": { "type": "string", "minLength": 1 }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["theme", "viewport", "locale", "data_state"],
+      "properties": {
+        "theme": { "type": "string", "minLength": 1 },
+        "viewport": { "type": "string", "minLength": 1 },
+        "locale": { "type": "string", "minLength": 1 },
+        "data_state": { "type": "string", "enum": ["populated", "empty", "loading", "error", "extreme_text", "offline"] }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["screenshot_path"],
+      "properties": {
+        "screenshot_path": { "type": "string", "minLength": 1 },
+        "baseline_path": { "type": ["string", "null"] },
+        "crop_paths": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "adjudication_backend": {
+      "type": "string",
+      "enum": ["agy+pixel", "agy+dom", "darkbloom+pixel", "pixel_only"]
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "counts_by_severity", "counts_by_category", "top_3_fixes"],
+      "properties": {
+        "verdict": { "type": "string", "enum": ["PASS", "FAIL"] },
+        "counts_by_severity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["P0", "P1", "P2", "P3"],
+          "properties": {
+            "P0": { "type": "integer", "minimum": 0 },
+            "P1": { "type": "integer", "minimum": 0 },
+            "P2": { "type": "integer", "minimum": 0 },
+            "P3": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "counts_by_category": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "top_3_fixes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "category",
+          "severity",
+          "priority",
+          "heuristic_or_wcag",
+          "screen_element",
+          "expected_spec",
+          "actual_observed",
+          "evidence",
+          "confidence",
+          "reproduction_steps",
+          "ux_designer_recommendation"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^UXQA-[0-9]{3,}$" },
+          "category": {
+            "type": "string",
+            "enum": ["color", "theme", "alignment", "usecase_mismatch", "typography", "accessibility", "state_coverage", "iconography"]
+          },
+          "severity": { "type": "string", "enum": ["P0", "P1", "P2", "P3"] },
+          "priority": { "type": "string", "enum": ["immediate", "high", "medium", "low"] },
+          "heuristic_or_wcag": { "type": "string", "minLength": 1 },
+          "screen_element": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["component", "selector_or_semantics_id", "bbox_px"],
+            "properties": {
+              "component": { "type": "string", "minLength": 1 },
+              "selector_or_semantics_id": { "type": "string" },
+              "bbox_px": {
+                "type": "array",
+                "items": { "type": "integer" },
+                "minItems": 4,
+                "maxItems": 4
+              }
+            }
+          },
+          "expected_spec": { "type": "string", "minLength": 1 },
+          "actual_observed": { "type": "string", "minLength": 1 },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["screenshot_path", "adjudication_status", "measured_metrics"],
+            "properties": {
+              "screenshot_path": { "type": "string", "minLength": 1 },
+              "crop_path": { "type": ["string", "null"] },
+              "adjudication_status": {
+                "type": "string",
+                "enum": ["pixel_verified", "dom_verified", "vision_confirmed"]
+              },
+              "measured_metrics": { "type": "object", "additionalProperties": true }
+            }
+          },
+          "confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+          "reproduction_steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "ux_designer_recommendation": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

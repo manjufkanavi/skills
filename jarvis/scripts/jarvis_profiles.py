@@ -13,6 +13,7 @@ from typing import Any
 PROFILES_DIR = Path(os.path.expanduser("~/.hermes/profiles"))
 
 ROLE_ALIASES: dict[str, tuple[str, ...]] = {
+    "ux-qa": ("ux-qa", "ux_qa", "ux qa", "visual-qa", "visual qa", "pixel audit", "agy vision"),
     "ux": ("ux", "ux-research", "ux-designer", "ux_designer", "design", "wireframe", "usability", "prototype", "a11y", "heuristic"),
     "ui": ("ui", "ui-dev", "ui-developer", "flutter", "widget", "component", "css", "tailwind", "screen", "layout"),
     "frontend": ("frontend", "react", "vite", "next", "nextjs", "web-ui"),
