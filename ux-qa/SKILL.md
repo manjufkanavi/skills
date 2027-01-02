@@ -14,7 +14,7 @@ platforms: [macos, linux]
 metadata:
   hermes:
     tags: [ux-qa, visual-qa, agy, pixel-audit, screenshot, wcag, dark-mode, json-feedback, android, web, splitaro]
-    related_skills: [agy-vision, vision-understanding, antigravity-cli, ux-audit, senior-ux-designer, deep-research]
+    related_skills: [agy-vision, jarvis, splitaro-e2e-pipeline, android-flutter-ui-audit-campaign, vision-understanding, antigravity-cli, ux-audit, senior-ux-designer, deep-research]
 ---
 
 # Visual & UX QA Engineer — Web & Android Skill
@@ -59,7 +59,9 @@ Flag any screen whose hierarchy, primary CTA, copy, or feedback contradicts its 
    Return JSON matching the schema strictly; mark uncertain repro steps [INFERRED]."
    ```
    - Put `@/abs/path` **first** (`GoPenAI`: +13–18% VLM accuracy). Unwrap single quotes / escaped newlines before parsing.
-   - If `agy` hits 429 quota, route via Darkbloom (`qwen4-35b-a3b`, `≤768px` JPEG, system-role JSON prompt) while keeping PIL adjudication mandatory.
+   - **Rate-Limit Fallback -> Darkbloom Vision (`~/.hermes/skills/`):** If `agy` vision is rate-limited (`429` / `RESOURCE_EXHAUSTED` or quota/timeout failure), **never skip visual QA or fall back to text-only local Qwen4**. Immediately invoke the Darkbloom vision workflow documented in `~/.hermes/skills/agy-vision/SKILL.md` and `~/.hermes/skills/jarvis/references/visual-inspection-guide.md`:
+     - **Primary Darkbloom runner (`jarvis` skill):** `python3 ~/.hermes/skills/jarvis/scripts/jarvis_vision.py inspect --image <abs_png> --backend darkbloom --question "<neutral_prompt>"` (with `--crop x,y,w,h` and `--pixel-audit`; models: `qwen4-35b-a3b` primary, `qwen3.6-35b-a3b-vl-mtp-mxfp8`, `gemma-4-26b`, `glm-5.3-flash`; `DARK_BLOOM_BASE_URL` + `DARKBLOOK_API_KEY` sourced at runtime from env or `homeserver:~/.bash_profile`, never hardcoded).
+     - **Direct probe (`devops/splitaro-e2e-pipeline` skill):** `python3 ~/.hermes/skills/devops/splitaro-e2e-pipeline/scripts/darkbloom_vision.py <image_path> <prompt_or_file> [model]` (downscale captures `<=768px` JPEG q85 per `devops/android-flutter-ui-audit-campaign/SKILL.md`, ask one neutral unanchored question per call with system/JSON formatting, map findings into `references/feedback-schema.json`, and keep PIL/DOM adjudication mandatory).
 4. **Adjudicate Against Hallucinations (`ScreenProof` Guardrail):** Frontier VLMs flag 18–62% false positives on clean screens. Verify suspicious VLM claims against PIL pixel sampling (`ImageChops` / RGB contrast) or DOM/`uiautomator` bounding rects (`adjudication_status`); discard unverified claims.
 
 ### Step 4 — Schema-Validated JSON Feedback to UX Designer (Expectation 4)

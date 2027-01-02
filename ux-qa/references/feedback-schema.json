@@ -59,7 +59,7 @@
     },
     "adjudication_backend": {
       "type": "string",
-      "enum": ["agy+pixel", "agy+dom", "darkbloom+pixel", "pixel_only"]
+      "enum": ["agy+pixel", "agy+dom", "darkbloom+pixel", "darkbloom+dom", "pixel_only"]
     },
     "summary": {
       "type": "object",
